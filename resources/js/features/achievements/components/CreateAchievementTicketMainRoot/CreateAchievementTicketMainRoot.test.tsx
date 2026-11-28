@@ -11,6 +11,7 @@ import {
   createGame,
   createGameHash,
   createSystem,
+  createTicketCreationSession,
   createZiggyProps,
 } from '@/test/factories';
 
@@ -63,6 +64,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -82,6 +84,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -105,6 +108,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -128,6 +132,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -150,6 +155,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps({ query: { type: 'triggered_at_wrong_time' } }),
         },
       },
@@ -173,6 +179,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps({ query: { type: 'did_not_trigger' } }),
         },
       },
@@ -199,10 +206,10 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
       {
         pageProps: {
           emulators,
-          selectedEmulator: null, // !!
           achievement: createAchievement(),
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -214,106 +221,228 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     expect(comboboxEl).toHaveTextContent(/select an emulator/i);
   });
 
-  it('given the user has a known selected valid emulator, pre-selects the emulator for them', () => {
+  it('given the user has a default session, selects that session and hides the associated emulator fields', () => {
     // ARRANGE
-    const emulators = [
-      createEmulator({ name: 'Bizhawk' }),
-      createEmulator({ name: 'RALibRetro' }),
-      createEmulator({ name: 'RetroArch' }),
-    ];
+    const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];
+    const session = createTicketCreationSession({
+      emulator: 'RetroArch',
+      gameHashId: gameHashes[1].id,
+      isHardcore: true,
+    });
 
     render<App.Platform.Data.CreateAchievementTicketPageProps>(
       <CreateAchievementTicketMainRoot />,
       {
         pageProps: {
-          emulators,
-          selectedEmulator: 'RetroArch', // !!
           achievement: createAchievement(),
           auth: { user: createAuthenticatedUser() },
-          gameHashes: [createGameHash()],
+          emulators: [createEmulator({ name: 'RetroArch' })],
+          gameHashes,
+          sessions: [session],
           ziggy: createZiggyProps(),
         },
       },
     );
 
     // ASSERT
-    expect(screen.queryByText(/select an emulator/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /retroarch/i })).toBeChecked();
 
-    const comboboxEl = screen.getByRole('combobox', { name: 'Emulator' });
-    expect(comboboxEl).toHaveTextContent('RetroArch');
+    expect(screen.queryByRole('combobox', { name: 'Emulator' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /emulator version/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /emulator core/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /toggle hardcore/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: /game hash/i })).not.toBeInTheDocument();
   });
 
-  it('given the user has a selected emulator but that emulator is unsupported or invalid, tells them to select an emulator', () => {
+  it('given the default session is from an unexpected client, shows the emulator fields with the session values', () => {
     // ARRANGE
-    const emulators = [
-      createEmulator({ name: 'Bizhawk' }),
-      createEmulator({ name: 'RALibRetro' }),
-      createEmulator({ name: 'RetroArch' }),
-    ];
+    const session = createTicketCreationSession({
+      emulator: null,
+      emulatorVersion: '0.3',
+      emulatorCore: null,
+    });
 
     render<App.Platform.Data.CreateAchievementTicketPageProps>(
       <CreateAchievementTicketMainRoot />,
       {
         pageProps: {
-          emulators,
-          selectedEmulator: 'PizzaBoy GBA', // !!
           achievement: createAchievement(),
           auth: { user: createAuthenticatedUser() },
+          emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes: [createGameHash()],
+          sessions: [session],
           ziggy: createZiggyProps(),
         },
       },
     );
 
     // ASSERT
-    const comboboxEl = screen.getByRole('combobox', { name: 'Emulator' });
-    expect(comboboxEl).toHaveTextContent(/select an emulator/i);
+    expect(screen.getByRole('combobox', { name: 'Emulator' })).toHaveTextContent(
+      /select an emulator/i,
+    );
+    expect(screen.getByRole('textbox', { name: /emulator version/i })).toHaveValue('0.3');
   });
 
-  it('given the user has a known emulator version, prepopulates the field', () => {
+  it('given the reporter picks a session that did not record a hash or mode, shows those fields', async () => {
     // ARRANGE
+    const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];
+    const fullSession = createTicketCreationSession({
+      emulator: 'RetroArch',
+      gameHashId: gameHashes[0].id,
+      isHardcore: true,
+      emulatorCore: 'pcsx_rearmed',
+    });
+    const multiDiscSession = createTicketCreationSession({
+      emulator: 'RetroArch',
+      gameHashId: null,
+      isHardcore: null,
+      emulatorCore: 'swanstation',
+    });
+
     render<App.Platform.Data.CreateAchievementTicketPageProps>(
       <CreateAchievementTicketMainRoot />,
       {
         pageProps: {
-          emulatorVersion: '1.16.0', // !!
           achievement: createAchievement(),
           auth: { user: createAuthenticatedUser() },
-          gameHashes: [createGameHash()],
-          emulators: [createEmulator()],
+          emulators: [createEmulator({ name: 'RetroArch' })],
+          gameHashes,
+          sessions: [fullSession, multiDiscSession],
           ziggy: createZiggyProps(),
         },
       },
     );
 
-    // ASSERT
-    const emulatorVersionFieldEl = screen.getByRole('textbox', { name: /emulator version/i });
+    // ACT
+    await userEvent.click(screen.getByRole('radio', { name: /swanstation/i }));
 
-    expect(emulatorVersionFieldEl).toBeVisible();
-    expect(emulatorVersionFieldEl).toHaveValue('1.16.0');
+    // ASSERT
+    expect(screen.getByRole('combobox', { name: /game hash/i })).toBeVisible();
+    expect(screen.getByRole('radio', { name: /toggle hardcore/i })).toBeVisible();
+    expect(screen.queryByRole('combobox', { name: 'Emulator' })).not.toBeInTheDocument();
   });
 
-  it('given the user has a known emulator core, prepopulates the field', () => {
+  it('given the reporter picks "None of these", shows every manual field', async () => {
     // ARRANGE
+    const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];
+    const session = createTicketCreationSession({
+      emulator: 'RetroArch',
+      emulatorVersion: '1.19.1',
+      gameHashId: gameHashes[0].id,
+      isHardcore: true,
+    });
+
     render<App.Platform.Data.CreateAchievementTicketPageProps>(
       <CreateAchievementTicketMainRoot />,
       {
         pageProps: {
-          emulatorCore: 'mupen64plus-next', // !!
           achievement: createAchievement(),
           auth: { user: createAuthenticatedUser() },
+          emulators: [createEmulator({ name: 'RetroArch' })],
+          gameHashes,
+          sessions: [session],
+          ziggy: createZiggyProps(),
+        },
+      },
+    );
+
+    // ACT
+    await userEvent.click(screen.getByRole('radio', { name: /none of these/i }));
+
+    // ASSERT
+    expect(screen.getByRole('combobox', { name: 'Emulator' })).toHaveTextContent('RetroArch');
+    expect(screen.getByRole('textbox', { name: /emulator version/i })).toHaveValue('1.19.1');
+    expect(screen.getByRole('combobox', { name: /game hash/i })).toHaveTextContent(/hash a/i);
+    expect(screen.getByRole('radio', { name: /toggle hardcore/i })).toBeChecked();
+  });
+
+  it('given the unlock session is not the newest session, selects the unlock session', () => {
+    // ARRANGE
+    const newerSession = createTicketCreationSession({ emulatorCore: 'snes9x' });
+    const unlockSession = createTicketCreationSession({
+      isUnlockSession: true,
+      emulatorCore: 'bsnes',
+    });
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          auth: { user: createAuthenticatedUser() },
+          emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes: [createGameHash()],
-          emulators: [createEmulator()],
+          sessions: [newerSession, unlockSession],
           ziggy: createZiggyProps(),
         },
       },
     );
 
     // ASSERT
-    const emulatorCoreFieldEl = screen.getByRole('textbox', { name: /emulator core/i });
+    expect(screen.getByRole('radio', { name: /bsnes/i })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /snes9x/i })).not.toBeChecked();
+  });
 
-    expect(emulatorCoreFieldEl).toBeVisible();
-    expect(emulatorCoreFieldEl).toHaveValue('mupen64plus-next');
+  it('given the reporter switches to a session from a client the form does not offer, clears the emulator values from the previous session', async () => {
+    // ARRANGE
+    const knownSession = createTicketCreationSession({
+      emulator: 'RetroArch',
+      emulatorVersion: '1.19.1',
+      emulatorCore: 'snes9x',
+    });
+    const unknownSession = createTicketCreationSession({
+      emulator: null,
+      emulatorVersion: '0.3',
+      emulatorCore: null,
+    });
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          auth: { user: createAuthenticatedUser() },
+          emulators: [createEmulator({ name: 'RetroArch' })],
+          gameHashes: [createGameHash()],
+          sessions: [knownSession, unknownSession],
+          ziggy: createZiggyProps(),
+        },
+      },
+    );
+
+    // ACT
+    await userEvent.click(screen.getByRole('radio', { name: /unrecognized emulator/i }));
+
+    // ASSERT
+    expect(screen.getByRole('combobox', { name: 'Emulator' })).toHaveTextContent(
+      /select an emulator/i,
+    );
+    expect(screen.getByRole('textbox', { name: /emulator version/i })).toHaveValue('0.3');
+    expect(screen.getByRole('textbox', { name: /emulator core/i })).toHaveValue('');
+  });
+
+  it('given the picked session recorded an emulator but did not record a version, shows only the version field', () => {
+    // ARRANGE
+    const session = createTicketCreationSession({ emulator: 'RetroArch', emulatorVersion: null });
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          auth: { user: createAuthenticatedUser() },
+          emulators: [createEmulator({ name: 'RetroArch' })],
+          gameHashes: [createGameHash()],
+          sessions: [session],
+          ziggy: createZiggyProps(),
+        },
+      },
+    );
+
+    // ASSERT
+    expect(screen.getByRole('textbox', { name: /emulator version/i })).toHaveValue('');
+    expect(screen.queryByRole('combobox', { name: 'Emulator' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /emulator core/i })).not.toBeInTheDocument();
   });
 
   it('given the server does not specify the user mode and the user has no points, does not preselect a mode', () => {
@@ -326,6 +455,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 0 }) },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -346,6 +476,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 500 }) },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -367,6 +498,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -387,6 +519,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -406,6 +539,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ points: 1000, pointsSoftcore: 0 }) },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -425,6 +559,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 1000 }) },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -446,6 +581,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           achievement: createAchievement(),
           auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 1000 }) },
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -470,6 +606,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           achievement: createAchievement(),
           auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 1000 }) },
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -494,6 +631,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           achievement: createAchievement(),
           auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 1000 }) },
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -505,52 +643,105 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     expect(comboboxEl).toHaveTextContent(/hash a/i);
   });
 
-  it('given the server specifies the selected hash, preselects the hash if it is still linked', () => {
+  it('given the reporter switches sessions and submits, sends the picked session id and its values', async () => {
     // ARRANGE
+    const postSpy = vi.spyOn(axios, 'post').mockResolvedValueOnce({ data: { ticketId: 123 } });
+
+    const achievement = createAchievement();
     const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];
+    const latestSession = createTicketCreationSession({
+      emulator: 'RetroArch',
+      gameHashId: gameHashes[0].id,
+      isHardcore: true,
+    });
+    const earlierSession = createTicketCreationSession({
+      emulator: 'RetroArch',
+      emulatorVersion: '1.20.0',
+      emulatorCore: 'snes9x',
+      gameHashId: gameHashes[1].id,
+      isHardcore: false,
+    });
 
     render<App.Platform.Data.CreateAchievementTicketPageProps>(
       <CreateAchievementTicketMainRoot />,
       {
         pageProps: {
+          achievement,
+          auth: { user: createAuthenticatedUser() },
+          emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes,
-          selectedGameHashId: gameHashes[1].id,
-          achievement: createAchievement(),
-          auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 1000 }) },
-          emulators: [createEmulator()],
-          ziggy: createZiggyProps(),
+          sessions: [latestSession, earlierSession],
+          ziggy: createZiggyProps({ query: {} }),
         },
       },
     );
 
-    // ASSERT
-    const comboboxEl = screen.getByRole('combobox', { name: /game hash/i });
+    // ACT
+    await userEvent.click(screen.getByRole('combobox', { name: /issue/i }));
+    await userEvent.click(screen.getByRole('option', { name: /did not trigger/i }));
+    await userEvent.click(screen.getByRole('radio', { name: /snes9x/i }));
+    await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
+    await userEvent.paste('I collected every star in the level and it never unlocked.');
+    await userEvent.click(screen.getByRole('button', { name: /submit/i }));
 
-    expect(comboboxEl).toHaveTextContent(/hash b/i);
+    // ASSERT
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledOnce();
+    });
+
+    expect(postSpy).toHaveBeenCalledWith(['api.ticket.store'], {
+      core: 'snes9x',
+      description: 'I collected every star in the level and it never unlocked.',
+      emulator: 'RetroArch',
+      emulatorVersion: '1.20.0',
+      extra: null,
+      gameHashId: gameHashes[1].id,
+      issue: 'did_not_trigger',
+      mode: 'casual',
+      playerSessionId: earlierSession.id,
+      ticketableId: achievement.id,
+      ticketableModel: 'achievement',
+    });
   });
 
-  it('given the server specifies the selected hash, does not preselect a hash if that one is now unlinked', () => {
+  it('given the reporter picks "None of these" and submits, sends no session id', async () => {
     // ARRANGE
-    const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];
+    const postSpy = vi.spyOn(axios, 'post').mockResolvedValueOnce({ data: { ticketId: 123 } });
+
+    const gameHash = createGameHash();
+    const session = createTicketCreationSession({ emulator: 'RetroArch', gameHashId: gameHash.id });
 
     render<App.Platform.Data.CreateAchievementTicketPageProps>(
       <CreateAchievementTicketMainRoot />,
       {
         pageProps: {
-          gameHashes,
-          selectedGameHashId: 23487234,
           achievement: createAchievement(),
-          auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 1000 }) },
-          emulators: [createEmulator()],
-          ziggy: createZiggyProps(),
+          auth: { user: createAuthenticatedUser() },
+          emulators: [createEmulator({ name: 'RetroArch' })],
+          gameHashes: [gameHash],
+          sessions: [session],
+          ziggy: createZiggyProps({ query: {} }),
         },
       },
     );
 
-    // ASSERT
-    const comboboxEl = screen.getByRole('combobox', { name: /game hash/i });
+    // ACT
+    await userEvent.click(screen.getByRole('combobox', { name: /issue/i }));
+    await userEvent.click(screen.getByRole('option', { name: /did not trigger/i }));
+    await userEvent.click(screen.getByRole('radio', { name: /none of these/i }));
+    await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
+    await userEvent.paste('I played this on my handheld, which was offline the whole time.');
+    await userEvent.click(screen.getByRole('button', { name: /submit/i }));
 
-    expect(comboboxEl).toHaveTextContent(/select a hash/i);
+    // ASSERT
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledOnce();
+    });
+
+    expect(postSpy).toHaveBeenCalledWith(
+      ['api.ticket.store'],
+      expect.objectContaining({ playerSessionId: null }),
+    );
   });
 
   it('given the user picks a hash but no emulator and submits, shows the required error only for the emulator field', async () => {
@@ -565,6 +756,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           achievement: createAchievement(),
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           emulators: [createEmulator({ name: 'RetroArch' })],
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -600,6 +792,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           achievement: createAchievement(),
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           emulators: [createEmulator({ name: 'RetroArch' })],
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -639,6 +832,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -684,6 +878,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators,
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -729,6 +924,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators,
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -757,6 +953,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
       mode: 'casual',
       ticketableId: achievement.id,
       ticketableModel: 'achievement',
+      playerSessionId: null,
     });
   });
 
@@ -774,6 +971,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [],
           gameHashes: [],
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -808,6 +1006,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
       mode: 'hardcore',
       ticketableId: achievement.id,
       ticketableModel: 'achievement',
+      playerSessionId: null,
     });
   });
 
@@ -831,6 +1030,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators,
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({
             query: {
               // !!!!!
@@ -886,6 +1086,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
       mode: 'casual',
       ticketableId: achievement.id,
       ticketableModel: 'achievement',
+      playerSessionId: null,
     });
   });
 
@@ -899,6 +1100,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ locale: 'pt_BR' }) }, // !!
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -919,6 +1121,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           didLogicChangeSinceLastPlayed: true, // !!
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps({ query: { type: 'did_not_trigger' } }),
         },
       },
@@ -942,6 +1145,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           didLogicChangeSinceLastPlayed: true,
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps({ query: { type: 'did_not_trigger' } }),
         },
       },
@@ -965,6 +1169,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           didLogicChangeSinceLastPlayed: false, // !!
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps({ query: { type: 'did_not_trigger' } }),
         },
       },
@@ -988,6 +1193,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           didLogicChangeSinceLastPlayed: true,
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps({ query: { type: 'triggered_at_wrong_time' } }), // !!
         },
       },
@@ -1020,6 +1226,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators,
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1069,6 +1276,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators,
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1105,6 +1313,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators,
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1139,6 +1348,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators,
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1172,6 +1382,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators,
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1215,6 +1426,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ locale: 'en_US' }) },
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
+          sessions: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -1248,6 +1460,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes: [createGameHash({ name: 'Hash A' })],
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1295,6 +1508,7 @@ Ticket: [ticket=456]`,
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes: [createGameHash({ name: 'Hash A' })],
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },

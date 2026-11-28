@@ -12,6 +12,7 @@ interface Variables {
     emulator: string | null;
     emulatorVersion: string | null;
     gameHashId: number | null;
+    playerSessionId: number | null;
 
     core?: string;
     extra?: string | Record<string, string>;
