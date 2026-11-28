@@ -322,6 +322,40 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     expect(screen.queryByRole('combobox', { name: 'Emulator' })).not.toBeInTheDocument();
   });
 
+  it('given the reporter switches to a session with no recorded mode and there is no fallback mode, keeps the previous mode', async () => {
+    // ARRANGE
+    const casualSession = createTicketCreationSession({
+      emulator: 'RetroArch',
+      emulatorCore: 'snes9x',
+      isHardcore: false,
+    });
+    const noModeSession = createTicketCreationSession({
+      emulator: 'RetroArch',
+      emulatorCore: 'bsnes',
+      isHardcore: null, // !!
+    });
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 0 }) }, // !!
+          emulators: [createEmulator({ name: 'RetroArch' })],
+          gameHashes: [createGameHash()],
+          sessions: [casualSession, noModeSession],
+          ziggy: createZiggyProps(),
+        },
+      },
+    );
+
+    // ACT
+    await userEvent.click(screen.getByRole('radio', { name: /bsnes/i }));
+
+    // ASSERT
+    expect(screen.getByRole('radio', { name: /toggle casual/i })).toBeChecked();
+  });
+
   it('given the reporter picks "None of these", shows every manual field', async () => {
     // ARRANGE
     const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];

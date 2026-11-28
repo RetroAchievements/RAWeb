@@ -123,4 +123,58 @@ describe('Component: PlayerSessionField', () => {
     // ASSERT
     expect(screen.queryByText(/developers may not be able to easily debug issues/i)).not.toBeInTheDocument();
   });
+
+  it('given the setup hash has no name, shows its md5 instead', () => {
+    // ARRANGE
+    const gameHash = createGameHash({ name: null, md5: 'c0ffee5eedc0ffee5eedc0ffee5eed17' }); // !!
+    const session = createTicketCreationSession({ gameHashId: gameHash.id });
+
+    render(
+      <Wrapper playerSessionId={session.id}>
+        <PlayerSessionField />
+      </Wrapper>,
+      {
+        pageProps: {
+          auth: { user: createAuthenticatedUser() },
+          emulators: [createEmulator({ name: 'RetroArch' })],
+          gameHashes: [gameHash],
+          sessions: [session],
+        },
+      },
+    );
+
+    // ASSERT
+    expect(screen.getByRole('radio', { name: /c0ffee5eedc0ffee5eedc0ffee5eed17/i })).toBeVisible();
+  });
+
+  it('given the setup recorded no mode and no play time, shows only the setup', () => {
+    // ARRANGE
+    const session = createTicketCreationSession({
+      emulator: 'RetroArch',
+      emulatorVersion: '1.19.1',
+      emulatorCore: 'gambatte',
+      gameHashId: null,
+      isHardcore: null, // !!
+      lastPlayedAt: null, // !!
+    });
+
+    render(
+      <Wrapper playerSessionId={session.id}>
+        <PlayerSessionField />
+      </Wrapper>,
+      {
+        pageProps: {
+          auth: { user: createAuthenticatedUser() },
+          emulators: [createEmulator({ name: 'RetroArch' })],
+          gameHashes: [],
+          sessions: [session],
+        },
+      },
+    );
+
+    // ASSERT
+    expect(screen.getByRole('radio', { name: /retroarch/i })).toHaveAccessibleName(
+      'RetroArch 1.19.1 · gambatte',
+    );
+  });
 });
