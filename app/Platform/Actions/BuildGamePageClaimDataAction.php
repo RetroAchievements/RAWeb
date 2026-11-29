@@ -68,7 +68,7 @@ class BuildGamePageClaimDataAction
                 : null,
 
             isSoleAuthor: $isSoleAuthor,
-            numUnresolvedTickets: Ticket::forAssignee($user)->awaitingDeveloper()->count(),
+            numUnresolvedTickets: Ticket::forAssignee($user)->awaitingDeveloper()->unclaimed()->count(),
             wouldBeCollaboration: $wouldBeCollaboration,
             wouldBeRevision: $wouldBeRevision,
         );
