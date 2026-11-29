@@ -332,6 +332,10 @@ describe('Component: TicketListFilterControl', () => {
       });
     });
 
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
     it('maintains one panel rather than branching submenus', async () => {
       // ARRANGE
       render(
@@ -393,6 +397,25 @@ describe('Component: TicketListFilterControl', () => {
       expect(updater([])).toEqual([{ id: 'type', value: ['2'] }]);
 
       expect(screen.queryByTestId('filter-property-type')).not.toBeInTheDocument();
+    });
+
+    it('given a touch device, opens the menu when the user taps the filter button', async () => {
+      // ARRANGE
+      vi.stubGlobal('ontouchstart', null);
+
+      render(
+        <TicketListFilterControl
+          columnFilters={[]}
+          properties={[statusProperty, typeProperty]}
+          setColumnFilters={vi.fn()}
+        />,
+      );
+
+      // ACT
+      await userEvent.click(screen.getByTestId('add-filter'));
+
+      // ASSERT
+      expect(screen.getByTestId('filter-property-status')).toBeVisible();
     });
   });
 
