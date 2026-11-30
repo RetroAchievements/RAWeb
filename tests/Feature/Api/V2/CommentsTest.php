@@ -9,6 +9,7 @@ use App\Models\Achievement;
 use App\Models\Comment;
 use App\Models\Game;
 use App\Models\System;
+use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LaravelJsonApi\Testing\MakesJsonApiRequests;
@@ -144,6 +145,100 @@ class CommentsTest extends TestCase
         $response->assertFetchedMany([
             ['type' => 'comments', 'id' => (string) $comment->id],
         ]);
+    }
+
+    public function testItFetchesTicketComments(): void
+    {
+        // Arrange
+        User::factory()->create(['web_api_key' => 'test-key']);
+        User::factory()->create(['id' => Comment::SYSTEM_USER_ID]);
+        $achievement = $this->createAchievement();
+        $author = User::factory()->create();
+        $ticket = Ticket::factory()->create([
+            'ticketable_id' => $achievement->id,
+            'reporter_id' => $author->id,
+        ]);
+
+        $comment = Comment::factory()->create([
+            'commentable_id' => $ticket->id,
+            'commentable_type' => CommentableType::Ticket,
+            'user_id' => $author->id,
+            'body' => 'It triggered after I paused.',
+        ]);
+        Comment::factory()->create([
+            'commentable_id' => $ticket->id,
+            'commentable_type' => CommentableType::Ticket,
+            'user_id' => Comment::SYSTEM_USER_ID,
+            'body' => 'Ticket reassigned to reporter by Someone.',
+        ]);
+        Comment::factory()->create([
+            'commentable_id' => $ticket->id,
+            'commentable_type' => CommentableType::Achievement,
+            'user_id' => $author->id,
+        ]);
+
+        // Act
+        $response = $this->jsonApi('v2')
+            ->expects('comments')
+            ->withHeader('X-API-Key', 'test-key')
+            ->get("/api/v2/tickets/{$ticket->id}/comments");
+
+        // Assert
+        $response->assertSuccessful();
+        $response->assertFetchedMany([
+            ['type' => 'comments', 'id' => (string) $comment->id],
+        ]);
+        $this->assertCount(1, $response->json('data'));
+        $this->assertEquals('It triggered after I paused.', $response->json('data.0.attributes.body'));
+        $this->assertEquals(
+            route('ticket.show', ['ticket' => $ticket->id]) . "#comment_{$comment->id}",
+            $response->json('data.0.attributes.permalink'),
+        );
+    }
+
+    public function testItIncludesTicketCommentsFromBannedUsers(): void
+    {
+        // Arrange
+        User::factory()->create(['web_api_key' => 'test-key']);
+        $achievement = $this->createAchievement();
+        $bannedReporter = User::factory()->create(['banned_at' => now()]); // !!
+        $ticket = Ticket::factory()->create([
+            'ticketable_id' => $achievement->id,
+            'reporter_id' => $bannedReporter->id,
+        ]);
+
+        $comment = Comment::factory()->create([
+            'commentable_id' => $ticket->id,
+            'commentable_type' => CommentableType::Ticket,
+            'user_id' => $bannedReporter->id,
+        ]);
+
+        // Act
+        $response = $this->jsonApi('v2')
+            ->expects('comments')
+            ->withHeader('X-API-Key', 'test-key')
+            ->get("/api/v2/tickets/{$ticket->id}/comments");
+
+        // Assert
+        $response->assertSuccessful();
+        $response->assertFetchedMany([
+            ['type' => 'comments', 'id' => (string) $comment->id],
+        ]);
+    }
+
+    public function testItReturns404ForMissingTicket(): void
+    {
+        // Arrange
+        User::factory()->create(['web_api_key' => 'test-key']);
+
+        // Act
+        $response = $this->jsonApi('v2')
+            ->expects('comments')
+            ->withHeader('X-API-Key', 'test-key')
+            ->get('/api/v2/tickets/987654/comments');
+
+        // Assert
+        $response->assertNotFound();
     }
 
     public function testItIncludesAuthorWhenRequested(): void
