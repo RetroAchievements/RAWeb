@@ -226,6 +226,45 @@ class CommentsTest extends TestCase
         ]);
     }
 
+    public function testItIncludesTicketCommentsFromDeletedUsers(): void
+    {
+        // Arrange
+        User::factory()->create(['web_api_key' => 'test-key']);
+        $achievement = $this->createAchievement();
+        $deletedReporter = User::factory()->create(['display_name' => 'GoneReporter']);
+        $ticket = Ticket::factory()->create([
+            'ticketable_id' => $achievement->id,
+            'reporter_id' => $deletedReporter->id,
+        ]);
+
+        $comment = Comment::factory()->create([
+            'commentable_id' => $ticket->id,
+            'commentable_type' => CommentableType::Ticket,
+            'user_id' => $deletedReporter->id,
+        ]);
+
+        $deletedReporter->delete();
+
+        // Act
+        $response = $this->jsonApi('v2')
+            ->expects('comments')
+            ->withHeader('X-API-Key', 'test-key')
+            ->get("/api/v2/tickets/{$ticket->id}/comments?include=author");
+
+        // Assert
+        $response->assertSuccessful();
+        $response->assertFetchedMany([
+            ['type' => 'comments', 'id' => (string) $comment->id],
+        ]);
+        $this->assertEquals('GoneReporter', $response->json('data.0.attributes.authorDisplayName'));
+        $this->assertEquals($deletedReporter->ulid, $response->json('data.0.attributes.authorId'));
+        $this->assertEquals($deletedReporter->ulid, $response->json('data.0.relationships.author.data.id'));
+
+        $includedAuthor = collect($response->json('included'))->firstWhere('type', 'users');
+        $this->assertEquals('GoneReporter', $includedAuthor['attributes']['displayName']);
+        $this->assertArrayHasKey('deletedAt', $includedAuthor['attributes']);
+    }
+
     public function testItReturns404ForMissingTicket(): void
     {
         // Arrange
