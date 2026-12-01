@@ -9,6 +9,7 @@ use App\Models\PlayerStatRanking;
 use App\Models\System;
 use App\Platform\Enums\PlayerStatRankingKind;
 use App\Platform\Enums\PlayerStatType;
+use App\Support\Cache\CacheKey;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -34,11 +35,9 @@ class UpdateBeatenGamesLeaderboardAction
                 $this->executeWithDirectInsert($systemId, $kind, $includedTypes);
             });
         } catch (LockTimeoutException) {
-            // Skip gracefully in the rare circumstance that we can't acquire the lock.
-            // This is fine: the next beat on this system+kind will trigger a new job
-            // that recalculates everything anyway. This is a materialized view - it's
-            // eventually correct.
-            return;
+            // Skip in the rare case that we can't acquire the lock, and flag
+            // the system again so the next scheduled run retries the rebuild.
+            Cache::forever(CacheKey::buildBeatenGamesLeaderboardStaleCacheKey($systemId), true);
         }
     }
 
