@@ -135,9 +135,12 @@ class UpdatePlayerBeatenGamesStatsAction
 
     private function clearExistingUntrackedStats(User $user): void
     {
+        $statSystemIds = PlayerStat::where('user_id', $user->id)->distinct()->pluck('system_id');
         PlayerStat::where('user_id', $user->id)->delete();
 
-        $this->markLeaderboardsStale(PlayerStatRanking::where('user_id', $user->id)->distinct()->pluck('system_id'));
+        $this->markLeaderboardsStale(
+            $statSystemIds->merge(PlayerStatRanking::where('user_id', $user->id)->distinct()->pluck('system_id'))
+        );
     }
 
     /**

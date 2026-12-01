@@ -9,6 +9,7 @@ use App\Platform\Actions\UpdatePlayerBeatenGamesStatsAction;
 use App\Platform\Commands\UpdateBeatenGamesLeaderboard;
 use App\Platform\Jobs\UpdateBeatenGamesLeaderboardJob;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Testing\Fakes\QueueFake;
 use Tests\Feature\Platform\Concerns\TestsPlayerBadges;
@@ -80,6 +81,27 @@ it('given a newly unranked user, rebuilds all the leaderboards they were previou
     $this->addGameBeatenAward($user, Game::factory()->create(['system_id' => $system->id]));
     (new UpdatePlayerBeatenGamesStatsAction())->execute($user);
     $this->artisan(UpdateBeatenGamesLeaderboard::class, ['--only-changed' => true])->assertSuccessful();
+
+    $user->update(['unranked_at' => now()]);
+    (new UpdatePlayerBeatenGamesStatsAction())->execute($user);
+
+    $queue = fakeQueueForBeatenLeaderboardJobs();
+
+    // Act
+    $this->artisan(UpdateBeatenGamesLeaderboard::class, ['--only-changed' => true])->assertSuccessful();
+
+    // Assert
+    expect(getRebuiltBeatenLeaderboardSystems($queue))->toEqual(["system:{$system->id}", 'system:overall']);
+});
+
+it('always rebuilds the leaderboards unranked users have stats on', function () {
+    // Arrange
+    $user = User::factory()->create();
+    $system = System::factory()->create();
+
+    $this->addGameBeatenAward($user, Game::factory()->create(['system_id' => $system->id]));
+    (new UpdatePlayerBeatenGamesStatsAction())->execute($user);
+    Cache::flush();
 
     $user->update(['unranked_at' => now()]);
     (new UpdatePlayerBeatenGamesStatsAction())->execute($user);
