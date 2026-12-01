@@ -8,9 +8,11 @@ use App\Community\Enums\ClaimStatus;
 use App\Community\Enums\ClaimType;
 use App\Data\AchievementSetClaimGroupData;
 use App\Models\AchievementSetClaim;
+use App\Support\Cache\CacheKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use LogicException;
 
 class BuildHomePageClaimsDataAction
@@ -51,25 +53,34 @@ class BuildHomePageClaimsDataAction
     private function fetchClaims(ClaimStatus $status, int $count): EloquentCollection
     {
         $orderByField = $status === ClaimStatus::Complete ? 'finished_at' : 'created_at';
-        $claimIds = [];
-        $seenGameIds = [];
 
-        foreach ($this->buildBaseQuery($status)
-            ->select(['id', 'game_id'])
-            ->orderByDesc($orderByField)
-            ->orderByDesc('id')
-            ->limit(50)
-            ->cursor() as $claim) {
-            $isNewGame = !isset($seenGameIds[$claim->game_id]);
+        $claimIds = Cache::flexible(
+            CacheKey::buildHomePageClaimsCacheKey($status->value, $count),
+            [60, 120],
+            function () use ($status, $count, $orderByField) {
+                $claimIds = [];
+                $seenGameIds = [];
 
-            // Stop after we've collected every row belonging to the first N unique games.
-            if ($isNewGame && count($seenGameIds) >= $count) {
-                break;
-            }
+                foreach ($this->buildBaseQuery($status)
+                    ->select(['id', 'game_id'])
+                    ->orderByDesc($orderByField)
+                    ->orderByDesc('id')
+                    ->limit(50)
+                    ->cursor() as $claim) {
+                    $isNewGame = !isset($seenGameIds[$claim->game_id]);
 
-            $claimIds[] = $claim->id;
-            $seenGameIds[$claim->game_id] = true;
-        }
+                    // Stop after we've collected every row belonging to the first N unique games.
+                    if ($isNewGame && count($seenGameIds) >= $count) {
+                        break;
+                    }
+
+                    $claimIds[] = $claim->id;
+                    $seenGameIds[$claim->game_id] = true;
+                }
+
+                return $claimIds;
+            },
+        );
 
         if ($claimIds === []) {
             return new EloquentCollection();
@@ -78,6 +89,7 @@ class BuildHomePageClaimsDataAction
         return AchievementSetClaim::query()
             ->with(['game.system', 'user'])
             ->whereIn('id', $claimIds)
+            ->where('status', $status)
             ->orderByDesc($orderByField)
             ->orderByDesc('id')
             ->get();
