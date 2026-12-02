@@ -40,9 +40,9 @@ $hubs = request()->query('hubs');
 if (!empty($sort) || !empty($hubs)) {
     $hubs = preg_replace('/[^0-9,]/', '', $hubs ?? ''); // strip anything that's not a number or comma
 
-    $hubIds = array_map('intval', str_getcsv($hubs ?? ''));
-    $sorts = str_getcsv($sort ?? 'series,releasedAt,title');
-    $sortedGameAwardGameIds = (new SortGamesIntoHubsAction()->execute($gameAwardGameIds, $hubIds, $sorts, $targetUser));
+    $requestedHubIds = array_map('intval', str_getcsv($hubs ?? ''));
+    $requestedSorts = str_getcsv($sort ?? 'series,releasedAt,title');
+    $sortedGameAwardGameIds = (new SortGamesIntoHubsAction()->execute($gameAwardGameIds, $requestedHubIds, $requestedSorts, $targetUser));
 
     usort($gameAwards, function ($a, $b) use ($sortedGameAwardGameIds) {
         $indexA = array_search($a['AwardData'], $sortedGameAwardGameIds);
@@ -134,14 +134,14 @@ function postAllAwardsDisplayOrder(awards) {
         $headerContent = '';
         if (count($gameAwards) >= 20) {
             $sorts = [
-                'title' => 'Alphabetically',
-                'series,title,releasedAt' => 'Alphabetically, group series first',
-                'releasedAt' => 'Oldest release first',
-                'series,releasedAt' => 'Oldest release first, group series first',
-                '-releasedAt' => 'Newest release first',
-                'series,-releasedAt' => 'Newest release first, group series first',
-                'earnedAt' => 'Oldest earned first',
-                '-earnedAt' => 'Newest earned first',
+                'title' => 'Title (A-Z)',
+                'releasedAt' => 'Release date (oldest first)',
+                '-releasedAt' => 'Release date (newest first)',
+                'earnedAt' => 'Date earned (oldest first)',
+                '-earnedAt' => 'Date earned (newest first)',
+                'series,title,releasedAt' => 'Series, then title (A-Z)',
+                'series,releasedAt' => 'Series, then release date (oldest first)',
+                'series,-releasedAt' => 'Series, then release date (newest first)',
             ];
 
             $sortOptions = '';
