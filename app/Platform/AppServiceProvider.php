@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Platform;
 
 use App\Models\Achievement;
+use App\Models\Attachment;
 use App\Models\Badge;
 use App\Models\BadgeStage;
 use App\Models\Emulator;
@@ -206,6 +207,7 @@ class AppServiceProvider extends ServiceProvider
 
         Relation::morphMap([
             'achievement' => Achievement::class,
+            'attachment' => Attachment::class,
             'badge' => Badge::class,
             'badge-stage' => BadgeStage::class,
             'emulator' => Emulator::class,
