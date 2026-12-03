@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Platform\Enums\UnlockMode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Tests\Feature\Platform\Concerns\TestsPlayerBadges;
 use Tests\TestCase;
 
@@ -271,5 +272,82 @@ class GetRecentGameAwardsTest extends TestCase
                     ],
                 ],
             ]);
+    }
+
+    public function testCachesTotalAcrossOffsetAndCountAndRefreshesWhenStale(): void
+    {
+        Carbon::setTestNow(Carbon::now());
+        Cache::flush();
+
+        /** @var User $playerOne */
+        $playerOne = User::factory()->create(['username' => 'playerOne']);
+        /** @var User $playerTwo */
+        $playerTwo = User::factory()->create(['username' => 'playerTwo']);
+        /** @var System $system */
+        $system = System::factory()->create(['id' => 1]);
+        /** @var Game $game */
+        $game = Game::factory()->create(['system_id' => $system->id]);
+
+        $this->addGameBeatenAward($playerOne, $game, UnlockMode::Hardcore, Carbon::now()->subMinutes(5));
+
+        $this->get($this->apiUrl('GetRecentGameAwards'))
+            ->assertSuccessful()
+            ->assertJson(['Count' => 1, 'Total' => 1]);
+
+        $this->addMasteryBadge($playerTwo, $game, UnlockMode::Hardcore, Carbon::now()->subMinute());
+
+        $this->get($this->apiUrl('GetRecentGameAwards', ['o' => '1', 'c' => '1']))
+            ->assertSuccessful()
+            ->assertJson(['Count' => 1, 'Total' => 1]);
+
+        Carbon::setTestNow(Carbon::now()->addMinutes(6));
+
+        $this->get($this->apiUrl('GetRecentGameAwards'))
+            ->assertSuccessful()
+            ->assertJson(['Count' => 2, 'Total' => 1]);
+
+        $this->get($this->apiUrl('GetRecentGameAwards'))
+            ->assertSuccessful()
+            ->assertJson(['Count' => 2, 'Total' => 2]);
+    }
+
+    public function testCachesTotalByNormalizedDateAndSortedKinds(): void
+    {
+        Carbon::setTestNow(Carbon::today()->setHour(12));
+        Cache::flush();
+
+        /** @var User $playerOne */
+        $playerOne = User::factory()->create(['username' => 'playerOne']);
+        /** @var User $playerTwo */
+        $playerTwo = User::factory()->create(['username' => 'playerTwo']);
+        /** @var System $system */
+        $system = System::factory()->create(['id' => 1]);
+        /** @var Game $game */
+        $game = Game::factory()->create(['system_id' => $system->id]);
+
+        $yesterday = Carbon::yesterday();
+        $yesterdayDate = $yesterday->format('Y-m-d');
+
+        $this->addMasteryBadge($playerOne, $game, UnlockMode::Casual, $yesterday->copy()->setHour(9));
+
+        $this->get($this->apiUrl('GetRecentGameAwards', [
+            'd' => "{$yesterdayDate} 08:00:00",
+            'k' => 'mastered,completed',
+        ]))
+            ->assertSuccessful()
+            ->assertJson(['Count' => 1, 'Total' => 1]);
+
+        $this->addMasteryBadge($playerTwo, $game, UnlockMode::Hardcore, $yesterday->copy()->setHour(15));
+
+        $this->get($this->apiUrl('GetRecentGameAwards', [
+            'd' => $yesterdayDate,
+            'k' => 'completed,mastered',
+        ]))
+            ->assertSuccessful()
+            ->assertJson(['Count' => 2, 'Total' => 1]);
+
+        $this->get($this->apiUrl('GetRecentGameAwards'))
+            ->assertSuccessful()
+            ->assertJson(['Count' => 2, 'Total' => 2]);
     }
 }
