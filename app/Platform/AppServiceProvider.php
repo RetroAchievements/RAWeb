@@ -185,7 +185,7 @@ class AppServiceProvider extends ServiceProvider
             /** @var Schedule $schedule */
             $schedule = $this->app->make(Schedule::class);
 
-            $schedule->command(UpdateBeatenGamesLeaderboard::class)->everyFiveMinutes();
+            $schedule->command(UpdateBeatenGamesLeaderboard::class, ['--only-changed'])->everyFiveMinutes();
             $schedule->command(UpdatePlayerGlobalRankings::class)->everyFifteenMinutes();
 
             $schedule->command(UpdatePlayerPointsStats::class, ['--existing-only'])->hourly();
@@ -198,6 +198,7 @@ class AppServiceProvider extends ServiceProvider
             $schedule->command(CheckDeveloperInactivity::class)->daily();
             $schedule->command(CheckForAchievementSetChanges::class)->daily();
             $schedule->command(UpdateMinimumEmulatorVersions::class)->daily();
+            $schedule->command(UpdateBeatenGamesLeaderboard::class)->daily(); // catch anything we've missed
 
             $schedule->command(DeleteStalePlayerPointsStatsEntries::class)->weekly();
             $schedule->command(UpdateDeveloperContributionYield::class)->weeklyOn(2, '10:00'); // Tuesdays at 10AM UTC

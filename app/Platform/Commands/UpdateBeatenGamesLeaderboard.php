@@ -7,12 +7,15 @@ namespace App\Platform\Commands;
 use App\Models\System;
 use App\Platform\Enums\PlayerStatRankingKind;
 use App\Platform\Jobs\UpdateBeatenGamesLeaderboardJob;
+use App\Support\Cache\CacheKey;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 class UpdateBeatenGamesLeaderboard extends Command
 {
     protected $signature = 'ra:platform:player:update-beaten-games-leaderboard
-                            {--system= : Specific system ID, or "overall" for the overall leaderboard}';
+                            {--system= : Specific system ID, or "overall" for the overall leaderboard}
+                            {--only-changed : Only systems whose beaten games stats changed since the last run}';
     protected $description = 'Dispatch jobs to update the pre-computed beaten games leaderboard rankings';
 
     public function handle(): int
@@ -60,6 +63,13 @@ class UpdateBeatenGamesLeaderboard extends Command
 
         $systemIds = System::gameSystems()->active()->pluck('id')->toArray();
         $systemIds[] = null;
+
+        if ($this->option('only-changed')) {
+            return array_values(array_filter(
+                $systemIds,
+                fn (?int $systemId) => Cache::forget(CacheKey::buildBeatenGamesLeaderboardStaleCacheKey($systemId)),
+            ));
+        }
 
         return $systemIds;
     }
