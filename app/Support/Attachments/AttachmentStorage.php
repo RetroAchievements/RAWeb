@@ -22,7 +22,7 @@ class AttachmentStorage
     private ?S3Client $signingClient = null;
 
     /**
-     * Pending objects are named by the pending attachment's id
+     * Pending objects are named by the pending attachment's id.
      * Storage deletes anything left under this prefix after one day.
      */
     public function pendingKey(int $pendingAttachmentId): string
@@ -157,7 +157,7 @@ class AttachmentStorage
         return $this->signingClient ??= $this->makeClient((string) config('filesystems.disks.attachments.presign_endpoint'));
     }
 
-    private function makeClient(string $endpoint): S3Client
+    protected function makeClient(string $endpoint): S3Client
     {
         $disk = config('filesystems.disks.attachments');
 

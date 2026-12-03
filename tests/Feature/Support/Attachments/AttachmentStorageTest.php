@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Support\Attachments\AttachmentStorage;
 use App\Support\Csp\ContentSecurityPolicy;
+use Aws\MockHandler;
+use Aws\Result;
+use Aws\S3\S3Client;
 
 beforeEach(function () {
     config([
@@ -43,3 +46,33 @@ it('correctly signs download URLs regardless of their name', function (string $f
         "attachment; filename=\"____ _.state1\"; filename*=utf-8''%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%20%E8%B5%A4.state1",
     ],
 ]);
+
+it('given a checked pending upload, copies it only if unchanged and forces a download on the copy', function () {
+    // ARRANGE
+    $mockHandler = new MockHandler([new Result()]);
+    $storage = new class($mockHandler) extends AttachmentStorage {
+        public function __construct(private MockHandler $mockHandler)
+        {
+        }
+
+        protected function makeClient(string $endpoint): S3Client
+        {
+            $client = parent::makeClient($endpoint);
+            $client->getHandlerList()->setHandler($this->mockHandler);
+
+            return $client;
+        }
+    };
+
+    // ACT
+    $storage->copyPendingToFinal('pending/501', 'attachments/01KB4Z7Q3X9V2N8M5R6T1Y0W4E', '"etag-501"', 'Pokemon Red.srm');
+
+    // ASSERT
+    $request = $mockHandler->getLastRequest();
+    expect($request->getUri()->getPath())->toEqual('/attachments/attachments/01KB4Z7Q3X9V2N8M5R6T1Y0W4E');
+    expect($request->getHeaderLine('x-amz-copy-source'))->toEqual('attachments/pending/501');
+    expect($request->getHeaderLine('x-amz-copy-source-if-match'))->toEqual('"etag-501"');
+    expect($request->getHeaderLine('x-amz-metadata-directive'))->toEqual('REPLACE');
+    expect($request->getHeaderLine('Content-Type'))->toEqual('application/octet-stream');
+    expect($request->getHeaderLine('Content-Disposition'))->toEqual('attachment; filename="Pokemon Red.srm"');
+});
