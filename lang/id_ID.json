@@ -1814,7 +1814,7 @@
     "{{val, number}} tickets need your attention._other": "{{val, number}} tiket memerlukan perhatian kamu. ",
     "playersUnlockedSinceReport_other": "{{count, number}} pemain telah membuka pencapaian ini <1>{{duration}}</1> sejak dilaporkan. ",
     "playersUnlockedBeforeLogicChange_other": "{{count, number}} pemain membuka pencapaian ini dalam waktu <1>{{duration}}</1> sebelum logika pencapaian diperbaharui. ",
-    "gameOtherOpenTickets_other": "Permainan ini memiliki <1>{{count, number}} tiket lainnya yang terbuka. ",
+    "gameOtherOpenTickets_other": "Permainan ini memiliki <1>{{count, number}} tiket lainnya yang terbuka</1>. ",
     "otherResolvedTickets_other": "Memiliki <1>{{count, number}} tiket lain yang telah diselesaikan</1>.",
     "{{val, number}} earlier sessions_other": "{{val, number}} sesi awal",
     "{{val, number}} later sessions_other": "{{val, number}} sesi berikutnya",
