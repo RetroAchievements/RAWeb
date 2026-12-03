@@ -82,6 +82,20 @@ class CacheKey
     }
 
     /**
+     * @param array<int, string> $awardKinds
+     */
+    public static function buildRecentGameAwardsTotalCacheKey(?string $targetDate = null, array $awardKinds = []): string
+    {
+        $kinds = array_unique($awardKinds);
+        sort($kinds);
+
+        return self::buildNormalizedCacheKey('api', 'recent-game-awards', 'total', [
+            $targetDate ?: 'all',
+            $kinds ? implode(',', $kinds) : 'all',
+        ]);
+    }
+
+    /**
      * Constructs a normalized cache key.
      *
      * This function creates a cache key for a specific entity with a given kind and optional parameters.
