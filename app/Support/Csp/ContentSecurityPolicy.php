@@ -84,6 +84,14 @@ class ContentSecurityPolicy extends Policy
         // $this->addDirective(Directive::IMG, 'i.retroachievements.org');
 
         /*
+         * allow browsers to upload to the private attachments bucket
+         */
+        $attachmentsOrigin = $this->attachmentsOrigin();
+        if ($attachmentsOrigin !== null) {
+            $this->add(Directive::CONNECT, $attachmentsOrigin);
+        }
+
+        /*
          * data urls for inline svg images & fonts
          */
         $this->add(Directive::IMG, 'data:');
@@ -112,5 +120,25 @@ class ContentSecurityPolicy extends Policy
         $this->add(Directive::SCRIPT, 'cdn.jsdelivr.net');
         $this->add(Directive::SCRIPT, 'challenges.cloudflare.com');
         $this->add(Directive::FRAME, 'challenges.cloudflare.com');
+    }
+
+    /**
+     * The origin browsers send attachment uploads to, or null when no
+     * attachments bucket is configured.
+     */
+    private function attachmentsOrigin(): ?string
+    {
+        $endpoint = config('filesystems.disks.attachments.presign_endpoint');
+        if (!config('filesystems.disks.attachments.bucket') || !$endpoint) {
+            return null;
+        }
+
+        $parts = parse_url($endpoint);
+        $origin = $parts['scheme'] . '://' . $parts['host'];
+        if (isset($parts['port'])) {
+            $origin .= ':' . $parts['port'];
+        }
+
+        return $origin;
     }
 }
