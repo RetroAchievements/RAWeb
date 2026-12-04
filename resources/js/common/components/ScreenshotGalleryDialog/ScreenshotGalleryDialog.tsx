@@ -80,7 +80,7 @@ export const ScreenshotGalleryDialog: FC<ScreenshotGalleryDialogProps> = ({
                */}
               <div className="fixed inset-0 bg-black outline-hidden" style={{ zIndex: 9999 }}>
                 <motion.div
-                  className="flex h-full flex-col items-center overflow-y-auto"
+                  className="flex h-full flex-col items-center overflow-y-auto overscroll-contain"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
