@@ -49,10 +49,7 @@ export const EmulatorSelectField: FC = () => {
 
           <div className="flex w-full flex-col gap-1">
             <BaseFormControl>
-              <BaseSelect
-                onValueChange={field.onChange}
-                defaultValue={field.value ? String(field.value) : undefined}
-              >
+              <BaseSelect onValueChange={field.onChange} value={field.value ?? ''}>
                 <BaseSelectTrigger id="emulator-select" className="sm:w-full md:w-96">
                   <BaseSelectValue placeholder={t('Select an emulator')} />
                 </BaseSelectTrigger>

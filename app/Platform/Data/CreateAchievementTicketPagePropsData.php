@@ -20,10 +20,8 @@ class CreateAchievementTicketPagePropsData extends Data
         public Collection $emulators,
         /** @var GameHashData[] */
         public array $gameHashes,
-        public ?string $selectedEmulator = null,
-        public ?int $selectedGameHashId = null,
-        public ?string $emulatorVersion = null,
-        public ?string $emulatorCore = null,
+        /** @var TicketCreationSessionData[] */
+        public array $sessions = [],
         public ?int $selectedMode = null,
         public bool $didLogicChangeSinceLastPlayed = false,
     ) {
