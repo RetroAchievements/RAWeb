@@ -20,9 +20,7 @@ i18n
     detection: {
       order: ['htmlTag'],
     },
-    showSupportNotice: false,
-    // Skip async backend loading in test mode for faster initialization.
-    ...(process.env.NODE_ENV === 'test' ? { initImmediate: false } : {}),
+    ...(process.env.NODE_ENV === 'test' ? { initAsync: false } : {}),
   });
 
 export default i18n;
