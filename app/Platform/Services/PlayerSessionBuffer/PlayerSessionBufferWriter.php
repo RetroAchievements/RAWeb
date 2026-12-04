@@ -213,12 +213,17 @@ class PlayerSessionBufferWriter
 
         $timestampByUserId = array_column($newestByUserId, 'lastHeartbeatDateTime', 'userId');
 
+        $presenceByUserId = array_map(
+            fn (string $presence): string => mb_substr($presence, 0, 255, 'UTF-8'),
+            array_column($newestByUserId, 'richPresence', 'userId'),
+        );
+
         BulkUpdate::table('users') // model is intentionally bypassed for performance
             ->whereIds(array_keys($newestByUserId))
             ->whereNull('banned_at')
             ->whereTimestampOlderThanById('rich_presence_updated_at', $timestampByUserId)
             ->setById('rich_presence_game_id', array_column($newestByUserId, 'gameId', 'userId'))
-            ->setById('rich_presence', array_column($newestByUserId, 'richPresence', 'userId'))
+            ->setById('rich_presence', $presenceByUserId)
             ->setById('rich_presence_updated_at', $timestampByUserId)
             ->touch($now)
             ->execute();

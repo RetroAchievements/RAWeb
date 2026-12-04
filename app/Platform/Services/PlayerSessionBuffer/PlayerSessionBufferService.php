@@ -74,7 +74,7 @@ class PlayerSessionBufferService
             self::PENDING_SET_KEY,
             $pendingMember,
             (string) $timestamp->timestamp,
-            $heartbeat->message ?? '',
+            mb_substr(utf8_sanitize($heartbeat->message ?? ''), 0, 255, 'UTF-8'),
             (string) $this->resolveEffectiveGameHashId($heartbeat->gameHash),
             sha1($heartbeat->userAgent ?? ''),
             (string) PlayerSession::KEEP_ALIVE_MINUTES,
@@ -116,7 +116,7 @@ class PlayerSessionBufferService
             'created_at' => $playerSession->created_at->timestamp,
             'duration' => $playerSession->duration,
             'last_heartbeat_at' => $playerSession->rich_presence_updated_at?->timestamp ?? $playerSession->created_at->timestamp,
-            'rich_presence' => $richPresence,
+            'rich_presence' => mb_substr(utf8_sanitize($richPresence), 0, 255, 'UTF-8'),
             'achievement_set_ids' => implode(',', $publishedAchievementSetIds),
         ];
 

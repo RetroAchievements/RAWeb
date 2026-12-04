@@ -428,4 +428,30 @@ describe('PlayerSessionBufferWriter', function () {
         expect($user->rich_presence)->toEqual('Stage 1');
         expect($user->rich_presence_updated_at->timestamp)->toEqual($now->timestamp);
     });
+
+    it('given rich presence exceeds 255 characters, truncates it before writing to users', function () {
+        // ARRANGE
+        $now = Carbon::parse('2026-12-03 15:00:00');
+        Carbon::setTestNow($now);
+
+        $system = System::factory()->create();
+        $game = Game::factory()->create(['system_id' => $system->id]);
+        $user = User::factory()->create();
+        $playerGame = PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $game->id, 'playtime_total' => 600]);
+        $session = PlayerSession::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'duration' => 10,
+            'rich_presence_updated_at' => $now->clone()->subMinute(),
+            'created_at' => $now->clone()->subMinutes(10),
+        ]);
+
+        // ACT
+        app(PlayerSessionBufferWriter::class)->flushChunk([
+            makeBufferedSession($session, $playerGame, duration: 10, lastHeartbeatAt: $now, richPresence: str_repeat('é', 300)),
+        ]);
+
+        // ASSERT
+        expect(mb_strlen($user->fresh()->rich_presence, 'UTF-8'))->toEqual(255);
+    });
 });

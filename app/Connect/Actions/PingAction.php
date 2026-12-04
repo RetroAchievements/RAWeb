@@ -48,7 +48,7 @@ class PingAction extends BaseAuthenticatedApiAction
             return $result;
         }
 
-        $this->richPresenceMessage = utf8_sanitize(request()->post('m', ''));
+        $this->richPresenceMessage = mb_substr(utf8_sanitize(request()->post('m', '')), 0, 255, 'UTF-8');
         $this->gameHashMd5 = request()->input('x');
 
         $hardcore = request()->integer('h');
