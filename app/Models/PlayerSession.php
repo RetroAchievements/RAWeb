@@ -18,6 +18,8 @@ class PlayerSession extends BasePivot
     /** @use HasFactory<PlayerSessionFactory> */
     use HasFactory;
 
+    public const KEEP_ALIVE_MINUTES = 10;
+
     protected $table = 'player_sessions';
 
     protected $fillable = [
@@ -39,6 +41,13 @@ class PlayerSession extends BasePivot
     protected static function newFactory(): PlayerSessionFactory
     {
         return PlayerSessionFactory::new();
+    }
+
+    // == helpers
+
+    public static function shouldAddHardcoreTime(bool $isHardcoreSession, int $points, int $pointsHardcore): bool
+    {
+        return $isHardcoreSession || $pointsHardcore > $points;
     }
 
     // == accessors

@@ -9,7 +9,7 @@ use App\Connect\Support\CanBeDelegated;
 use App\Models\Game;
 use App\Models\GameHash;
 use App\Models\User;
-use App\Platform\Events\PlayerSessionHeartbeat;
+use App\Platform\Actions\RecordPlayerSessionHeartbeatAction;
 use Illuminate\Http\Request;
 
 class PingAction extends BaseAuthenticatedApiAction
@@ -74,7 +74,7 @@ class PingAction extends BaseAuthenticatedApiAction
         // redirect the heartbeat to the root game.
         $this->game = (new ResolveRootGameFromGameAndGameHashAction())->execute($gameHash, $this->game, $this->user);
 
-        PlayerSessionHeartbeat::dispatch($this->user, $this->game, $this->richPresenceMessage, $gameHash);
+        app(RecordPlayerSessionHeartbeatAction::class)->execute($this->user, $this->game, $this->richPresenceMessage, $gameHash);
 
         return [
             'Success' => true,
