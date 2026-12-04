@@ -136,7 +136,6 @@ class BuildTicketCreationDataAction
                 $option->emulatorVersion,
                 $option->emulatorCore,
                 $option->gameHashId,
-                $option->isHardcore,
             ]))
             ->map(function (Collection $setupOptions) {
                 $option = $setupOptions->firstWhere('isUnlockSession', true) ?? $setupOptions->first();
