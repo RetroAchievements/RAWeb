@@ -44,6 +44,11 @@ class Ticket extends BaseModel
     public const REPORTER_REMINDED_EVENT = 'reporterReminded';
 
     /**
+     * The audit log event written when a reporter is notified because they unlocked an achievement after opening a "did not trigger" ticket.
+     */
+    public const REPORTER_UNLOCKED_EVENT = 'reporterUnlocked';
+
+    /**
      * The audit log events written when a dev claims a ticket, releases their own claim,
      * is notified about an upcoming expiry, or allows their own claim to expire.
      */

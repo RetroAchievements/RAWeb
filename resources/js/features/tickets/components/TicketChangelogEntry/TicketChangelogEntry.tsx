@@ -49,6 +49,9 @@ const typeSentences = {
   reminded: {
     automated: 'We reminded the reporter to reply.',
   },
+  'reporter-unlocked': {
+    automated: 'We asked the reporter whether this ticket is still needed.',
+  },
   claimed: {
     asCommentFooter: 'Claimed this ticket.',
     withoutUser: 'This ticket was claimed.',
@@ -152,6 +155,7 @@ const typeStates = {
   approved: 'open',
   reopened: 'open',
   reminded: 'request',
+  'reporter-unlocked': 'open',
   claimed: 'open',
   'claim-released': 'open',
   'claim-expired': 'open',
