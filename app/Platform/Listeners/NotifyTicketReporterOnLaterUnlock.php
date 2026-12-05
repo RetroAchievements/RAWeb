@@ -68,6 +68,7 @@ class NotifyTicketReporterOnLaterUnlock implements ShouldQueue
             ->open()
             ->where('reporter_id', $event->user->id)
             ->where('type', TicketType::DidNotTrigger)
+            ->when(!$event->hardcore, fn (Builder $query) => $query->where('hardcore', false))
             ->whereDoesntHave('auditLog', fn (Builder $auditQuery) => $auditQuery->where('event', Ticket::REPORTER_UNLOCKED_EVENT));
     }
 }
