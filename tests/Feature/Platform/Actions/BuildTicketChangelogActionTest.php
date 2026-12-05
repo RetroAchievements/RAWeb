@@ -139,6 +139,20 @@ describe('Activitylog Entries', function () {
         expect($entries[0]->resolution)->toBeNull();
     });
 
+    it('given the reporter unlocked the achievement after the report, logs a reporter-unlocked entry', function () {
+        // Arrange
+        $serverUser = createTicketSystemUser();
+        $ticket = createTicketWithoutLog();
+
+        createTicketActivity($ticket, Ticket::REPORTER_UNLOCKED_EVENT, '2026-10-01 12:00:00', $serverUser);
+
+        // Act
+        $result = (new BuildTicketChangelogAction())->execute($ticket);
+
+        // Assert
+        expect(ticketEntriesOfType($result, TicketChangelogEntryType::ReporterUnlocked))->toHaveCount(1);
+    });
+
     it('ignores lifecycle events', function (string $event) {
         // Arrange
         $user = User::factory()->create();
