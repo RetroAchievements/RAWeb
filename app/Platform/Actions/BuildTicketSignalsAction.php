@@ -88,19 +88,10 @@ use Illuminate\Support\Facades\DB;
  * was wrong 30% of the time for reporters with a 50% to 69% fix rate and 52%
  * for 70% or higher, compared to 12% for reporters with fewer than 5 tickets.
  * The reporter's record is only shown as a reason when it supports the verdict.
- *
- * Tickets open for 30 days or more also omit "probably not a bug". Clearly false
- * reports close quickly - tickets still open after a month are more likely to
- * be real bugs. In the same backtest, this verdict was right 91% of the time on
- * tickets closed within 7 days, dropping to 74% at 31 to 180 days and 63% past
- * 180 days. Together, these two rules raise accuracy at close time from 88% to
- * 92%. Because the stored verdict used by the signal filter refreshes daily, it
- * can lag behind the live verdict by up to a day.
  */
 class BuildTicketSignalsAction
 {
     private const MANY_UNLOCKS_FLOOR = 50;
-    private const MAX_NOT_DEFECT_OPEN_DAYS = 30;
     private const MIN_OTHER_PLAYERS = 5;
     private const MIN_REPORTER_TICKETS = 5;
     private const NEW_LOGIC_DAYS = 30;
@@ -254,9 +245,7 @@ class BuildTicketSignalsAction
 
     private function shouldOmitNotDefectVerdict(Ticket $ticket, ?Trigger $reportTrigger, bool $isReliableReporter): bool
     {
-        $isOpenTooLong = $ticket->created_at->lte(Carbon::now()->subDays(self::MAX_NOT_DEFECT_OPEN_DAYS));
-
-        return $isReliableReporter || $isOpenTooLong || $this->isReportedLogicNew($ticket, $reportTrigger);
+        return $isReliableReporter || $this->isReportedLogicNew($ticket, $reportTrigger);
     }
 
     /**

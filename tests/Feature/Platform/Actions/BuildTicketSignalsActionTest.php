@@ -22,11 +22,6 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
 
-beforeEach(function () {
-    // Freeze time one day after the test report date so tickets do not trip the 30-day age cutoff.
-    $this->travelTo(Carbon::parse('2026-06-02 12:00:00'));
-});
-
 function createSignalsGame(): Game
 {
     return Game::factory()->create(['system_id' => System::factory()->create()->id]);
@@ -382,23 +377,3 @@ it('given tickets from two reporters in one batch, gives each ticket its own rep
     expect($result[$secondTicket->id]->reporterRecord->finishedCount)->toEqual(9);
     expect($result[$secondTicket->id]->reporterRecord->fixedCount)->toEqual(2);
 });
-
-it('given a ticket open for 30 days, hides "probably not a bug" but keeps "probably a real bug"', function (
-    int $unlocksBeforeReport,
-    int $daysOpen,
-    ?TicketSignalVerdict $expectedVerdict,
-) {
-    // ARRANGE
-    $ticket = createSignalsTicket($unlocksBeforeReport);
-    $this->travelTo(Carbon::parse('2026-06-01 12:00:00')->addDays($daysOpen));
-
-    // ACT
-    $signals = buildSignals($ticket)[$ticket->id];
-
-    // ASSERT
-    expect($signals?->verdict)->toEqual($expectedVerdict);
-})->with([
-    'open 29 days' => [50, 29, TicketSignalVerdict::ProbablyNotDefect],
-    'open 30 days' => [50, 30, null],
-    'zero unlocks, open 30 days' => [0, 30, TicketSignalVerdict::ProbablyDefect],
-]);
