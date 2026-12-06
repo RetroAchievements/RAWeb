@@ -1,0 +1,524 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Community\Enums\TicketState;
+use App\Models\Achievement;
+use App\Models\Attachment;
+use App\Models\Emulator;
+use App\Models\Game;
+use App\Models\PendingAttachment;
+use App\Models\System;
+use App\Models\Ticket;
+use App\Models\User;
+use App\Support\Attachments\AttachmentStorage;
+use Carbon\CarbonInterface;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Fixtures\FakeAttachmentStorage;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    config(['feature.ticket_attachments' => true]);
+
+    app()->instance(AttachmentStorage::class, new FakeAttachmentStorage());
+});
+
+function fakeTicketAttachmentStorage(): FakeAttachmentStorage
+{
+    $storage = app(AttachmentStorage::class);
+    assert($storage instanceof FakeAttachmentStorage);
+
+    return $storage;
+}
+
+function createAttachableTicket(array $ticketAttributes = [], array $emulatorAttributes = []): Ticket
+{
+    $system = System::factory()->create();
+    $game = Game::factory()->create(['system_id' => $system->id]);
+    $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+
+    $emulator = Emulator::factory()->create([
+        'can_debug_triggers' => true,
+        'softcore_only' => false,
+        ...$emulatorAttributes,
+    ]);
+
+    return Ticket::factory()->forAchievement($achievement)->create([
+        'reporter_id' => User::factory()->create(['points_hardcore' => 500])->id,
+        'emulator_id' => $emulator->id,
+        'emulator_version' => '1.19.1',
+        'emulator_core' => 'mesen_libretro',
+        ...$ticketAttributes,
+    ]);
+}
+
+function createPendingTicketAttachment(Ticket $ticket, string $fileName, ?CarbonInterface $expiresAt = null): PendingAttachment
+{
+    return PendingAttachment::create([
+        'user_id' => $ticket->reporter_id,
+        'attachable_type' => $ticket->getMorphClass(),
+        'attachable_id' => $ticket->id,
+        'file_name' => $fileName,
+        'size_bytes' => 1024,
+        'expires_at' => $expiresAt ?? now()->addDay(),
+    ]);
+}
+
+describe('requestUpload', function () {
+    it('given the reporter on an open debuggable ticket, returns a presigned upload URL', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'Super Mario Bros. (World).state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+
+        $pendingAttachment = PendingAttachment::sole();
+        $response->assertExactJson([
+            'uploadId' => $pendingAttachment->id,
+            'uploadUrl' => 'https://attachments.test/upload/pending/' . $pendingAttachment->id,
+        ]);
+        expect($pendingAttachment->user_id)->toEqual($ticket->reporter_id);
+        expect($pendingAttachment->file_name)->toEqual('Super Mario Bros. (World).state');
+        expect($pendingAttachment->size_bytes)->toEqual(2048);
+    });
+
+    it('given a guest, responds unauthorized', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertUnauthorized();
+    });
+
+    it('given a fresh account, responds forbidden', function () {
+        // ARRANGE
+        $reporter = User::factory()->create(['points_hardcore' => 0, 'points' => 0]);
+        $ticket = createAttachableTicket(['reporter_id' => $reporter->id]);
+        $this->actingAs($reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(PendingAttachment::count())->toEqual(0);
+    });
+
+    it('given a non-reporter user on an open debuggable ticket, returns a presigned upload URL', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        $this->actingAs($otherUser);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        expect(PendingAttachment::sole()->user_id)->toEqual($otherUser->id);
+    });
+
+    it('given a non-reporter who already attached a file to the ticket, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        Attachment::factory()->forTicket($ticket)->create(['user_id' => $otherUser->id]);
+        $this->actingAs($otherUser);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(PendingAttachment::count())->toEqual(0);
+    });
+
+    it('given a non-reporter with an active pending upload on the ticket, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        $this->actingAs($otherUser);
+        $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'before.state',
+            'sizeBytes' => 2048,
+        ])->assertOk();
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'after.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(PendingAttachment::count())->toEqual(1);
+    });
+
+    it('given a non-reporter whose previous upload URL has expired, returns a presigned upload URL', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        $expiredUpload = PendingAttachment::create([
+            'user_id' => $otherUser->id,
+            'attachable_type' => $ticket->getMorphClass(),
+            'attachable_id' => $ticket->id,
+            'file_name' => 'before.state',
+            'size_bytes' => 2048,
+            'expires_at' => now()->addDay(),
+        ]);
+        $expiredUpload->created_at = now()->subMinutes(16);
+        $expiredUpload->save();
+        $this->actingAs($otherUser);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'after.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+    });
+
+    it('given a quarantined ticket, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket(['state' => TicketState::Quarantined]);
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+    });
+
+    it('given a resolved ticket, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket(['state' => TicketState::Resolved]);
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+    });
+
+    it('given an emulator that cannot debug triggers, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket([], ['can_debug_triggers' => false]);
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+    });
+
+    it('given the ticket attachments feature flag is disabled, responds forbidden', function () {
+        // ARRANGE
+        config(['feature.ticket_attachments' => false]);
+        $ticket = createAttachableTicket();
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+    });
+
+    it('given a disallowed file extension, responds with a validation error', function (string $fileName) {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => $fileName,
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['fileName' => 'This file type cannot be attached.']);
+        expect(PendingAttachment::count())->toEqual(0);
+    })->with([
+        'executable' => ['game.exe'],
+        'RAIntegration .rap file' => ['Sonic 2.state3.rap'],
+    ]);
+
+    it('given a file size exceeding the limit, responds with a validation error', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 157_286_401,
+        ]);
+
+        // ASSERT
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors(['sizeBytes']);
+        expect(PendingAttachment::count())->toEqual(0);
+    });
+
+    it('given a ticket at capacity including active pending uploads, rejects', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        Attachment::factory()->forTicket($ticket)->count(4)->create();
+        createPendingTicketAttachment($ticket, 'game.srm');
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertUnprocessable();
+        $response->assertExactJson(['error' => 'file_limit_reached']);
+        expect(PendingAttachment::count())->toEqual(1);
+    });
+
+    it('given another user has an active pending upload filling the last slot, rejects', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        Attachment::factory()->forTicket($ticket)->count(4)->create();
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        PendingAttachment::create([
+            'user_id' => $otherUser->id,
+            'attachable_type' => $ticket->getMorphClass(),
+            'attachable_id' => $ticket->id,
+            'file_name' => 'game.srm',
+            'size_bytes' => 1024,
+            'expires_at' => now()->addDay(),
+        ]);
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertUnprocessable();
+        $response->assertExactJson(['error' => 'file_limit_reached']);
+    });
+
+    it('given a pending upload whose signed URL has expired, does not count it towards the attachment limit', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        Attachment::factory()->forTicket($ticket)->count(4)->create();
+        $expiredUpload = createPendingTicketAttachment($ticket, 'game.srm');
+        $expiredUpload->created_at = now()->subMinutes(16);
+        $expiredUpload->save();
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        expect(PendingAttachment::count())->toEqual(2);
+    });
+});
+
+describe('store', function () {
+    it('given a valid pending upload, registers the attachment with the ticket emulator metadata', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $pendingAttachment = createPendingTicketAttachment($ticket, 'game.state');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $pendingAttachment->id, 1024);
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $pendingAttachment->id,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        $response->assertExactJson(['success' => true]);
+        $attachment = $ticket->attachments()->sole();
+        expect($attachment->emulator_id)->toEqual($ticket->emulator_id);
+        expect($attachment->emulator_version)->toEqual('1.19.1');
+        expect($attachment->emulator_core)->toEqual('mesen_libretro');
+    });
+
+    it('given another user attempts to register the upload, responds not found', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $pendingAttachment = createPendingTicketAttachment($ticket, 'game.state');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $pendingAttachment->id, 1024);
+        $this->actingAs(User::factory()->create(['points_hardcore' => 500]));
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $pendingAttachment->id,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertNotFound();
+        expect(Attachment::count())->toEqual(0);
+        expect(fakeTicketAttachmentStorage()->has('pending/' . $pendingAttachment->id))->toBeTrue();
+    });
+
+    it('given an expired pending upload, responds with upload_expired', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $pendingAttachment = createPendingTicketAttachment($ticket, 'game.state', now()->subMinute());
+        fakeTicketAttachmentStorage()->putObject('pending/' . $pendingAttachment->id, 1024);
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $pendingAttachment->id,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertUnprocessable();
+        $response->assertExactJson(['error' => 'upload_expired']);
+        expect(Attachment::count())->toEqual(0);
+    });
+
+    it('given a ticket awaiting reporter feedback, sets ticket state to Open on upload', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket(['state' => TicketState::Request]);
+        $pendingAttachment = createPendingTicketAttachment($ticket, 'game.state');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $pendingAttachment->id, 1024);
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $pendingAttachment->id,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        expect($ticket->fresh()->state)->toEqual(TicketState::Open);
+    });
+
+    it('given a non-reporter uploads to a ticket awaiting reporter feedback, does not change ticket state', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket(['state' => TicketState::Request]);
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        $this->actingAs($otherUser);
+
+        $uploadId = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 1024,
+        ])->json('uploadId');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $uploadId, 1024);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $uploadId,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        expect($ticket->attachments()->sole()->user_id)->toEqual($otherUser->id);
+        expect($ticket->fresh()->state)->toEqual(TicketState::Request);
+    });
+
+    it('given a non-reporter registers an upload, safely leaves emulator metadata null without imploding', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        $this->actingAs($otherUser);
+
+        $uploadId = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 1024,
+        ])->json('uploadId');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $uploadId, 1024);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $uploadId,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        $attachment = $ticket->attachments()->sole();
+        expect($attachment->emulator_id)->toBeNull();
+        expect($attachment->emulator_version)->toBeNull();
+        expect($attachment->emulator_core)->toBeNull();
+    });
+
+    it('given the ticket was resolved after requesting the upload URL, still registers the upload without reopening the ticket', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $this->actingAs($ticket->reporter);
+
+        $uploadId = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 1024,
+        ])->json('uploadId');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $uploadId, 1024);
+
+        $ticket->state = TicketState::Resolved;
+        $ticket->save();
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $uploadId,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        expect($ticket->attachments()->count())->toEqual(1);
+        expect($ticket->fresh()->state)->toEqual(TicketState::Resolved);
+    });
+});
