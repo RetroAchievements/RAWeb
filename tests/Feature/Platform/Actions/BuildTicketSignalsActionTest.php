@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Community\Enums\TicketResolution;
 use App\Community\Enums\TicketSignal;
 use App\Community\Enums\TicketSignalVerdict;
 use App\Models\Achievement;
@@ -20,6 +21,11 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
+
+beforeEach(function () {
+    // Freeze time one day after the test report date so tickets do not trip the 30-day age cutoff.
+    $this->travelTo(Carbon::parse('2026-06-02 12:00:00'));
+});
 
 function createSignalsGame(): Game
 {
@@ -42,6 +48,29 @@ function seedSignalsPlayers(int $gameId, int $count, Carbon $playedAt): void
             'user_id' => $user->id,
             'game_id' => $gameId,
             'rich_presence_updated_at' => $playedAt,
+        ]);
+    }
+}
+
+function seedReporterFinishedTickets(
+    int $reporterId,
+    int $fixedCount,
+    int $unfixedCount,
+    Carbon $resolvedAt,
+    TicketResolution $fixedResolution = TicketResolution::Fixed,
+): void {
+    $achievement = Achievement::factory()->create(['game_id' => createSignalsGame()->id]);
+    $resolutionCounts = [
+        [$fixedResolution, $fixedCount],
+        [TicketResolution::MistakenReport, $unfixedCount],
+    ];
+    foreach ($resolutionCounts as [$resolution, $count]) {
+        Ticket::factory()->count($count)->forAchievement($achievement)->create([
+            'reporter_id' => $reporterId,
+            'state' => $resolution->finishedState(),
+            'resolution' => $resolution,
+            'created_at' => $resolvedAt->copy()->subDays(2),
+            'resolved_at' => $resolvedAt,
         ]);
     }
 }
@@ -295,3 +324,81 @@ it('given many recent unlocks, hides "probably not a bug" when none came from th
     expect($result[$oneOnReporterHash->id]->verdict)->toEqual(TicketSignalVerdict::ProbablyNotDefect);
     expect($result[$multiDiscReporterHash->id]->verdict)->toEqual(TicketSignalVerdict::ProbablyNotDefect);
 });
+
+it('given a reporter with at least half of their prior tickets fixed, hides "probably not a bug" but keeps "probably a real bug"', function (
+    int $unlocksBeforeReport,
+    int $fixedBeforeReport,
+    int $unfixedBeforeReport,
+    int $fixedAfterReport,
+    ?TicketSignalVerdict $expectedVerdict,
+    array $expectedKinds,
+) {
+    // ARRANGE
+    $ticket = createSignalsTicket($unlocksBeforeReport);
+    seedReporterFinishedTickets($ticket->reporter_id, $fixedBeforeReport, $unfixedBeforeReport, Carbon::parse('2026-05-01 12:00:00'));
+    seedReporterFinishedTickets($ticket->reporter_id, $fixedAfterReport, 0, Carbon::parse('2026-06-01 18:00:00'));
+
+    // ACT
+    $signals = buildSignals($ticket)[$ticket->id];
+
+    // ASSERT
+    expect($signals?->verdict)->toEqual($expectedVerdict);
+    expect($signals?->kinds ?? [])->toEqual($expectedKinds);
+})->with([
+    '3 of 5 fixed' => [50, 3, 2, 0, null, []],
+    '3 of 6 fixed' => [50, 3, 3, 0, null, []],
+    '2 of 5 fixed' => [50, 2, 3, 0, TicketSignalVerdict::ProbablyNotDefect, [TicketSignal::ManyRecentUnlocks, TicketSignal::ReporterTicketRecord]],
+    '3 of 4 fixed' => [50, 3, 1, 0, TicketSignalVerdict::ProbablyNotDefect, [TicketSignal::ManyRecentUnlocks]],
+    '3 of 4 fixed before the report and 1 fixed after' => [50, 3, 1, 1, TicketSignalVerdict::ProbablyNotDefect, [TicketSignal::ManyRecentUnlocks]],
+    '3 of 5 fixed with zero unlocks' => [0, 3, 2, 0, TicketSignalVerdict::ProbablyDefect, [TicketSignal::NoRecentUnlocks, TicketSignal::ReporterTicketRecord]],
+    '2 of 5 fixed with zero unlocks' => [0, 2, 3, 0, TicketSignalVerdict::ProbablyDefect, [TicketSignal::NoRecentUnlocks]],
+]);
+
+it('given prior tickets resolved as "already fixed", counts them toward the reporter fix rate', function () {
+    // ARRANGE
+    $ticket = createSignalsTicket(50);
+    seedReporterFinishedTickets($ticket->reporter_id, 3, 2, Carbon::parse('2026-05-01 12:00:00'), TicketResolution::AlreadyFixed);
+
+    // ACT
+    $signals = buildSignals($ticket)[$ticket->id];
+
+    // ASSERT
+    expect($signals)->toBeNull();
+});
+
+it('given tickets from two reporters in one batch, gives each ticket its own reporter record', function () {
+    // ARRANGE
+    $firstTicket = createSignalsTicket(50);
+    $secondTicket = createSignalsTicket(50);
+    seedReporterFinishedTickets($firstTicket->reporter_id, 1, 6, Carbon::parse('2026-05-01 12:00:00'));
+    seedReporterFinishedTickets($secondTicket->reporter_id, 2, 7, Carbon::parse('2026-05-01 12:00:00'));
+
+    // ACT
+    $result = buildSignals($firstTicket, $secondTicket);
+
+    // ASSERT
+    expect($result[$firstTicket->id]->reporterRecord->finishedCount)->toEqual(7);
+    expect($result[$firstTicket->id]->reporterRecord->fixedCount)->toEqual(1);
+    expect($result[$secondTicket->id]->reporterRecord->finishedCount)->toEqual(9);
+    expect($result[$secondTicket->id]->reporterRecord->fixedCount)->toEqual(2);
+});
+
+it('given a ticket open for 30 days, hides "probably not a bug" but keeps "probably a real bug"', function (
+    int $unlocksBeforeReport,
+    int $daysOpen,
+    ?TicketSignalVerdict $expectedVerdict,
+) {
+    // ARRANGE
+    $ticket = createSignalsTicket($unlocksBeforeReport);
+    $this->travelTo(Carbon::parse('2026-06-01 12:00:00')->addDays($daysOpen));
+
+    // ACT
+    $signals = buildSignals($ticket)[$ticket->id];
+
+    // ASSERT
+    expect($signals?->verdict)->toEqual($expectedVerdict);
+})->with([
+    'open 29 days' => [50, 29, TicketSignalVerdict::ProbablyNotDefect],
+    'open 30 days' => [50, 30, null],
+    'zero unlocks, open 30 days' => [0, 30, TicketSignalVerdict::ProbablyDefect],
+]);

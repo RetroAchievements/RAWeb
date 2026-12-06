@@ -18,4 +18,5 @@ enum TicketSignal: string
     case EarnedAfterReport = 'earned-after-report';
     case EarnedAfterLogicChange = 'earned-after-logic-change';
     case NoRecentUnlocks = 'no-recent-unlocks';
+    case ReporterTicketRecord = 'reporter-ticket-record';
 }
