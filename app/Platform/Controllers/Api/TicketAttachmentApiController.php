@@ -69,13 +69,14 @@ class TicketAttachmentApiController extends Controller
                 emulatorId: $isReporter ? $ticket->emulator_id : null,
                 emulatorVersion: $isReporter ? $ticket->emulator_version : null,
                 emulatorCore: $isReporter ? $ticket->emulator_core : null,
+                shouldLimitUploaderToOneFile: !$isReporter,
             );
         } catch (ValidationException $e) {
             return $this->errorResponse($e);
         }
 
         // Uploading an attachment counts as a reporter reply when the ticket is awaiting feedback.
-        $reopenTicket->execute($ticket, $user);
+        $reopenTicket->execute($ticket->refresh(), $user);
 
         return response()->json(['success' => true]);
     }

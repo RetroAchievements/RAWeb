@@ -19,7 +19,8 @@ use Throwable;
 /**
  * Finalizes a pending upload into a persisted attachment.
  * Upload permission is checked when requesting the upload URL.
- * This action only verifies ownership and attachable match.
+ * This action verifies ownership and the attachable match, and
+ * it also enforces the file limits again under a lock.
  */
 class RegisterAttachmentUploadAction
 {
@@ -40,6 +41,7 @@ class RegisterAttachmentUploadAction
         ?int $emulatorId = null,
         ?string $emulatorVersion = null,
         ?string $emulatorCore = null,
+        bool $shouldLimitUploaderToOneFile = false,
     ): Attachment {
         $pendingAttachment = PendingAttachment::whereMorphedTo('attachable', $attachable)
             ->where('user_id', $uploader->id)
@@ -63,7 +65,7 @@ class RegisterAttachmentUploadAction
                 $pendingAttachment->file_name,
             );
 
-            $attachment = DB::transaction(function () use ($attachable, $uploader, $pendingAttachment, $kind, $finalKey, $uploadedObject, $emulatorId, $emulatorVersion, $emulatorCore) {
+            $attachment = DB::transaction(function () use ($attachable, $uploader, $pendingAttachment, $kind, $finalKey, $uploadedObject, $emulatorId, $emulatorVersion, $emulatorCore, $shouldLimitUploaderToOneFile) {
                 $lockedPendingAttachment = PendingAttachment::whereKey($pendingAttachment->id)->lockForUpdate()->first();
                 if ($lockedPendingAttachment === null) {
                     // A concurrent request already finalized this pending upload.
@@ -74,6 +76,13 @@ class RegisterAttachmentUploadAction
 
                 $attachmentCount = Attachment::whereMorphedTo('attachable', $attachable)->count();
                 if ($attachmentCount >= (int) config('attachments.max_files_per_attachable')) {
+                    throw ValidationException::withMessages(['upload' => 'file_limit_reached']);
+                }
+
+                if (
+                    $shouldLimitUploaderToOneFile
+                    && Attachment::whereMorphedTo('attachable', $attachable)->where('user_id', $uploader->id)->exists()
+                ) {
                     throw ValidationException::withMessages(['upload' => 'file_limit_reached']);
                 }
 

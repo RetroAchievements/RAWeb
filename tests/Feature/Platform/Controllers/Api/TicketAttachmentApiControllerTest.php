@@ -446,6 +446,30 @@ describe('store', function () {
         expect($ticket->fresh()->state)->toEqual(TicketState::Open);
     });
 
+    it('given a developer resolves the ticket while the upload is being copied, does not reopen it', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket(['state' => TicketState::Request]);
+        $pendingAttachment = createPendingTicketAttachment($ticket, 'game.state');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $pendingAttachment->id, 1024);
+        fakeTicketAttachmentStorage()->duringCopy = function () use ($ticket) {
+            $resolvedTicket = $ticket->fresh();
+            $resolvedTicket->state = TicketState::Resolved;
+            $resolvedTicket->save();
+        };
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $pendingAttachment->id,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        expect($ticket->attachments()->count())->toEqual(1);
+        expect($ticket->fresh()->state)->toEqual(TicketState::Resolved);
+    });
+
     it('given a non-reporter uploads to a ticket awaiting reporter feedback, does not change ticket state', function () {
         // ARRANGE
         $ticket = createAttachableTicket(['state' => TicketState::Request]);
@@ -494,6 +518,66 @@ describe('store', function () {
         expect($attachment->emulator_id)->toBeNull();
         expect($attachment->emulator_version)->toBeNull();
         expect($attachment->emulator_core)->toBeNull();
+    });
+
+    it('given a non-reporter who already registered a file, rejects registering an older pending upload', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        $this->actingAs($otherUser);
+
+        $firstUploadId = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'first.state',
+            'sizeBytes' => 1024,
+        ])->json('uploadId');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $firstUploadId, 1024);
+
+        $this->travel(16)->minutes();
+
+        $secondUploadId = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'second.state',
+            'sizeBytes' => 1024,
+        ])->json('uploadId');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $secondUploadId, 1024);
+
+        $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $secondUploadId,
+            'kind' => 'save_state',
+        ])->assertOk();
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $firstUploadId,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertUnprocessable();
+        $response->assertJson(['error' => 'file_limit_reached']);
+        expect($ticket->attachments()->count())->toEqual(1);
+    });
+
+    it('given the reporter already attached a file, registers another upload', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        Attachment::factory()->forTicket($ticket)->create(['user_id' => $ticket->reporter_id]);
+        $this->actingAs($ticket->reporter);
+
+        $uploadId = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'second.state',
+            'sizeBytes' => 1024,
+        ])->json('uploadId');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $uploadId, 1024);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $uploadId,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        expect($ticket->attachments()->count())->toEqual(2);
     });
 
     it('given the ticket was resolved after requesting the upload URL, still registers the upload without reopening the ticket', function () {
