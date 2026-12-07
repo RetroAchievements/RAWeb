@@ -6,8 +6,10 @@ use App\Community\Enums\TicketState;
 use App\Models\Achievement;
 use App\Models\Attachment;
 use App\Models\Emulator;
+use App\Models\EmulatorUserAgent;
 use App\Models\Game;
 use App\Models\PendingAttachment;
+use App\Models\PlayerSession;
 use App\Models\System;
 use App\Models\Ticket;
 use App\Models\User;
@@ -368,7 +370,7 @@ describe('requestUpload', function () {
 });
 
 describe('store', function () {
-    it('given a valid pending upload, registers the attachment with the ticket emulator metadata', function () {
+    it('given a reporter with no session for the game, registers the attachment with the ticket emulator metadata', function () {
         // ARRANGE
         $ticket = createAttachableTicket();
         $pendingAttachment = createPendingTicketAttachment($ticket, 'game.state');
@@ -388,6 +390,100 @@ describe('store', function () {
         expect($attachment->emulator_id)->toEqual($ticket->emulator_id);
         expect($attachment->emulator_version)->toEqual('1.19.1');
         expect($attachment->emulator_core)->toEqual('mesen_libretro');
+    });
+
+    it('given a reporter who switched cores after creating the ticket, registers the attachment with the core from their most recent session', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket(['created_at' => now()->subWeek()]);
+        EmulatorUserAgent::create(['emulator_id' => $ticket->emulator_id, 'client' => 'RetroArch']);
+        PlayerSession::factory()->create([
+            'user_id' => $ticket->reporter_id,
+            'game_id' => $ticket->achievement->game_id,
+            'user_agent' => 'RetroArch/1.19.1 (Linux 6.1) mesen_libretro/0.9.9',
+            'updated_at' => now()->subDays(3),
+        ]);
+        PlayerSession::factory()->create([
+            'user_id' => $ticket->reporter_id,
+            'game_id' => $ticket->achievement->game_id,
+            'user_agent' => 'RetroArch/1.20.0 (Linux 6.1) fceumm_libretro/1.52',
+            'updated_at' => now()->subHour(),
+        ]);
+        $pendingAttachment = createPendingTicketAttachment($ticket, 'game.state');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $pendingAttachment->id, 1024);
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $pendingAttachment->id,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        $attachment = $ticket->attachments()->sole();
+        expect($attachment->emulator_id)->toEqual($ticket->emulator_id);
+        expect($attachment->emulator_version)->toEqual('1.20.0');
+        expect($attachment->emulator_core)->toEqual('fceumm');
+    });
+
+    it('given a reporter whose only session for the game is from before ticket creation, registers the attachment with the ticket emulator metadata', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket(['created_at' => now()->subWeek()]);
+        EmulatorUserAgent::create(['emulator_id' => $ticket->emulator_id, 'client' => 'RetroArch']);
+        PlayerSession::factory()->create([
+            'user_id' => $ticket->reporter_id,
+            'game_id' => $ticket->achievement->game_id,
+            'user_agent' => 'RetroArch/1.18.0 (Linux 6.1) fceumm_libretro/1.52',
+            'updated_at' => now()->subDays(10),
+        ]);
+        $pendingAttachment = createPendingTicketAttachment($ticket, 'game.state');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $pendingAttachment->id, 1024);
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $pendingAttachment->id,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        $attachment = $ticket->attachments()->sole();
+        expect($attachment->emulator_version)->toEqual('1.19.1');
+        expect($attachment->emulator_core)->toEqual('mesen_libretro');
+    });
+
+    it('given a non-reporter who has a session for the game, registers the attachment with the emulator from that session', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        $otherEmulator = Emulator::factory()->create();
+        EmulatorUserAgent::create(['emulator_id' => $otherEmulator->id, 'client' => 'PCSX2']);
+        PlayerSession::factory()->create([
+            'user_id' => $otherUser->id,
+            'game_id' => $ticket->achievement->game_id,
+            'user_agent' => 'PCSX2 v2.4.0 (KDE Flatpak runtime 6.8)',
+        ]);
+        $this->actingAs($otherUser);
+
+        $uploadId = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 1024,
+        ])->json('uploadId');
+        fakeTicketAttachmentStorage()->putObject('pending/' . $uploadId, 1024);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment.store', ['ticket' => $ticket]), [
+            'uploadId' => $uploadId,
+            'kind' => 'save_state',
+        ]);
+
+        // ASSERT
+        $response->assertOk();
+        $attachment = $ticket->attachments()->sole();
+        expect($attachment->emulator_id)->toEqual($otherEmulator->id);
+        expect($attachment->emulator_version)->toEqual('2.4.0');
+        expect($attachment->emulator_core)->toBeNull();
     });
 
     it('given another user attempts to register the upload, responds not found', function () {
@@ -494,7 +590,7 @@ describe('store', function () {
         expect($ticket->fresh()->state)->toEqual(TicketState::Request);
     });
 
-    it('given a non-reporter registers an upload, safely leaves emulator metadata null without imploding', function () {
+    it('given a non-reporter with no session for the game, leaves emulator metadata null', function () {
         // ARRANGE
         $ticket = createAttachableTicket();
         $otherUser = User::factory()->create(['points_hardcore' => 500]);

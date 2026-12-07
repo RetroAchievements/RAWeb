@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Platform\Actions\RegisterAttachmentUploadAction;
 use App\Platform\Actions\ReopenTicketOnReporterReplyAction;
 use App\Platform\Actions\RequestAttachmentUploadAction;
+use App\Platform\Actions\ResolveTicketAttachmentEmulatorAction;
 use App\Platform\Enums\AttachmentKind;
 use App\Platform\Requests\RegisterAttachmentUploadRequest;
 use App\Platform\Requests\RequestAttachmentUploadRequest;
@@ -52,13 +53,13 @@ class TicketAttachmentApiController extends Controller
         Ticket $ticket,
         RegisterAttachmentUploadAction $registerUpload,
         ReopenTicketOnReporterReplyAction $reopenTicket,
+        ResolveTicketAttachmentEmulatorAction $resolveEmulator,
     ): JsonResponse {
         /** @var User $user */
         $user = $request->user();
 
-        // Ticket emulator metadata belongs to the reporter.
-        // We must leave it blank for attachments uploaded by other users.
         $isReporter = $user->id === $ticket->reporter_id;
+        $emulator = $resolveEmulator->execute($ticket, $user);
 
         try {
             $registerUpload->execute(
@@ -66,9 +67,9 @@ class TicketAttachmentApiController extends Controller
                 uploader: $user,
                 uploadId: $request->integer('uploadId'),
                 kind: AttachmentKind::from($request->string('kind')->toString()),
-                emulatorId: $isReporter ? $ticket->emulator_id : null,
-                emulatorVersion: $isReporter ? $ticket->emulator_version : null,
-                emulatorCore: $isReporter ? $ticket->emulator_core : null,
+                emulatorId: $emulator['emulatorId'],
+                emulatorVersion: $emulator['emulatorVersion'],
+                emulatorCore: $emulator['emulatorCore'],
                 shouldLimitUploaderToOneFile: !$isReporter,
             );
         } catch (ValidationException $e) {
