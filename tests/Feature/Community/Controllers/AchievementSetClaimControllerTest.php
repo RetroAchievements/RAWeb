@@ -10,6 +10,7 @@ use App\Community\Enums\ClaimStatus;
 use App\Community\Enums\ClaimType;
 use App\Community\Enums\SubscriptionSubjectType;
 use App\Models\Achievement;
+use App\Models\AchievementMaintainer;
 use App\Models\AchievementSetClaim;
 use App\Models\Forum;
 use App\Models\ForumTopicComment;
@@ -1254,7 +1255,7 @@ class AchievementSetClaimControllerTest extends TestCase
         Queue::assertNotPushed(SendAlertWebhookJob::class);
     }
 
-    public function testClaimCreationCountsTicketsTheDeveloperClaimedFromOthers(): void
+    public function testClaimCreationDoesNotCountTicketsTheDeveloperClaimedFromOthers(): void
     {
         // Arrange
         $this->fakeClaimAlertQueue();
@@ -1279,11 +1280,43 @@ class AchievementSetClaimControllerTest extends TestCase
         // Assert
         $response->assertSessionHas('success', 'Claim created successfully');
 
+        Queue::assertNotPushed(SendAlertWebhookJob::class);
+    }
+
+    public function testClaimCreationCountsTicketsOnAchievementsTheDeveloperMaintains(): void
+    {
+        // Arrange
+        $this->fakeClaimAlertQueue();
+        [$user, $game] = $this->createDeveloperAndClaimableGame();
+
+        $otherDeveloper = User::factory()->create();
+        $otherDeveloper->assignRole(Role::DEVELOPER);
+        for ($i = 0; $i < 2; $i++) {
+            $achievement = Achievement::factory()->create(['user_id' => $otherDeveloper->id]);
+            AchievementMaintainer::create([
+                'achievement_id' => $achievement->id,
+                'user_id' => $user->id,
+                'effective_from' => now()->subDay(),
+                'is_active' => true,
+            ]);
+            Ticket::factory()->create([
+                'ticketable_id' => $achievement->id,
+                'reporter_id' => User::factory()->create()->id,
+                'assignee_id' => $user->id,
+            ]);
+        }
+
+        // Act
+        $response = $this->actingAs($user)->postJson(route('achievement-set-claim.create', $game->id));
+
+        // Assert
+        $response->assertSessionHas('success', 'Claim created successfully');
+
         Queue::assertPushedOn('alerts', SendAlertWebhookJob::class, function ($job) use ($user) {
             return
                 $job->alert instanceof ClaimWithUnresolvedTicketsAlert
                 && $job->alert->user->is($user)
-                && $job->alert->ticketCount === 3;
+                && $job->alert->ticketCount === 2;
         });
     }
 

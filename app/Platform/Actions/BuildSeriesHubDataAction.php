@@ -49,7 +49,11 @@ class BuildSeriesHubDataAction
     {
         // Use already loaded hubs instead of querying again.
         // The hubs are already loaded in LoadGameWithRelationsAction.
-        $hubs = $game->hubs;
+        // Subseries hubs are more specific. They win over series hubs.
+        $hubs = $game->hubs->filter(fn ($hub) => str_contains($hub->title, 'Subseries -'));
+        if ($hubs->isEmpty()) {
+            $hubs = $game->hubs->filter(fn ($hub) => str_contains($hub->title, 'Series -'));
+        }
 
         if ($hubs->isEmpty()) {
             return null;
@@ -63,22 +67,9 @@ class BuildSeriesHubDataAction
             ->groupBy('game_set_id')
             ->pluck('count', 'game_set_id');
 
-        // Attach counts and sort by largest hub.
+        // Attach counts and pick the largest hub.
         $hubs->each(fn ($hub) => $hub->setAttribute('games_count', $gameCounts[$hub->id] ?? 0));
-        $hubs = $hubs->sortByDesc('games_count');
 
-        // First, check for a subseries hub (these are more specific).
-        $subseriesHub = $hubs->first(fn ($hub) => str_contains($hub->title, 'Subseries -'));
-        if ($subseriesHub) {
-            return $subseriesHub;
-        }
-
-        // Then, check for a series hub.
-        $seriesHub = $hubs->first(fn ($hub) => str_contains($hub->title, 'Series -'));
-        if ($seriesHub) {
-            return $seriesHub;
-        }
-
-        return null;
+        return $hubs->sortByDesc('games_count')->first();
     }
 }

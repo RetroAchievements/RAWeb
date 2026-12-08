@@ -9,7 +9,7 @@ $currentScheme = request()->cookie('scheme') ?? 'system';
 $sm = !isset($sm) || $sm;
 $id = uniqid();
 ?>
-<label for="scheme-select{{ $id }}" class="sr-only">{{ __('settings.scheme') }}</label>
+<label for="scheme-select{{ $id }}" class="sr-only">{{ __('Color scheme') }}</label>
 <select data-choose-scheme class="form-control {{ $sm ? 'form-control-sm' : '' }} scheme-select"
         id="scheme-select{{ $id }}"
 >
