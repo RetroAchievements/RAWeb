@@ -256,6 +256,14 @@ class Ticket extends BaseModel
     }
 
     /**
+     * @return BelongsTo<PlayerSession, $this>
+     */
+    public function playerSession(): BelongsTo
+    {
+        return $this->belongsTo(PlayerSession::class, 'player_session_id', 'id');
+    }
+
+    /**
      * @return BelongsTo<Trigger, $this>
      */
     public function trigger(): BelongsTo

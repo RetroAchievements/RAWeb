@@ -338,11 +338,15 @@ class TicketControllerTest extends TestCase
 
             ->has('gameHashes', 5)
 
-            ->where('selectedEmulator', 'RetroArch')
-            ->where('selectedGameHashId', $gameHashes->get(2)->id)
+            ->has('sessions', 1)
+            ->where('sessions.0.id', $playerSession->id)
+            ->where('sessions.0.isUnlockSession', true)
+            ->where('sessions.0.emulator', 'RetroArch')
+            ->where('sessions.0.emulatorVersion', '1.19.1')
+            ->where('sessions.0.emulatorCore', 'mupen64plus_next')
+            ->where('sessions.0.gameHashId', $gameHashes->get(2)->id)
+            ->where('sessions.0.isHardcore', true)
             ->where('selectedMode', 1)
-            ->where('emulatorVersion', '1.19.1')
-            ->where('emulatorCore', 'mupen64plus_next')
         );
     }
 
@@ -420,10 +424,7 @@ class TicketControllerTest extends TestCase
 
         // Assert
         $response->assertInertia(fn (Assert $page) => $page
-            ->missing('selectedEmulator')
-            ->missing('selectedGameHashId')
-            ->missing('emulatorVersion')
-            ->missing('emulatorCore')
+            ->has('sessions', 0)
         );
     }
 
@@ -477,7 +478,71 @@ class TicketControllerTest extends TestCase
 
         // Assert
         $response->assertInertia(fn (Assert $page) => $page
-            ->where('emulatorVersion', '1.18.0') // this is from the older session where there was an unlock
+            ->where('sessions.1.id', $oldSession->id) // this is the older session where there was an unlock
+            ->where('sessions.1.isUnlockSession', true)
+            ->where('sessions.1.emulatorVersion', '1.18.0')
+            ->has('sessions', 2)
+        );
+    }
+
+    public function testCreateListsEachSetupOnceWithWhenItWasLastPlayed(): void
+    {
+        // Arrange
+        $system = System::factory()->create(['name' => 'Nintendo 64', 'active' => true]);
+        $game = Game::factory()->create(['title' => 'StarCraft 64', 'system_id' => $system->id]);
+        GameHash::factory()->create(['game_id' => $game->id]);
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+
+        $emulator = Emulator::factory()->create(['name' => 'RetroArch']);
+        $system->emulators()->attach($emulator->id);
+
+        /** @var User $user */
+        $user = User::factory()->create([
+            'created_at' => Carbon::now()->subWeeks(2),
+            'email_verified_at' => Carbon::parse('2013-01-01'),
+            'unread_messages' => 0,
+        ]);
+        $this->actingAs($user);
+
+        PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $game->id]);
+
+        // ... the unlock happened in a short session a month ago, on an older emulator version ...
+        $unlockSession = PlayerSession::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'duration' => 2,
+            'user_agent' => 'RetroArch/1.18.0',
+            'created_at' => now()->subMonth(),
+        ]);
+        PlayerAchievement::factory()->create([
+            'user_id' => $user->id,
+            'achievement_id' => $achievement->id,
+            'player_session_id' => $unlockSession->id,
+        ]);
+
+        // ... the player has played three more times since then with one newer setup ...
+        $recentSessions = collect(range(1, 3))->map(fn (int $daysAgo) => PlayerSession::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'duration' => 30,
+            'user_agent' => 'RetroArch/1.19.1',
+            'hardcore' => true,
+            'created_at' => now()->subDays($daysAgo),
+        ]));
+
+        // Act
+        $response = $this->get(route('achievement.tickets.create', ['achievement' => $achievement]));
+
+        // Assert
+        $response->assertInertia(fn (Assert $page) => $page
+            ->has('sessions', 2)
+            ->where('sessions.0.id', $recentSessions[0]->id)
+            ->where('sessions.0.lastPlayedAt', $recentSessions[0]->created_at->addMinutes(30)->toIso8601String())
+            ->where('sessions.0.emulatorVersion', '1.19.1')
+            ->where('sessions.0.isUnlockSession', false)
+            ->where('sessions.1.id', $unlockSession->id)
+            ->where('sessions.1.emulatorVersion', '1.18.0')
+            ->where('sessions.1.isUnlockSession', true)
         );
     }
 
@@ -560,7 +625,7 @@ class TicketControllerTest extends TestCase
 
         // ... user only has a session with the base game hash ...
         PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $baseGame->id]);
-        PlayerSession::factory()->create([
+        $baseSession = PlayerSession::factory()->create([
             'user_id' => $user->id,
             'game_id' => $baseGame->id,
             'game_hash_id' => $baseHash->id,
@@ -575,9 +640,10 @@ class TicketControllerTest extends TestCase
         // Assert
         // ... base game hash should be auto-selected with emulator info populated ...
         $response->assertInertia(fn (Assert $page) => $page
-            ->where('selectedGameHashId', $baseHash->id)
-            ->where('selectedEmulator', 'RetroArch')
-            ->where('emulatorVersion', '1.19.1')
+            ->where('sessions.0.id', $baseSession->id)
+            ->where('sessions.0.gameHashId', $baseHash->id)
+            ->where('sessions.0.emulator', 'RetroArch')
+            ->where('sessions.0.emulatorVersion', '1.19.1')
             ->where('selectedMode', 1)
         );
     }
@@ -630,6 +696,63 @@ class TicketControllerTest extends TestCase
         $response->assertInertia(fn (Assert $page) => $page
             ->has('gameHashes', 1) // !!
             ->where('gameHashes.0.id', $specialtyHash->id)
+        );
+    }
+
+    public function testCreateListsOnlySpecialtyGameSessionsForSpecialtyAchievement(): void
+    {
+        // Arrange
+        $system = System::factory()->create(['name' => 'Nintendo 64', 'active' => true]);
+        $emulator = Emulator::factory()->create(['active' => true]);
+        $system->emulators()->attach($emulator->id);
+
+        $baseGame = Game::factory()->create(['system_id' => $system->id]);
+        $specialtyGame = Game::factory()->create(['system_id' => $system->id]);
+        Achievement::factory()->promoted()->create(['game_id' => $baseGame->id]);
+        $specialtyAchievement = Achievement::factory()->promoted()->create(['game_id' => $specialtyGame->id]);
+
+        (new UpsertGameCoreAchievementSetFromLegacyFlagsAction())->execute($baseGame);
+        (new UpsertGameCoreAchievementSetFromLegacyFlagsAction())->execute($specialtyGame);
+        (new AssociateAchievementSetToGameAction())->execute($baseGame, $specialtyGame, AchievementSetType::Specialty, 'Specialty');
+
+        $baseHash = GameHash::factory()->create(['game_id' => $baseGame->id]);
+        $specialtyHash = GameHash::factory()->create(['game_id' => $specialtyGame->id]);
+
+        /** @var User $user */
+        $user = User::factory()->create([
+            'created_at' => Carbon::now()->subWeeks(2),
+            'email_verified_at' => Carbon::parse('2013-01-01'),
+            'unread_messages' => 0,
+        ]);
+        $this->actingAs($user);
+
+        PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $baseGame->id]);
+        PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $specialtyGame->id]);
+
+        $specialtySession = PlayerSession::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $specialtyGame->id,
+            'game_hash_id' => $specialtyHash->id,
+            'duration' => 60,
+            'created_at' => now()->subDays(3),
+        ]);
+
+        PlayerSession::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $baseGame->id,
+            'game_hash_id' => $baseHash->id,
+            'duration' => 60,
+            'created_at' => now()->subDay(),
+        ]);
+
+        // Act
+        $response = $this->get(route('achievement.tickets.create', ['achievement' => $specialtyAchievement]));
+
+        // Assert
+        $response->assertInertia(fn (Assert $page) => $page
+            ->has('sessions', 1)
+            ->where('sessions.0.id', $specialtySession->id)
+            ->where('sessions.0.gameHashId', $specialtyHash->id)
         );
     }
 
