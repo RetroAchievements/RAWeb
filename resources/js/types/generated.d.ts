@@ -217,7 +217,7 @@ export type RankType = 'hardcore' | 'casual' | 'retro_points';
 export type SubscriptionSubjectType = 'ForumTopic' | 'UserWall' | 'GameWall' | 'Achievement' | 'Leaderboard' | 'GameTickets' | 'GameAchievements' | 'AchievementTicket' | 'GameScreenshotDecision' | 'AchievementSetRelease';
 export type TicketAction = 'closed-mistaken' | 'resolved' | 'demoted' | 'not-enough-info' | 'no-reply-from-reporter' | 'wrong-rom' | 'network' | 'unable-to-reproduce' | 'unable-to-debug' | 'already-fixed' | 'emulator-problem' | 'covered-by-another-ticket' | 'closed-other' | 'request' | 'reopen';
 export type TicketResolution = 'fixed' | 'mistaken_report' | 'not_enough_information' | 'no_reply_from_reporter' | 'wrong_rom' | 'network_problems' | 'unable_to_reproduce' | 'unable_to_debug' | 'already_fixed' | 'emulator_problem' | 'covered_by_another_ticket' | 'demoted' | 'other';
-export type TicketSignal = 'many-recent-unlocks' | 'earned-with-same-logic' | 'earned-after-report' | 'earned-after-logic-change' | 'no-recent-unlocks';
+export type TicketSignal = 'many-recent-unlocks' | 'earned-with-same-logic' | 'earned-after-report' | 'earned-after-logic-change' | 'no-recent-unlocks' | 'reporter-ticket-record';
 export type TicketSignalVerdict = 'probably-not-defect' | 'probably-defect';
 export type TicketState = 'closed' | 'open' | 'resolved' | 'request' | 'quarantined';
 export type TicketType = 'did_not_cancel' | 'did_not_start' | 'did_not_submit' | 'did_not_trigger' | 'submitted_wrong_value' | 'triggered_at_wrong_time';
@@ -1298,6 +1298,10 @@ createdAt: string;
 ticketableTitle: string;
 reporter?: App.Data.User | null;
 };
+export type TicketReporterRecord = {
+finishedCount: number;
+fixedCount: number;
+};
 export type TicketReporterUnlock = {
 unlockedAt: string;
 isHardcore: boolean;
@@ -1346,6 +1350,7 @@ unlockCount: number;
 windowStartedAt: string;
 hasRecentLogicChange: boolean;
 reporterEarnedAt: string | null;
+reporterRecord: App.Platform.Data.TicketReporterRecord | null;
 accuracy: App.Platform.Data.TicketSignalAccuracy | null;
 };
 export type UserCredits = {

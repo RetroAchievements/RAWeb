@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Platform\Actions;
 
+use App\Community\Enums\TicketResolution;
 use App\Community\Enums\TicketSignal;
 use App\Community\Enums\TicketSignalVerdict;
+use App\Community\Enums\TicketState;
 use App\Community\Enums\TicketType;
 use App\Models\Achievement;
 use App\Models\PlayerAchievement;
 use App\Models\PlayerSession;
 use App\Models\Ticket;
 use App\Models\Trigger;
+use App\Platform\Data\TicketReporterRecordData;
 use App\Platform\Data\TicketSignalsData;
 use App\Platform\Enums\TicketableType;
 use Carbon\Carbon;
@@ -77,12 +80,22 @@ use Illuminate\Support\Facades\DB;
  * before the report came from the reporter's hash. Those unlocks show that
  * the logic works on other hashes, but not necessarily on the one the reporter
  * used.
+ *
+ * We also skip "probably not a bug" for reliable reporters: those with at least
+ * 5 finished "did not trigger" tickets before this report where half or more
+ * were fixed ("Already fixed" counts as fixed). In a backtest of "did not
+ * trigger" tickets finished between 2025-11-18 and 2026-12-06, this verdict
+ * was wrong 30% of the time for reporters with a 50% to 69% fix rate and 52%
+ * for 70% or higher, compared to 12% for reporters with fewer than 5 tickets.
+ * The reporter's record is only shown as a reason when it supports the verdict.
  */
 class BuildTicketSignalsAction
 {
     private const MANY_UNLOCKS_FLOOR = 50;
     private const MIN_OTHER_PLAYERS = 5;
+    private const MIN_REPORTER_TICKETS = 5;
     private const NEW_LOGIC_DAYS = 30;
+    private const RELIABLE_REPORTER_FIX_RATE = 0.5;
 
     /**
      * @param Collection<int, Ticket> $tickets
@@ -103,6 +116,7 @@ class BuildTicketSignalsAction
         $windowStartByTicketId = array_map(fn (array $unlockWindow) => $unlockWindow['startedAt'], $unlockWindowByTicketId);
         $unlockCountByTicketId = $this->countWindowUnlocks($signalEligibleTickets, $windowStartByTicketId);
         $laterReporterUnlockByTicketId = $this->findLaterReporterUnlocks($signalEligibleTickets);
+        $reporterRecordByTicketId = $this->findReporterTicketRecords($signalEligibleTickets);
         $otherHashOnlyUnlockCountByTicketId = (new FindUnlocksOnlyOnOtherHashesAction())->execute(
             $signalEligibleTickets->filter(fn (Ticket $ticket) => ($unlockCountByTicketId[$ticket->id] ?? 0) >= self::MANY_UNLOCKS_FLOOR),
             $windowStartByTicketId,
@@ -115,6 +129,8 @@ class BuildTicketSignalsAction
         foreach ($signalEligibleTickets as $ticket) {
             $windowUnlockCount = $unlockCountByTicketId[$ticket->id] ?? 0;
             $laterReporterUnlock = $laterReporterUnlockByTicketId[$ticket->id] ?? null;
+            $reporterRecord = $reporterRecordByTicketId[$ticket->id] ?? null;
+            $isReliableReporter = $reporterRecord !== null && $this->isReliableReporter($reporterRecord);
             $unlockSignal = $laterReporterUnlock
                 ? $this->classifyUnlockAgainstReport($laterReporterUnlock, $ticket, $unlockWindowByTicketId[$ticket->id]['reportTrigger'])
                 : null;
@@ -139,11 +155,16 @@ class BuildTicketSignalsAction
                 $signalVerdict === null
                 || (
                     $signalVerdict === TicketSignalVerdict::ProbablyNotDefect
-                    && $this->isReportedLogicNew($ticket, $unlockWindowByTicketId[$ticket->id]['reportTrigger'])
+                    && $this->shouldOmitNotDefectVerdict($ticket, $unlockWindowByTicketId[$ticket->id]['reportTrigger'], $isReliableReporter)
                 )
             ) {
                 continue;
             }
+
+            // Only include the reporter's record when it supports the verdict.
+            $matchedSignals[TicketSignal::ReporterTicketRecord->value] =
+                $reporterRecord !== null
+                && $isReliableReporter === ($signalVerdict === TicketSignalVerdict::ProbablyDefect);
 
             $signalsForTickets[$ticket->id] = new TicketSignalsData(
                 verdict: $signalVerdict,
@@ -155,6 +176,7 @@ class BuildTicketSignalsAction
                 windowStartedAt: $windowStartByTicketId[$ticket->id],
                 hasRecentLogicChange: $unlockWindowByTicketId[$ticket->id]['hasRecentLogicChange'],
                 reporterEarnedAt: $laterReporterUnlock?->unlocked_effective_at,
+                reporterRecord: $matchedSignals[TicketSignal::ReporterTicketRecord->value] ? $reporterRecord : null,
             );
         }
 
@@ -214,6 +236,16 @@ class BuildTicketSignalsAction
             $ticket->ticketable_type === TicketableType::Achievement->value
             && $ticket->type === TicketType::DidNotTrigger
             && !$ticket->state->isResolved();
+    }
+
+    private function isReliableReporter(TicketReporterRecordData $reporterRecord): bool
+    {
+        return $reporterRecord->fixedCount >= $reporterRecord->finishedCount * self::RELIABLE_REPORTER_FIX_RATE;
+    }
+
+    private function shouldOmitNotDefectVerdict(Ticket $ticket, ?Trigger $reportTrigger, bool $isReliableReporter): bool
+    {
+        return $isReliableReporter || $this->isReportedLogicNew($ticket, $reportTrigger);
     }
 
     /**
@@ -342,5 +374,47 @@ class BuildTicketSignalsAction
         }
 
         return $laterReporterUnlockByTicketId;
+    }
+
+    /**
+     * Counts finished "did not trigger" tickets the reporter had before filing
+     * each ticket. Reporters below the minimum ticket threshold are omitted.
+     *
+     * @param Collection<int, Ticket> $tickets
+     * @return array<int, TicketReporterRecordData> keyed by ticket id
+     */
+    private function findReporterTicketRecords(Collection $tickets): array
+    {
+        $ticketsWithReporter = $tickets->filter(fn (Ticket $ticket) => $ticket->reporter_id !== null);
+        if ($ticketsWithReporter->isEmpty()) {
+            return [];
+        }
+
+        $perTicketQueries = $ticketsWithReporter->map(fn (Ticket $ticket) => Ticket::query()
+            ->selectRaw(
+                '? as ticket_id, COUNT(*) as finished_count, SUM(CASE WHEN resolution IN (?, ?) THEN 1 ELSE 0 END) as fixed_count',
+                [$ticket->id, TicketResolution::Fixed->value, TicketResolution::AlreadyFixed->value],
+            )
+            ->where('reporter_id', $ticket->reporter_id)
+            ->where('type', TicketType::DidNotTrigger)
+            ->whereIn('state', [TicketState::Resolved, TicketState::Closed])
+            ->where('resolved_at', '<', $ticket->created_at)
+            ->toBase()
+        );
+
+        $unionQuery = $perTicketQueries->first();
+        $perTicketQueries->skip(1)->each(fn ($perTicketQuery) => $unionQuery->unionAll($perTicketQuery));
+
+        $reporterRecordByTicketId = [];
+        foreach ($unionQuery->get() as $row) {
+            if ((int) $row->finished_count >= self::MIN_REPORTER_TICKETS) {
+                $reporterRecordByTicketId[(int) $row->ticket_id] = new TicketReporterRecordData(
+                    finishedCount: (int) $row->finished_count,
+                    fixedCount: (int) $row->fixed_count,
+                );
+            }
+        }
+
+        return $reporterRecordByTicketId;
     }
 }

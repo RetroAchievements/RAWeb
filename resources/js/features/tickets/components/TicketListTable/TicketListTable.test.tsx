@@ -820,6 +820,7 @@ describe('Component: TicketListTable', () => {
         windowStartedAt: '2026-03-19T12:00:00Z',
         hasRecentLogicChange: false,
         reporterEarnedAt: null,
+        reporterRecord: null,
         accuracy: { ticketCount: 4000, correctCount: 3480 },
       },
     });
@@ -846,6 +847,7 @@ describe('Component: TicketListTable', () => {
         windowStartedAt: '2026-06-14T12:00:00Z',
         hasRecentLogicChange: true,
         reporterEarnedAt: null,
+        reporterRecord: null,
         accuracy: null,
       },
     });
@@ -870,6 +872,7 @@ describe('Component: TicketListTable', () => {
         windowStartedAt: '2026-03-19T12:00:00Z',
         hasRecentLogicChange: false,
         reporterEarnedAt: '2026-06-23T12:00:00Z',
+        reporterRecord: null,
         accuracy: null,
       },
     });
@@ -894,6 +897,7 @@ describe('Component: TicketListTable', () => {
         windowStartedAt: '2026-03-19T12:00:00Z',
         hasRecentLogicChange: false,
         reporterEarnedAt: '2026-06-23T12:00:00Z',
+        reporterRecord: null,
         accuracy: { ticketCount: 1950, correctCount: 1600 },
       },
     });
