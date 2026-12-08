@@ -265,6 +265,14 @@ class Ticket extends BaseModel
     }
 
     /**
+     * @return BelongsTo<PlayerSession, $this>
+     */
+    public function playerSession(): BelongsTo
+    {
+        return $this->belongsTo(PlayerSession::class, 'player_session_id', 'id');
+    }
+
+    /**
      * @return BelongsTo<Trigger, $this>
      */
     public function trigger(): BelongsTo
@@ -372,6 +380,31 @@ class Ticket extends BaseModel
     public function scopeForAssignee(Builder $query, User $user): Builder
     {
         return $query->where('assignee_id', $user->id);
+    }
+
+    /**
+     * @param Builder<Ticket> $query
+     * @return Builder<Ticket>
+     */
+    public function scopeUnclaimed(Builder $query): Builder
+    {
+        return $query->whereHasMorph(
+            'ticketable',
+            [Achievement::class, Leaderboard::class],
+            fn (Builder $morphQuery, string $ticketableType) => match ($ticketableType) {
+                Achievement::class => $morphQuery->where(fn (Builder $achievementQuery) => $achievementQuery
+                    ->whereHas('activeMaintainer', fn (Builder $maintainerQuery) => $maintainerQuery
+                        ->whereColumn('achievement_maintainers.user_id', 'tickets.assignee_id')
+                    )
+                    ->orWhere(fn (Builder $unmaintainedQuery) => $unmaintainedQuery
+                        ->whereDoesntHave('activeMaintainer')
+                        ->whereColumn('achievements.user_id', 'tickets.assignee_id')
+                    )
+                ),
+                Leaderboard::class => $morphQuery->whereColumn('leaderboards.author_id', 'tickets.assignee_id'),
+                default => throw new LogicException("Unexpected ticketable type: {$ticketableType}"),
+            },
+        );
     }
 
     /**

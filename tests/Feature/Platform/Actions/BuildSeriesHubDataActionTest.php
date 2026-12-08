@@ -79,6 +79,29 @@ class BuildSeriesHubDataActionTest extends TestCase
         $this->assertEquals(600, $result->pointsTotal); // 100+200+300
     }
 
+    public function testItIgnoresLargerNonSeriesHubs(): void
+    {
+        // Arrange
+        $game = Game::factory()->create();
+        $genreHub = GameSet::factory()->create([
+            'title' => '[Genre - Platforming]',
+            'type' => GameSetType::Hub,
+        ]);
+        $seriesHub = GameSet::factory()->create([
+            'title' => '[Series - Super Mario]',
+            'type' => GameSetType::Hub,
+        ]);
+
+        $genreHub->games()->attach([$game->id, ...Game::factory()->count(3)->create()->pluck('id')]);
+        $seriesHub->games()->attach($game->id);
+
+        // Act
+        $result = (new BuildSeriesHubDataAction())->execute($game);
+
+        // Assert
+        $this->assertEquals($seriesHub->id, $result->hub->id);
+    }
+
     public function testItPrefersSubseriesHubOverSeriesHub(): void
     {
         // Arrange

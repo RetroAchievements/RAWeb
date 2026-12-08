@@ -23,6 +23,7 @@ class StoreTicketData extends Data
         public ?string $core,
         public ?GameHash $gameHash,
         public ?string $extra,
+        public ?int $playerSessionId,
     ) {
     }
 
@@ -42,6 +43,7 @@ class StoreTicketData extends Data
             core: $request->core,
             gameHash: $request->gameHashId ? GameHash::find($request->gameHashId) : null,
             extra: $request->extra,
+            playerSessionId: $request->integer('playerSessionId') ?: null,
         );
     }
 }

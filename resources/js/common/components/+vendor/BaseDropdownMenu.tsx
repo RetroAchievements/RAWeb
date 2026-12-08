@@ -19,16 +19,16 @@ const BaseDropdownMenu: React.FC<
   const isTouchDevice = typeof window !== 'undefined' && 'ontouchstart' in window;
 
   if (isTouchDevice) {
+    const isOpen = props.open ?? open;
+
+    const handleOpenChange = (newOpen: boolean) => {
+      setOpen(newOpen);
+      props.onOpenChange?.(newOpen);
+    };
+
     return (
-      <BaseDropdownMenuContext.Provider value={{ open, setOpen }}>
-        <DropdownMenuPrimitive.Root
-          {...props}
-          open={props.open ?? open}
-          onOpenChange={(newOpen) => {
-            setOpen(newOpen);
-            props.onOpenChange?.(newOpen);
-          }}
-        />
+      <BaseDropdownMenuContext.Provider value={{ open: isOpen, setOpen: handleOpenChange }}>
+        <DropdownMenuPrimitive.Root {...props} open={isOpen} onOpenChange={handleOpenChange} />
       </BaseDropdownMenuContext.Provider>
     );
   }

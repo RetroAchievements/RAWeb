@@ -234,7 +234,7 @@ class BuildTicketShowPagePropsAction
         return new TicketReporterUnlockData(
             unlockedAt: $unlock->unlocked_effective_at,
             isHardcore: $unlock->unlocked_hardcore_at !== null,
-            unlocker: $unlock->unlocker ? UserData::fromUser($unlock->unlocker) : null,
+            unlocker: $unlock->unlocker ? UserData::fromUser($unlock->unlocker)->include('isGone') : null,
         );
     }
 }
