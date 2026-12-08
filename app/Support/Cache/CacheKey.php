@@ -36,6 +36,11 @@ class CacheKey
         return self::buildNormalizedCacheKey("home-page", "claims", $claimStatus, [$count]);
     }
 
+    public static function buildBeatenGamesLeaderboardStaleCacheKey(?int $systemId): string
+    {
+        return self::buildNormalizedCacheKey("system", $systemId ?? "overall", "beaten-games-leaderboard-stale");
+    }
+
     public static function buildUserLastLoginCacheKey(string $username): string
     {
         return self::buildNormalizedUserCacheKey($username, "last-login");
@@ -79,6 +84,20 @@ class CacheKey
     public static function buildUserBetaVisitsCacheKey(string $username, string $betaName): string
     {
         return self::buildNormalizedUserCacheKey($username, "beta-visits", [$betaName]);
+    }
+
+    /**
+     * @param array<int, string> $awardKinds
+     */
+    public static function buildRecentGameAwardsTotalCacheKey(?string $targetDate = null, array $awardKinds = []): string
+    {
+        $kinds = array_unique($awardKinds);
+        sort($kinds);
+
+        return self::buildNormalizedCacheKey('api', 'recent-game-awards', 'total', [
+            $targetDate ?: 'all',
+            $kinds ? implode(',', $kinds) : 'all',
+        ]);
     }
 
     /**

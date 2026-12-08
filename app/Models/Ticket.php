@@ -377,6 +377,31 @@ class Ticket extends BaseModel
      * @param Builder<Ticket> $query
      * @return Builder<Ticket>
      */
+    public function scopeUnclaimed(Builder $query): Builder
+    {
+        return $query->whereHasMorph(
+            'ticketable',
+            [Achievement::class, Leaderboard::class],
+            fn (Builder $morphQuery, string $ticketableType) => match ($ticketableType) {
+                Achievement::class => $morphQuery->where(fn (Builder $achievementQuery) => $achievementQuery
+                    ->whereHas('activeMaintainer', fn (Builder $maintainerQuery) => $maintainerQuery
+                        ->whereColumn('achievement_maintainers.user_id', 'tickets.assignee_id')
+                    )
+                    ->orWhere(fn (Builder $unmaintainedQuery) => $unmaintainedQuery
+                        ->whereDoesntHave('activeMaintainer')
+                        ->whereColumn('achievements.user_id', 'tickets.assignee_id')
+                    )
+                ),
+                Leaderboard::class => $morphQuery->whereColumn('leaderboards.author_id', 'tickets.assignee_id'),
+                default => throw new LogicException("Unexpected ticketable type: {$ticketableType}"),
+            },
+        );
+    }
+
+    /**
+     * @param Builder<Ticket> $query
+     * @return Builder<Ticket>
+     */
     public function scopeForDeveloperAtTicketCreation(Builder $query, User $user): Builder
     {
         $coversTicketCreation = fn (Builder $maintainerQuery) => $maintainerQuery
