@@ -59,6 +59,11 @@ class TicketPolicy
         return true;
     }
 
+    public function viewComments(?User $user, Ticket $ticket): bool
+    {
+        return $this->view($user, $ticket);
+    }
+
     /**
      * Everyone who can see the reporter's session history on a ticket.
      */

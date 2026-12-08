@@ -192,7 +192,10 @@ class RouteServiceProvider extends ServiceProvider
 
                             $server->resource('tickets', TicketController::class)
                                 ->only('index', 'show')
-                                ->readOnly();
+                                ->readOnly()
+                                ->relationships(function ($relationships) {
+                                    $relationships->hasMany('comments')->only('related');
+                                });
 
                             $server->resource('user-awards', UserAwardController::class)
                                 ->only('index');
