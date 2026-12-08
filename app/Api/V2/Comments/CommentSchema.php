@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Api\V2\Comments;
 
 use App\Models\Comment;
-use App\Models\User;
+use App\Models\Ticket;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use LaravelJsonApi\Eloquent\Contracts\Paginator;
@@ -58,7 +59,7 @@ class CommentSchema extends Schema
             Str::make('permalink')->readOnly(),
             DateTime::make('submittedAt', 'created_at')->sortable()->readOnly(),
 
-            BelongsTo::make('author', 'user')->type('users')->readOnly(),
+            BelongsTo::make('author', 'userWithTrashed')->type('users')->readOnly(),
         ];
     }
 
@@ -99,16 +100,19 @@ class CommentSchema extends Schema
     }
 
     /**
-     * @param Relation<Comment, User, mixed> $query
-     * @return Relation<Comment, User, mixed>
+     * @param Relation<Comment, Model, mixed> $query
+     * @return Relation<Comment, Model, mixed>
      */
     public function relatableQuery(?Request $request, Relation $query): Relation
     {
+        // Ticket pages show replies from deleted accounts.
+        $authorRelation = $query->getParent() instanceof Ticket ? 'userWithTrashed' : 'user';
+
         return $query
             ->notAutomated()
-            ->whereHas('user')
-            ->withAggregate('user as author_display_name', 'display_name')
-            ->withAggregate('user as author_username', 'username')
-            ->withAggregate('user as author_ulid', 'ulid');
+            ->whereHas($authorRelation)
+            ->withAggregate("{$authorRelation} as author_display_name", 'display_name')
+            ->withAggregate("{$authorRelation} as author_username", 'username')
+            ->withAggregate("{$authorRelation} as author_ulid", 'ulid');
     }
 }

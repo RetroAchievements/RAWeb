@@ -2634,6 +2634,50 @@
                                                                                 "readOnly": true
                                                                             }
                                                                         }
+                                                                    },
+                                                                    "comments": {
+                                                                        "title": "comments",
+                                                                        "description": "May include a list of IDs of relevant items in the `data` field. To retrieve these listed items as well, add \"comments\" to the \"include\" query parameter; results will be found in `.included`.",
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "data": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "title": "comments",
+                                                                                    "description": "Related item with type and ID. Add \"comments\" to the \"include\" query parameter to get the full object; results will be found in `.included`.",
+                                                                                    "type": "object",
+                                                                                    "required": [
+                                                                                        "type",
+                                                                                        "id"
+                                                                                    ],
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "title": "type",
+                                                                                            "default": "comments",
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "id": {
+                                                                                            "title": "id",
+                                                                                            "type": "string"
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            "links": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "related": {
+                                                                                        "title": "related",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "self": {
+                                                                                        "title": "self",
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "readOnly": true
+                                                                            }
+                                                                        }
                                                                     }
                                                                 }
                                                             },
@@ -4811,6 +4855,50 @@
                                                                                 "readOnly": true
                                                                             }
                                                                         }
+                                                                    },
+                                                                    "comments": {
+                                                                        "title": "comments",
+                                                                        "description": "May include a list of IDs of relevant items in the `data` field. To retrieve these listed items as well, add \"comments\" to the \"include\" query parameter; results will be found in `.included`.",
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "data": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "title": "comments",
+                                                                                    "description": "Related item with type and ID. Add \"comments\" to the \"include\" query parameter to get the full object; results will be found in `.included`.",
+                                                                                    "type": "object",
+                                                                                    "required": [
+                                                                                        "type",
+                                                                                        "id"
+                                                                                    ],
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "title": "type",
+                                                                                            "default": "comments",
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "id": {
+                                                                                            "title": "id",
+                                                                                            "type": "string"
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            "links": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "related": {
+                                                                                        "title": "related",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "self": {
+                                                                                        "title": "self",
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "readOnly": true
+                                                                            }
+                                                                        }
                                                                     }
                                                                 }
                                                             },
@@ -5822,7 +5910,8 @@
                                     "leaderboard",
                                     "reporter",
                                     "resolver",
-                                    "assignee"
+                                    "assignee",
+                                    "comments"
                                 ],
                                 "type": "string"
                             }
@@ -14509,6 +14598,50 @@
                                                                                 "readOnly": true
                                                                             }
                                                                         }
+                                                                    },
+                                                                    "comments": {
+                                                                        "title": "comments",
+                                                                        "description": "May include a list of IDs of relevant items in the `data` field. To retrieve these listed items as well, add \"comments\" to the \"include\" query parameter; results will be found in `.included`.",
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "data": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "title": "comments",
+                                                                                    "description": "Related item with type and ID. Add \"comments\" to the \"include\" query parameter to get the full object; results will be found in `.included`.",
+                                                                                    "type": "object",
+                                                                                    "required": [
+                                                                                        "type",
+                                                                                        "id"
+                                                                                    ],
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "title": "type",
+                                                                                            "default": "comments",
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "id": {
+                                                                                            "title": "id",
+                                                                                            "type": "string"
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            "links": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "related": {
+                                                                                        "title": "related",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "self": {
+                                                                                        "title": "self",
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "readOnly": true
+                                                                            }
+                                                                        }
                                                                     }
                                                                 }
                                                             },
@@ -15788,6 +15921,50 @@
                                                                                     "id": {
                                                                                         "title": "id",
                                                                                         "type": "string"
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            "links": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "related": {
+                                                                                        "title": "related",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "self": {
+                                                                                        "title": "self",
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "readOnly": true
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "comments": {
+                                                                        "title": "comments",
+                                                                        "description": "May include a list of IDs of relevant items in the `data` field. To retrieve these listed items as well, add \"comments\" to the \"include\" query parameter; results will be found in `.included`.",
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "data": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "title": "comments",
+                                                                                    "description": "Related item with type and ID. Add \"comments\" to the \"include\" query parameter to get the full object; results will be found in `.included`.",
+                                                                                    "type": "object",
+                                                                                    "required": [
+                                                                                        "type",
+                                                                                        "id"
+                                                                                    ],
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "title": "type",
+                                                                                            "default": "comments",
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "id": {
+                                                                                            "title": "id",
+                                                                                            "type": "string"
+                                                                                        }
                                                                                     }
                                                                                 }
                                                                             },
@@ -17146,7 +17323,8 @@
                                     "leaderboard",
                                     "reporter",
                                     "resolver",
-                                    "assignee"
+                                    "assignee",
+                                    "comments"
                                 ],
                                 "type": "string"
                             }
@@ -23300,7 +23478,8 @@
                                     "leaderboard",
                                     "reporter",
                                     "resolver",
-                                    "assignee"
+                                    "assignee",
+                                    "comments"
                                 ],
                                 "type": "string"
                             }
@@ -26170,6 +26349,121 @@
                                                                 }
                                                             }
                                                         }
+                                                    },
+                                                    {
+                                                        "title": "Resource/Comments/Fetch",
+                                                        "description": "May not be present unless \"comments\" is in the \"include\" header. See `.data[].relationships.comments.data` for the lists of IDs which have been included here.",
+                                                        "type": "object",
+                                                        "required": [
+                                                            "type",
+                                                            "id",
+                                                            "attributes"
+                                                        ],
+                                                        "properties": {
+                                                            "type": {
+                                                                "title": "type",
+                                                                "default": "comments",
+                                                                "type": "string"
+                                                            },
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "attributes": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "body": {
+                                                                        "title": "body",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    },
+                                                                    "authorAvatarUrl": {
+                                                                        "title": "authorAvatarUrl",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    },
+                                                                    "authorDisplayName": {
+                                                                        "title": "authorDisplayName",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    },
+                                                                    "authorId": {
+                                                                        "title": "authorId",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    },
+                                                                    "permalink": {
+                                                                        "title": "permalink",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    },
+                                                                    "submittedAt": {
+                                                                        "title": "submittedAt",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    }
+                                                                }
+                                                            },
+                                                            "relationships": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "author": {
+                                                                        "title": "author",
+                                                                        "description": "May include a list of IDs of relevant items in the `data` field. To retrieve these listed items as well, add \"author\" to the \"include\" query parameter; results will be found in `.included`.",
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "data": {
+                                                                                "title": "author",
+                                                                                "description": "Related item with type and ID. Add \"author\" to the \"include\" query parameter to get the full object; results will be found in `.included`.",
+                                                                                "type": "object",
+                                                                                "required": [
+                                                                                    "type",
+                                                                                    "id"
+                                                                                ],
+                                                                                "properties": {
+                                                                                    "type": {
+                                                                                        "title": "type",
+                                                                                        "default": "users",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "id": {
+                                                                                        "title": "id",
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            "links": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "related": {
+                                                                                        "title": "related",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "self": {
+                                                                                        "title": "self",
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "readOnly": true
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            },
+                                                            "links": {
+                                                                "type": "object",
+                                                                "required": [
+                                                                    "self"
+                                                                ],
+                                                                "properties": {
+                                                                    "self": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "additionalProperties": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 ]
                                             }
@@ -26246,7 +26540,8 @@
                                     "leaderboard",
                                     "reporter",
                                     "resolver",
-                                    "assignee"
+                                    "assignee",
+                                    "comments"
                                 ],
                                 "type": "string"
                             }
@@ -29073,8 +29368,412 @@
                                                                 }
                                                             }
                                                         }
+                                                    },
+                                                    {
+                                                        "title": "Resource/Comments/Fetch",
+                                                        "description": "May not be present unless \"comments\" is in the \"include\" header. See `.data[].relationships.comments.data` for the lists of IDs which have been included here.",
+                                                        "type": "object",
+                                                        "required": [
+                                                            "type",
+                                                            "id",
+                                                            "attributes"
+                                                        ],
+                                                        "properties": {
+                                                            "type": {
+                                                                "title": "type",
+                                                                "default": "comments",
+                                                                "type": "string"
+                                                            },
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "attributes": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "body": {
+                                                                        "title": "body",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    },
+                                                                    "authorAvatarUrl": {
+                                                                        "title": "authorAvatarUrl",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    },
+                                                                    "authorDisplayName": {
+                                                                        "title": "authorDisplayName",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    },
+                                                                    "authorId": {
+                                                                        "title": "authorId",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    },
+                                                                    "permalink": {
+                                                                        "title": "permalink",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    },
+                                                                    "submittedAt": {
+                                                                        "title": "submittedAt",
+                                                                        "type": "string",
+                                                                        "readOnly": true
+                                                                    }
+                                                                }
+                                                            },
+                                                            "relationships": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "author": {
+                                                                        "title": "author",
+                                                                        "description": "May include a list of IDs of relevant items in the `data` field. To retrieve these listed items as well, add \"author\" to the \"include\" query parameter; results will be found in `.included`.",
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "data": {
+                                                                                "title": "author",
+                                                                                "description": "Related item with type and ID. Add \"author\" to the \"include\" query parameter to get the full object; results will be found in `.included`.",
+                                                                                "type": "object",
+                                                                                "required": [
+                                                                                    "type",
+                                                                                    "id"
+                                                                                ],
+                                                                                "properties": {
+                                                                                    "type": {
+                                                                                        "title": "type",
+                                                                                        "default": "users",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "id": {
+                                                                                        "title": "id",
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            "links": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "related": {
+                                                                                        "title": "related",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "self": {
+                                                                                        "title": "self",
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "readOnly": true
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            },
+                                                            "links": {
+                                                                "type": "object",
+                                                                "required": [
+                                                                    "self"
+                                                                ],
+                                                                "properties": {
+                                                                    "self": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "additionalProperties": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/429"
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKey": []
+                    },
+                    {
+                        "OAuth2": [
+                            "data:read"
+                        ]
+                    }
+                ]
+            }
+        },
+        "/tickets/{ticket}/comments": {
+            "get": {
+                "tags": [
+                    "Tickets"
+                ],
+                "summary": "List comments for a ticket",
+                "description": "",
+                "operationId": "tickets.comments",
+                "parameters": [
+                    {
+                        "name": "page[size]",
+                        "in": "query",
+                        "description": "The page size for paginated results",
+                        "required": false,
+                        "allowEmptyValue": false,
+                        "schema": {
+                            "default": 50,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page[number]",
+                        "in": "query",
+                        "description": "The page number for paginated results",
+                        "required": false,
+                        "allowEmptyValue": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "allowEmptyValue": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "enum": [
+                                    "id",
+                                    "-id",
+                                    "submittedAt",
+                                    "-submittedAt"
+                                ],
+                                "type": "string",
+                                "x-enumDescriptions": {
+                                    "id": "By id, ascending",
+                                    "-id": "By id, descending",
+                                    "submittedAt": "By submittedAt, ascending",
+                                    "-submittedAt": "By submittedAt, descending"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "name": "filter[id][]",
+                        "in": "query",
+                        "description": "A list of ids to filter by.",
+                        "required": false,
+                        "allowEmptyValue": false,
+                        "style": "form",
+                        "explode": true,
+                        "schema": {
+                            "default": [],
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "fields[comments]",
+                        "in": "query",
+                        "description": "Only return these fields for the \"comments\" resource. The .data field will be empty if none of the fields are set on a resource.",
+                        "allowEmptyValue": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "enum": [
+                                    "body",
+                                    "authorAvatarUrl",
+                                    "authorDisplayName",
+                                    "authorId",
+                                    "permalink",
+                                    "submittedAt",
+                                    "author"
+                                ],
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "fields[users]",
+                        "in": "query",
+                        "description": "Only return these fields for the \"users\" resource. The .data field will be empty if none of the fields are set on a resource.",
+                        "allowEmptyValue": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "enum": [
+                                    "displayName",
+                                    "avatarUrl",
+                                    "motto",
+                                    "points",
+                                    "pointsHardcore",
+                                    "pointsWeighted",
+                                    "rankHardcore",
+                                    "rankCasual",
+                                    "yieldUnlocks",
+                                    "yieldPoints",
+                                    "joinedAt",
+                                    "lastActivityAt",
+                                    "deletedAt",
+                                    "isUnranked",
+                                    "isUserWallActive",
+                                    "richPresence",
+                                    "richPresenceUpdatedAt",
+                                    "lastGame",
+                                    "visibleRole",
+                                    "displayableRoles",
+                                    "achievementSetClaims",
+                                    "leaderboardEntries",
+                                    "playerAchievements",
+                                    "playerAchievementSets",
+                                    "playerGames",
+                                    "tickets",
+                                    "userGameListEntries",
+                                    "wallComments",
+                                    "awards",
+                                    "followers",
+                                    "following"
+                                ],
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "description": "Additionally fetch these related resources. Each related resources will be placed in the .included key of the root document, and the main resource each relates to will list the related IDs in its \"relationships\" section.",
+                        "allowEmptyValue": false,
+                        "style": "form",
+                        "explode": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "enum": [
+                                    "author"
+                                ],
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "ticket",
+                        "in": "path",
+                        "required": true,
+                        "allowEmptyValue": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The comments related to a ticket",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "jsonapi",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "jsonapi": {
+                                            "type": "object",
+                                            "properties": {
+                                                "version": {
+                                                    "title": "version",
+                                                    "type": "string"
+                                                }
+                                            }
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/resources.comments.resource.fetch"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "required": [
+                                                "page"
+                                            ],
+                                            "properties": {
+                                                "page": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "currentPage",
+                                                        "lastPage",
+                                                        "perPage",
+                                                        "total"
+                                                    ],
+                                                    "properties": {
+                                                        "currentPage": {
+                                                            "type": "integer"
+                                                        },
+                                                        "from": {
+                                                            "type": "integer",
+                                                            "nullable": true
+                                                        },
+                                                        "lastPage": {
+                                                            "type": "integer"
+                                                        },
+                                                        "perPage": {
+                                                            "type": "integer"
+                                                        },
+                                                        "to": {
+                                                            "type": "integer",
+                                                            "nullable": true
+                                                        },
+                                                        "total": {
+                                                            "type": "integer"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "required": [
+                                                "first",
+                                                "last"
+                                            ],
+                                            "properties": {
+                                                "first": {
+                                                    "type": "string"
+                                                },
+                                                "last": {
+                                                    "type": "string"
+                                                },
+                                                "prev": {
+                                                    "type": "string"
+                                                },
+                                                "next": {
+                                                    "type": "string"
+                                                }
                                             }
                                         }
                                     }
@@ -32742,6 +33441,50 @@
                                                                                 "readOnly": true
                                                                             }
                                                                         }
+                                                                    },
+                                                                    "comments": {
+                                                                        "title": "comments",
+                                                                        "description": "May include a list of IDs of relevant items in the `data` field. To retrieve these listed items as well, add \"comments\" to the \"include\" query parameter; results will be found in `.included`.",
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "data": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "title": "comments",
+                                                                                    "description": "Related item with type and ID. Add \"comments\" to the \"include\" query parameter to get the full object; results will be found in `.included`.",
+                                                                                    "type": "object",
+                                                                                    "required": [
+                                                                                        "type",
+                                                                                        "id"
+                                                                                    ],
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "title": "type",
+                                                                                            "default": "comments",
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "id": {
+                                                                                            "title": "id",
+                                                                                            "type": "string"
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            "links": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "related": {
+                                                                                        "title": "related",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "self": {
+                                                                                        "title": "self",
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "readOnly": true
+                                                                            }
+                                                                        }
                                                                     }
                                                                 }
                                                             },
@@ -35316,6 +36059,50 @@
                                                                                     "id": {
                                                                                         "title": "id",
                                                                                         "type": "string"
+                                                                                    }
+                                                                                }
+                                                                            },
+                                                                            "links": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "related": {
+                                                                                        "title": "related",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "self": {
+                                                                                        "title": "self",
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "readOnly": true
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "comments": {
+                                                                        "title": "comments",
+                                                                        "description": "May include a list of IDs of relevant items in the `data` field. To retrieve these listed items as well, add \"comments\" to the \"include\" query parameter; results will be found in `.included`.",
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "data": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                    "title": "comments",
+                                                                                    "description": "Related item with type and ID. Add \"comments\" to the \"include\" query parameter to get the full object; results will be found in `.included`.",
+                                                                                    "type": "object",
+                                                                                    "required": [
+                                                                                        "type",
+                                                                                        "id"
+                                                                                    ],
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "title": "type",
+                                                                                            "default": "comments",
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "id": {
+                                                                                            "title": "id",
+                                                                                            "type": "string"
+                                                                                        }
                                                                                     }
                                                                                 }
                                                                             },
@@ -39330,7 +40117,8 @@
                                     "leaderboard",
                                     "reporter",
                                     "resolver",
-                                    "assignee"
+                                    "assignee",
+                                    "comments"
                                 ],
                                 "type": "string"
                             }
@@ -43724,6 +44512,50 @@
                                             "id": {
                                                 "title": "id",
                                                 "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "links": {
+                                        "type": "object",
+                                        "properties": {
+                                            "related": {
+                                                "title": "related",
+                                                "type": "string"
+                                            },
+                                            "self": {
+                                                "title": "self",
+                                                "type": "string"
+                                            }
+                                        },
+                                        "readOnly": true
+                                    }
+                                }
+                            },
+                            "comments": {
+                                "title": "comments",
+                                "description": "May include a list of IDs of relevant items in the `data` field. To retrieve these listed items as well, add \"comments\" to the \"include\" query parameter; results will be found in `.included`.",
+                                "type": "object",
+                                "properties": {
+                                    "data": {
+                                        "type": "array",
+                                        "items": {
+                                            "title": "comments",
+                                            "description": "Related item with type and ID. Add \"comments\" to the \"include\" query parameter to get the full object; results will be found in `.included`.",
+                                            "type": "object",
+                                            "required": [
+                                                "type",
+                                                "id"
+                                            ],
+                                            "properties": {
+                                                "type": {
+                                                    "title": "type",
+                                                    "default": "comments",
+                                                    "type": "string"
+                                                },
+                                                "id": {
+                                                    "title": "id",
+                                                    "type": "string"
+                                                }
                                             }
                                         }
                                     },

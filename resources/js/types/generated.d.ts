@@ -670,10 +670,7 @@ export type CreateAchievementTicketPageProps = {
 achievement: App.Platform.Data.Achievement;
 emulators: Array<App.Platform.Data.Emulator>;
 gameHashes: Array<App.Platform.Data.GameHash>;
-selectedEmulator: string | null;
-selectedGameHashId: number | null;
-emulatorVersion: string | null;
-emulatorCore: string | null;
+sessions: Array<App.Platform.Data.TicketCreationSession>;
 selectedMode: number | null;
 didLogicChangeSinceLastPlayed: boolean;
 };
@@ -1204,6 +1201,16 @@ type: App.Platform.Enums.TicketChangelogEntryType;
 createdAt: string;
 user: App.Data.User | null;
 resolution: App.Community.Enums.TicketResolution | null;
+};
+export type TicketCreationSession = {
+id: number;
+lastPlayedAt: string | null;
+isUnlockSession: boolean;
+emulator: string | null;
+emulatorVersion: string | null;
+emulatorCore: string | null;
+gameHashId: number | null;
+isHardcore: boolean | null;
 };
 export type Ticket = {
 id: number;
