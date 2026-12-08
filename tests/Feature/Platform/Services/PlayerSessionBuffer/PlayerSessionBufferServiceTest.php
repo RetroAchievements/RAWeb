@@ -22,7 +22,7 @@ uses(RefreshDatabase::class);
 describe('RecordPlayerSessionHeartbeatAction without active Redis buffer', function () {
     it('given the cache driver is not redis, dispatches PlayerSessionHeartbeat without touching Redis', function () {
         // ARRANGE
-        config(['cache.default' => 'array']);
+        config(['cache.default' => 'array', 'feature.player_session_buffer' => true]);
 
         $system = System::factory()->create();
         $game = Game::factory()->create(['system_id' => $system->id]);
@@ -46,7 +46,7 @@ describe('PlayerSessionBufferService flush recovery', function () {
         $now = Carbon::parse('2026-12-03 15:00:00');
         Carbon::setTestNow($now);
 
-        config(['cache.default' => 'redis']);
+        config(['cache.default' => 'redis', 'feature.player_session_buffer' => true]);
 
         $system = System::factory()->create();
         $game = Game::factory()->create(['system_id' => $system->id]);

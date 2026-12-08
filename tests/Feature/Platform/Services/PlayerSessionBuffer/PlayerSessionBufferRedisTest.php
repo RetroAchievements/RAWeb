@@ -32,6 +32,7 @@ uses(RefreshDatabase::class)->group('redis');
 beforeEach(function () {
     config([
         'cache.default' => 'redis',
+        'feature.player_session_buffer' => true,
         'database.redis.default.database' => 15,
         'database.redis.cache.database' => 15,
         'database.redis.options.prefix' => 'raweb_test_prefix_',
@@ -428,6 +429,27 @@ describe('Redis heartbeat buffering integration', function () {
         // ASSERT
         /** @phpstan-ignore-next-line -- PHPStan doesn't understand Laravel's Redis facade types */
         expect((int) Redis::sismember('player-session-buffer:pending', "{$user->id}:{$game->id}"))->toEqual(0);
+    });
+
+    it('given the buffer feature flag is off, writes each heartbeat to the database without buffering', function () {
+        // ARRANGE
+        config(['feature.player_session_buffer' => false]);
+        [$user, $game, $gameHash] = createPublishedGameWithUser();
+
+        $session = seedBufferedSession($user, $game, $gameHash, 'Title Screen');
+        Carbon::setTestNow(Carbon::now()->addMinutes(3));
+
+        // ACT
+        sendHeartbeat($user, $game, $gameHash, 'Level 1-1');
+
+        // ASSERT
+        $sessionKey = app(PlayerSessionBufferService::class)->buildSessionKey($user->id, $game->id);
+        /** @phpstan-ignore-next-line -- PHPStan doesn't understand Laravel's Redis facade types */
+        expect((int) Redis::exists($sessionKey))->toEqual(0);
+
+        $session->refresh();
+        expect($session->duration)->toEqual(3);
+        expect($session->rich_presence)->toEqual('Level 1-1');
     });
 
     it('given two emulators alternate pings on one game, produces the same playtime as the queued path', function () {

@@ -47,7 +47,7 @@ class PlayerSessionBufferService
 
     public function isEnabled(): bool
     {
-        return config('cache.default') === 'redis';
+        return config('feature.player_session_buffer') && config('cache.default') === 'redis';
     }
 
     public function buildSessionKey(int $userId, int $gameId): string
