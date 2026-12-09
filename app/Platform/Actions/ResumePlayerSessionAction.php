@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Platform\Actions;
 
 use App\Connect\Actions\ResolveAchievementSetsAction;
+use App\Models\AchievementSet;
 use App\Models\Game;
 use App\Models\GameHash;
 use App\Models\GameRecentPlayer;
@@ -16,6 +17,7 @@ use App\Platform\Enums\AchievementSetType;
 use App\Platform\Events\PlayerSessionResumed;
 use App\Platform\Events\PlayerSessionStarted;
 use App\Platform\Jobs\UpdatePlayerGameMetricsJob;
+use App\Platform\Services\PlayerSessionBuffer\PlayerSessionBufferService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -31,8 +33,11 @@ class ResumePlayerSessionAction
         ?string $ipAddress = null,
         bool $shouldDispatchPlayerGameAttached = true,
     ): PlayerSession {
-        $sessionKeepAliveTimeInMinutes = 10;
+        $sessionKeepAliveTimeInMinutes = PlayerSession::KEEP_ALIVE_MINUTES;
         $backdatedSessionResurrectionTimeInMinutes = 4 * 60;
+
+        $bufferService = app(PlayerSessionBufferService::class);
+        $bufferService->flushForUserGame($user->id, $game->id);
 
         $isBackdated = ($timestamp && $timestamp->diffInMinutes(Carbon::now(), true) > $sessionKeepAliveTimeInMinutes);
 
@@ -49,6 +54,9 @@ class ResumePlayerSessionAction
             $playerGame->last_played_at = $timestamp;
             $playerGame->save();
         }
+
+        // Wait until playtime_total is populated (see the UpdatePlayerGameMetricsJob branch below).
+        $shouldSeedBuffer = !$isBackdated && $bufferService->isEnabled() && (bool) $playerGame->playtime_total;
 
         $isMultiDiscGameHash = $gameHash?->isMultiDiscGameHash();
 
@@ -96,21 +104,26 @@ class ResumePlayerSessionAction
             $adjustment = $newDuration - $playerSession->duration;
             if ($adjustment < $sessionKeepAliveTimeInMinutes
                 || ($isBackdated && $adjustment < $backdatedSessionResurrectionTimeInMinutes)) {
+                $shouldExtendPlayTime = $newDuration > $playerSession->duration && (bool) $playerGame->playtime_total;
+                $publishedAchievementSetIds = ($shouldExtendPlayTime || $shouldSeedBuffer)
+                    ? $this->resolvePublishedAchievementSetIds($playerGame, $gameHash)
+                    : [];
+
                 if ($newDuration > $playerSession->duration) {
                     // duration is in minutes, playtimes are in seconds.
                     $adjustment = $adjustment * 60;
 
                     $playerSession->duration = $newDuration;
 
-                    if (!$playerGame->playtime_total) {
-                        // no playtime metrics exist - generate them
-                        $playerSession->save(); // ensure job uses updated duration
-                        dispatch(new UpdatePlayerGameMetricsJob($user->id, $game->id));
-                    } else {
+                    if ($shouldExtendPlayTime) {
                         // extending an existing session. attempt to keep the playtime metrics
                         // up to date without doing a full regeneration. a full regeneration
                         // will occur after the next unlock.
-                        $this->extendPlayTime($playerGame, $playerSession, $gameHash, $adjustment);
+                        $this->extendPlayTime($playerGame, $playerSession, $publishedAchievementSetIds, $adjustment);
+                    } else {
+                        // no playtime metrics exist - generate them
+                        $playerSession->save(); // ensure job uses updated duration
+                        dispatch(new UpdatePlayerGameMetricsJob($user->id, $game->id));
                     }
                 }
 
@@ -166,6 +179,17 @@ class ResumePlayerSessionAction
                 }
 
                 if (!$isBackdated) {
+                    if ($shouldSeedBuffer) {
+                        $this->seedSessionBuffer(
+                            $bufferService,
+                            $playerSession,
+                            $playerGame,
+                            $gameHash,
+                            $userAgent,
+                            $publishedAchievementSetIds,
+                        );
+                    }
+
                     PlayerSessionResumed::dispatch($user, $game, $presence);
                 }
 
@@ -202,49 +226,96 @@ class ResumePlayerSessionAction
 
         $this->upsertGameRecentPlayer($game, $user, $presence, $timestamp);
 
+        if ($shouldSeedBuffer) {
+            $this->seedSessionBuffer(
+                $bufferService,
+                $playerSession,
+                $playerGame,
+                $gameHash,
+                $userAgent,
+                $this->resolvePublishedAchievementSetIds($playerGame, $gameHash),
+            );
+        }
+
         PlayerSessionStarted::dispatch($user, $game, $presence);
 
         return $playerSession;
     }
 
-    private function extendPlayTime(PlayerGame $playerGame, PlayerSession $playerSession, ?GameHash $gameHash, int $adjustment): void
+    /**
+     * @param list<int> $publishedAchievementSetIds
+     */
+    private function extendPlayTime(PlayerGame $playerGame, PlayerSession $playerSession, array $publishedAchievementSetIds, int $adjustment): void
     {
-        $playerGame->playtime_total += $adjustment;
-        $playerGame->save();
+        $playerGame->increment('playtime_total', $adjustment);
 
-        // also update related achievement_sets
-        $activeAchievementSets = [];
-        if ($gameHash) {
-            $resolvedSets = (new ResolveAchievementSetsAction())->execute($gameHash, $playerGame->user);
-            foreach ($resolvedSets as $resolvedSet) {
-                $activeAchievementSets[] = $resolvedSet->achievement_set_id;
-            }
-        }
-        if (empty($resolvedSets)) {
-            $coreSet = $playerGame->game->gameAchievementSets->where('type', AchievementSetType::Core)->first();
-            if ($coreSet) {
-                $activeAchievementSets[] = $coreSet->achievement_set_id;
-            }
-        }
-
-        if (!empty($activeAchievementSets)) {
+        if (!empty($publishedAchievementSetIds)) {
             $baseQuery = PlayerAchievementSet::query()
                 ->where('user_id', $playerGame->user_id)
-                ->whereIn('achievement_set_id', $activeAchievementSets)
-                ->whereHas('achievementSet', function ($query) {
-                    $query->whereNotNull('achievements_first_published_at');
-                });
+                ->whereIn('achievement_set_id', $publishedAchievementSetIds);
 
             $baseQuery->clone()
                 ->whereNull('completed_at')
                 ->increment('time_taken', $adjustment);
 
-            if ($playerSession->hardcore || $playerGame->user->points_hardcore > $playerGame->user->points) {
+            $user = $playerGame->user;
+            $shouldAddHardcoreTime = PlayerSession::shouldAddHardcoreTime(
+                isHardcoreSession: $playerSession->hardcore === null ? null : (bool) $playerSession->hardcore,
+                points: (int) $user->points,
+                pointsHardcore: (int) $user->points_hardcore,
+            );
+            if ($shouldAddHardcoreTime) {
                 $baseQuery->clone()
                     ->whereNull('completed_hardcore_at')
                     ->increment('time_taken_hardcore', $adjustment);
             }
         }
+    }
+
+    /**
+     * @param list<int> $publishedAchievementSetIds
+     */
+    private function seedSessionBuffer(
+        PlayerSessionBufferService $bufferService,
+        PlayerSession $playerSession,
+        PlayerGame $playerGame,
+        ?GameHash $gameHash,
+        ?string $userAgent,
+        array $publishedAchievementSetIds,
+    ): void {
+        $bufferService->seedSession(
+            $playerSession,
+            $playerGame->id,
+            $gameHash,
+            $userAgent ?? $playerSession->user_agent ?? '',
+            $playerSession->rich_presence ?? ('Playing ' . $playerGame->game->title),
+            $publishedAchievementSetIds,
+        );
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function resolvePublishedAchievementSetIds(PlayerGame $playerGame, ?GameHash $gameHash): array
+    {
+        $activeAchievementSetIds = $gameHash
+            ? (new ResolveAchievementSetsAction())->execute($gameHash, $playerGame->user)
+                ->pluck('achievement_set_id')
+                ->unique()
+                ->all()
+            : array_filter([$playerGame->game->gameAchievementSets->firstWhere('type', AchievementSetType::Core)?->achievement_set_id]);
+
+        if (empty($activeAchievementSetIds)) {
+            return [];
+        }
+
+        return AchievementSet::query()
+            ->whereIn('id', $activeAchievementSetIds)
+            ->whereNotNull('achievements_first_published_at')
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->values()
+            ->all();
     }
 
     /**

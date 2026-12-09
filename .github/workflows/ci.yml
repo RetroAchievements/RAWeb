@@ -31,6 +31,7 @@ jobs:
               - 'public/openapi/v2.json'
             php:
               - '**/*.php'
+              - '**/*.lua'
               - 'composer.json'
               - 'composer.lock'
               - 'phpstan.neon'
@@ -215,13 +216,56 @@ jobs:
 
       - name: Run tests with sharding
         if: ${{ needs.changes.outputs.php == 'true' }}
-        run: ./vendor/bin/pest --shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+        run: ./vendor/bin/pest --exclude-group=redis --shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+
+  php-redis-tests:
+    needs: changes
+    if: ${{ needs.changes.outputs.php == 'true' }}
+    runs-on: ubuntu-24.04
+    name: PHP Checks (redis)
+    services:
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: 8.5
+          extensions: mbstring, :psr, redis
+          coverage: none
+          ini-values: memory_limit=1G
+
+      - name: Install composer packages
+        run: composer install --prefer-dist
+
+      - name: Generate Passport keys
+        run: php artisan passport:keys --force
+
+      - name: Run Redis integration tests
+        run: ./vendor/bin/pest --group=redis
+        env:
+          REDIS_CLIENT: phpredis
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379
+          REDIS_DB: 0
 
   merge-php-test-reports:
-    needs: [changes, php-tests]
+    needs: [changes, php-tests, php-redis-tests]
     runs-on: ubuntu-slim
     name: Merge PHP Test Reports
-    if: ${{ always() }}
+    if: ${{ !cancelled() }}
     steps:
       - name: Check PHP test status
         run: |
@@ -231,6 +275,10 @@ jobs:
           fi
           if [[ "${{ needs.php-tests.result }}" != "success" ]]; then
             echo "php-tests failed"
+            exit 1
+          fi
+          if [[ "${{ needs.php-redis-tests.result }}" != "success" ]]; then
+            echo "php-redis-tests failed"
             exit 1
           fi
           echo "All PHP tests passed"
