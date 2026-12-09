@@ -216,7 +216,9 @@ class RouteServiceProvider extends ServiceProvider
                         ->name('api.game-screenshot.destroy');
                 });
 
-                Route::get('attachment/{attachment}/download', [AttachmentController::class, 'download'])->name('attachment.download');
+                Route::get('attachment/{attachment}/download', [AttachmentController::class, 'download'])
+                    ->middleware('throttle:attachment-downloads')
+                    ->name('attachment.download');
 
                 Route::middleware(['inertia'])->group(function () {
                     Route::get('achievement/{achievement}/report-issue', [ReportAchievementIssueController::class, 'index'])->name('achievement.report-issue');
@@ -260,5 +262,8 @@ class RouteServiceProvider extends ServiceProvider
         // Each file takes 2 requests (presign + register), therefore 5 files need 10 requests.
         // Allow 12 per minute to leave room for a retry.
         RateLimiter::for('ticket-attachments', fn (Request $request) => Limit::perMinute(12)->by((string) $request->user()?->getAuthIdentifier()));
+
+        // Each download writes an activity-log row. No one clicks 60 file links in a minute.
+        RateLimiter::for('attachment-downloads', fn (Request $request) => Limit::perMinute(60)->by((string) $request->user()?->getAuthIdentifier()));
     }
 }

@@ -491,4 +491,70 @@ describe('Component: AttachmentPicker', () => {
     expect(await screen.findByRole('button', { name: /retry/i })).toBeVisible();
     expect(screen.getAllByText(/the upload timed out/i).length).toBeGreaterThan(0);
   });
+
+  it('given the user clicks the drop prompt, opens the file chooser', async () => {
+    // ARRANGE
+    const queue = {
+      addFiles: vi.fn(),
+      announcement: null,
+      items: [],
+      pickError: null,
+      removeItem: vi.fn(),
+      retryItem: vi.fn(),
+    };
+
+    render(
+      <AttachmentPicker
+        queue={queue}
+        rules={{
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+        }}
+      />,
+    );
+
+    const clickSpy = vi.spyOn(screen.getByLabelText(/choose save files/i), 'click');
+
+    // ACT
+    await userEvent.click(
+      screen.getByRole('button', { name: /drop a save state from just before the problem/i }),
+    );
+
+    // ASSERT
+    expect(clickSpy).toHaveBeenCalledOnce();
+  });
+
+  it('given the file chooser reports no file list, does not add any files', () => {
+    // ARRANGE
+    const queue = {
+      addFiles: vi.fn(),
+      announcement: null,
+      items: [],
+      pickError: null,
+      removeItem: vi.fn(),
+      retryItem: vi.fn(),
+    };
+
+    render(
+      <AttachmentPicker
+        queue={queue}
+        rules={{
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+        }}
+      />,
+    );
+
+    // ACT
+    fireEvent.change(screen.getByLabelText(/choose save files/i), { target: { files: null } });
+
+    // ASSERT
+    expect(queue.addFiles).toHaveBeenCalledWith([]);
+  });
 });

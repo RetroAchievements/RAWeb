@@ -142,9 +142,9 @@ export function useAttachmentUploadQueue({
     setAnnouncement({ type: 'added', fileName: item.file.name });
   };
 
-  // Reads the latest render's callbacks to mitigate the possibility of using a stale callback.
-  const startUpload = useEffectEvent(async (itemId: string) => {
-    const item = items.find((candidate) => candidate.id === itemId);
+  // Reads the latest render's items and callbacks to mitigate the possibility of using a stale callback.
+  const startNextUpload = useEffectEvent(async () => {
+    const item = findNextItemToUpload(items);
     if (!item) {
       return;
     }
@@ -159,9 +159,7 @@ export function useAttachmentUploadQueue({
 
   const nextItemId = findNextItemToUpload(items)?.id;
   useEffect(() => {
-    if (nextItemId) {
-      void startUpload(nextItemId);
-    }
+    void startNextUpload();
   }, [nextItemId]);
 
   const addFiles = (pickedFiles: File[]) => {

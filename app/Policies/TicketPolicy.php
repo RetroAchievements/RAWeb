@@ -143,6 +143,10 @@ class TicketPolicy
             return false;
         }
 
+        if ($ticket->attachments()->count() >= (int) config('attachments.max_files_per_attachable')) {
+            return false;
+        }
+
         if ($ticket->reporter_id === $user->id) {
             return true;
         }

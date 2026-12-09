@@ -66,8 +66,6 @@ export const TicketAttachmentsSection: FC = () => {
     return null;
   }
 
-  const hasOpenSlot = existingAttachmentCount < attachmentRules.maxFiles;
-
   return (
     <TicketCollapsibleSection
       Icon={LuPaperclip}
@@ -79,7 +77,7 @@ export const TicketAttachmentsSection: FC = () => {
     >
       <AttachmentList attachments={attachments} />
 
-      <AttachmentPickerSlot isShown={!!can.createTicketAttachments && hasOpenSlot}>
+      <AttachmentPickerSlot isShown={!!can.createTicketAttachments}>
         <AttachmentPicker
           queue={uploadQueue}
           rules={attachmentRules}

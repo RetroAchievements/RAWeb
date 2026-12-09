@@ -159,6 +159,41 @@ describe('requestUpload', function () {
         expect(PendingAttachment::count())->toEqual(0);
     });
 
+    it('given a non-reporter on a ticket at the attachment limit, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        Attachment::factory()->forTicket($ticket)->count(5)->create();
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        $this->actingAs($otherUser);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(PendingAttachment::count())->toEqual(0);
+    });
+
+    it('given the reporter on a ticket at the attachment limit, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        Attachment::factory()->forTicket($ticket)->count(5)->create();
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(PendingAttachment::count())->toEqual(0);
+    });
+
     it('given a non-reporter with an active pending upload on the ticket, responds forbidden', function () {
         // ARRANGE
         $ticket = createAttachableTicket();

@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import userEvent from '@testing-library/user-event';
 import axios from 'axios';
 import type * as MotionReact from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import { route } from 'ziggy-js';
 
 import { render, screen, waitFor } from '@/test';
@@ -21,6 +22,10 @@ vi.mock('motion/react', async (importOriginal) => ({
 }));
 
 describe('Component: TicketAttachmentsSection', () => {
+  beforeEach(() => {
+    vi.mocked(useReducedMotion).mockReturnValue(true);
+  });
+
   it('given an empty attachment list, renders nothing', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
@@ -218,38 +223,6 @@ describe('Component: TicketAttachmentsSection', () => {
 
     // ASSERT
     expect(screen.getByRole('link', { name: /sonic 2\.state3/i })).toBeVisible();
-    expect(screen.queryByRole('button', { name: /drop a save state/i })).not.toBeInTheDocument();
-  });
-
-  it('given the ticket is already at the attachment limit, lists the files without the file picker', async () => {
-    // ARRANGE
-    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
-      pageProps: {
-        ticket: createTicketListEntry(),
-        isViewerReporter: true,
-        can: { createTicketAttachments: true },
-        attachmentRules: {
-          maxFileSizeBytes: 157286400,
-          maxFiles: 5,
-          uploadUrlLifetimeMinutes: 15,
-          fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
-          batterySaveFileNamePatterns: ['\\.srm$'],
-        },
-        attachments: [
-          createAttachment({ id: 1 }),
-          createAttachment({ id: 2 }),
-          createAttachment({ id: 3 }),
-          createAttachment({ id: 4 }),
-          createAttachment({ id: 5 }),
-        ],
-      },
-    });
-
-    // ACT
-    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
-
-    // ASSERT
-    expect(screen.getAllByRole('listitem')).toHaveLength(5);
     expect(screen.queryByRole('button', { name: /drop a save state/i })).not.toBeInTheDocument();
   });
 
@@ -453,5 +426,101 @@ describe('Component: TicketAttachmentsSection', () => {
     // ASSERT
     expect(screen.getByRole('link', { name: /theirs\.state/i })).toBeVisible();
     expect(screen.queryByRole('button', { name: /delete/i })).not.toBeInTheDocument();
+  });
+
+  it('given a reload takes away the users permission to upload, hides the file picker', async () => {
+    // ARRANGE
+    const pageProps: Partial<App.Platform.Data.TicketShowPageProps> = {
+      ticket: createTicketListEntry(),
+      isViewerReporter: true,
+      can: { createTicketAttachments: true },
+      attachmentRules: createAttachmentRules({ maxFiles: 5 }),
+      attachments: [createAttachment({ id: 1, fileName: 'Sonic 2.state3' })],
+    };
+
+    const { rerender } = render<App.Platform.Data.TicketShowPageProps>(
+      <TicketAttachmentsSection />,
+      { pageProps },
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+    expect(screen.getByLabelText(/choose save files/i)).toBeInTheDocument();
+
+    // ACT
+    pageProps.can = { createTicketAttachments: false };
+    rerender(<TicketAttachmentsSection />);
+
+    // ASSERT
+    await waitFor(() => {
+      expect(screen.queryByLabelText(/choose save files/i)).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole('link', { name: /sonic 2\.state3/i })).toBeVisible();
+  });
+
+  it('given a reload removes the only attached file and restores the users permission to upload, empties the list and shows the file picker again', async () => {
+    // ARRANGE
+    const pageProps: Partial<App.Platform.Data.TicketShowPageProps> = {
+      ticket: createTicketListEntry(),
+      isViewerReporter: true,
+      can: { createTicketAttachments: false },
+      attachmentRules: createAttachmentRules({ maxFiles: 1 }),
+      attachments: [createAttachment({ id: 1, fileName: 'Sonic 2.state3' })],
+    };
+
+    const { rerender } = render<App.Platform.Data.TicketShowPageProps>(
+      <TicketAttachmentsSection />,
+      { pageProps },
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+    expect(screen.queryByLabelText(/choose save files/i)).not.toBeInTheDocument();
+
+    // ACT
+    pageProps.attachments = [];
+    pageProps.can = { createTicketAttachments: true };
+    rerender(<TicketAttachmentsSection />);
+
+    // ASSERT
+    expect(await screen.findByLabelText(/choose save files/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: /sonic 2\.state3/i })).not.toBeInTheDocument();
+    });
+  });
+
+  it('given the user allows motion, lists the files with the picker and removes them when a reload takes them away', async () => {
+    // ARRANGE
+    vi.mocked(useReducedMotion).mockReturnValue(false);
+
+    const pageProps: Partial<App.Platform.Data.TicketShowPageProps> = {
+      ticket: createTicketListEntry(),
+      isViewerReporter: true,
+      can: { createTicketAttachments: true },
+      attachmentRules: createAttachmentRules({ maxFiles: 5 }),
+      attachments: [
+        createAttachment({ id: 1, kind: 'save_state', fileName: 'Sonic 2.state3' }),
+        createAttachment({ id: 2, kind: 'battery_save', fileName: 'Sonic 2.srm' }),
+      ],
+    };
+
+    const { rerender } = render<App.Platform.Data.TicketShowPageProps>(
+      <TicketAttachmentsSection />,
+      { pageProps },
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+    expect(screen.getByRole('link', { name: /sonic 2\.state3/i })).toBeVisible();
+    expect(screen.getByRole('link', { name: /sonic 2\.srm/i })).toBeVisible();
+    expect(screen.getByLabelText(/choose save files/i)).toBeInTheDocument();
+
+    // ACT
+    pageProps.attachments = [];
+    rerender(<TicketAttachmentsSection />);
+
+    // ASSERT
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: /sonic 2\.state3/i })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole('link', { name: /sonic 2\.srm/i })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/choose save files/i)).toBeInTheDocument();
   });
 });
