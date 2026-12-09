@@ -403,12 +403,16 @@ describe('Component: TicketAttachmentsSection', () => {
       attachments: [createAttachment({ id: 908, fileName: 'wrong.state', canDelete: true })],
     };
 
+    const { rerender } = render<App.Platform.Data.TicketShowPageProps>(
+      <TicketAttachmentsSection />,
+      { pageProps },
+    );
+
     vi.mocked(router.reload).mockImplementationOnce((options) => {
       pageProps.attachments = [];
+      rerender(<TicketAttachmentsSection />);
       options?.onFinish?.({} as never);
     });
-
-    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, { pageProps });
 
     await userEvent.click(screen.getByRole('button', { name: /save states/i }));
 

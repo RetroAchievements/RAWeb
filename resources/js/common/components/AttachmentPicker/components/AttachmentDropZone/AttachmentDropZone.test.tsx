@@ -311,8 +311,6 @@ describe('Component: AttachmentDropZone', () => {
 
   it('given the user clicks the empty zone, plays the floppy read animation', async () => {
     // ARRANGE
-    vi.mocked(useReducedMotion).mockReturnValue(true);
-
     render(
       <AttachmentDropZone
         isEmpty={true}
@@ -332,9 +330,12 @@ describe('Component: AttachmentDropZone', () => {
 
     // ASSERT
     expect(button.querySelector('svg')).toHaveAttribute('data-state', 'reading');
-    await waitFor(() => {
-      expect(button.querySelector('svg')).toHaveAttribute('data-state', 'idle');
-    });
+    await waitFor(
+      () => {
+        expect(button.querySelector('svg')).toHaveAttribute('data-state', 'idle');
+      },
+      { timeout: 3000 },
+    );
   });
 
   it('given a file error, plays the shake animation over the drop zone', () => {
