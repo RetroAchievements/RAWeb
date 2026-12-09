@@ -260,7 +260,7 @@ class ResumePlayerSessionAction
 
             $user = $playerGame->user;
             $shouldAddHardcoreTime = PlayerSession::shouldAddHardcoreTime(
-                isHardcoreSession: (bool) $playerSession->hardcore,
+                isHardcoreSession: $playerSession->hardcore === null ? null : (bool) $playerSession->hardcore,
                 points: (int) $user->points,
                 pointsHardcore: (int) $user->points_hardcore,
             );

@@ -73,7 +73,7 @@ class PlayerSessionBufferWriter
                 if ($deltaSeconds > 0) {
                     $user = $usersById[$buffered->userId];
                     $shouldAddHardcoreTime = PlayerSession::shouldAddHardcoreTime(
-                        isHardcoreSession: (bool) $locked->hardcore,
+                        isHardcoreSession: $locked->hardcore === null ? null : (bool) $locked->hardcore,
                         points: (int) $user->points,
                         pointsHardcore: (int) $user->points_hardcore,
                     );

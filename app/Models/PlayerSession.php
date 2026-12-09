@@ -45,9 +45,9 @@ class PlayerSession extends BasePivot
 
     // == helpers
 
-    public static function shouldAddHardcoreTime(bool $isHardcoreSession, int $points, int $pointsHardcore): bool
+    public static function shouldAddHardcoreTime(?bool $isHardcoreSession, int $points, int $pointsHardcore): bool
     {
-        return $isHardcoreSession || $pointsHardcore > $points;
+        return $isHardcoreSession ?? ($pointsHardcore > $points);
     }
 
     // == accessors

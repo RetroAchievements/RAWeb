@@ -66,7 +66,7 @@ describe('PlayerSessionBufferWriter', function () {
             'user_id' => $hardcoreUser->id,
             'game_id' => $game->id,
             'duration' => 25,
-            'hardcore' => false,
+            'hardcore' => null,
             'rich_presence' => 'World 1',
             'rich_presence_updated_at' => $now->clone()->subMinutes(5),
             'created_at' => $now->clone()->subMinutes(30),
@@ -75,7 +75,7 @@ describe('PlayerSessionBufferWriter', function () {
             'user_id' => $softcoreUser->id,
             'game_id' => $game->id,
             'duration' => 25,
-            'hardcore' => false,
+            'hardcore' => null,
             'rich_presence' => 'World 1',
             'rich_presence_updated_at' => $now->clone()->subMinutes(5),
             'created_at' => $now->clone()->subMinutes(30),
@@ -191,6 +191,7 @@ describe('PlayerSessionBufferWriter', function () {
             'user_id' => $user->id,
             'game_id' => $game->id,
             'duration' => 25,
+            'hardcore' => null,
             'rich_presence' => 'World 1',
             'rich_presence_updated_at' => $now->clone()->subMinutes(5),
             'created_at' => $now->clone()->subMinutes(30),
@@ -373,6 +374,54 @@ describe('PlayerSessionBufferWriter', function () {
         $playerAchievementSet->refresh();
         expect($playerAchievementSet->time_taken)->toEqual(620);
         expect($playerAchievementSet->time_taken_hardcore)->toEqual(620);
+    });
+
+    it('given the locked session row is casual, does not add hardcore time even when the user has more hardcore points', function () {
+        // ARRANGE
+        $now = Carbon::parse('2026-12-03 15:00:00');
+        Carbon::setTestNow($now);
+
+        $system = System::factory()->create();
+        $game = Game::factory()->create(['system_id' => $system->id]);
+        $user = User::factory()->create(['points' => 100, 'points_hardcore' => 500]);
+        $playerGame = PlayerGame::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'playtime_total' => 600,
+        ]);
+        $session = PlayerSession::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'duration' => 10,
+            'hardcore' => false,
+            'rich_presence_updated_at' => $now->clone()->subMinutes(2),
+            'created_at' => $now->clone()->subMinutes(12),
+        ]);
+        $achievementSet = AchievementSet::factory()->create([
+            'achievements_first_published_at' => $now->clone()->subDays(5),
+        ]);
+        $playerAchievementSet = PlayerAchievementSet::create([
+            'user_id' => $user->id,
+            'achievement_set_id' => $achievementSet->id,
+            'time_taken' => 500,
+            'time_taken_hardcore' => 500,
+        ]);
+
+        // ACT
+        app(PlayerSessionBufferWriter::class)->flushChunk([
+            makeBufferedSession(
+                $session,
+                $playerGame,
+                duration: 12,
+                lastHeartbeatAt: $now,
+                achievementSetIds: [$achievementSet->id],
+            ),
+        ]);
+
+        // ASSERT
+        $playerAchievementSet->refresh();
+        expect($playerAchievementSet->time_taken)->toEqual(620);
+        expect($playerAchievementSet->time_taken_hardcore)->toEqual(500);
     });
 
     it('given duration has not changed, still updates presence and last_played_at', function () {
