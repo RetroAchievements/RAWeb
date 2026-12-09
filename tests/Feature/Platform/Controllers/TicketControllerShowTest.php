@@ -8,6 +8,7 @@ use App\Community\Enums\TicketSignalVerdict;
 use App\Community\Enums\TicketState;
 use App\Models\Achievement;
 use App\Models\AchievementMaintainer;
+use App\Models\Attachment;
 use App\Models\Comment;
 use App\Models\Emulator;
 use App\Models\EmulatorUserAgent;
@@ -27,7 +28,9 @@ use App\Models\User;
 use App\Platform\Actions\AssociateAchievementSetToGameAction;
 use App\Platform\Actions\UpsertGameCoreAchievementSetFromLegacyFlagsAction;
 use App\Platform\Enums\AchievementSetType;
+use App\Platform\Enums\AttachmentKind;
 use App\Platform\Enums\TriggerableType;
+use App\Support\Attachments\AttachmentFileName;
 use Carbon\Carbon;
 use Database\Seeders\RolesTableSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -1302,6 +1305,201 @@ describe('Ticket Action Props', function () {
         );
     });
 
+});
+
+describe('Attachment Props', function () {
+    it('given an unrelated user, returns no attachments uploaded by other users', function () {
+        // ARRANGE
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $ticket = Ticket::factory()->forAchievement($achievement)->open()->create([
+            'reporter_id' => User::factory()->create()->id,
+        ]);
+        Attachment::factory()->forTicket($ticket)->create();
+
+        actingAs(User::factory()->create());
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $ticket]));
+
+        // ASSERT
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->has('attachments', 0)
+        );
+    });
+
+    it('given a non-reporter who uploaded an attachment, includes only their uploaded attachment', function () {
+        // ARRANGE
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $ticket = Ticket::factory()->forAchievement($achievement)->open()->create([
+            'reporter_id' => User::factory()->create()->id,
+        ]);
+        Attachment::factory()->forTicket($ticket)->create();
+
+        $otherUser = User::factory()->create();
+        $ownAttachment = Attachment::factory()->forTicket($ticket)->create(['user_id' => $otherUser->id]);
+
+        actingAs($otherUser);
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $ticket]));
+
+        // ASSERT
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->has('attachments', 1)
+            ->where('attachments.0.id', $ownAttachment->id)
+            ->where('attachments.0.canDelete', true)
+        );
+    });
+
+    it('given an authorized viewer, includes all ticket attachments with emulator metadata', function (string $viewerType) {
+        // ARRANGE
+        seed(RolesTableSeeder::class);
+
+        $reporter = User::factory()->create();
+        $developer = User::factory()->create();
+        $developer->assignRole(Role::DEVELOPER);
+
+        $emulator = Emulator::factory()->create(['name' => 'RetroArch']);
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $ticket = Ticket::factory()->forAchievement($achievement)->open()->create([
+            'reporter_id' => $reporter->id,
+            'emulator_id' => $emulator->id,
+            'emulator_version' => '1.19.1',
+            'emulator_core' => 'genesis_plus_gx',
+        ]);
+        $saveState = Attachment::factory()->forTicket($ticket)->create([
+            'kind' => AttachmentKind::SaveState,
+            'file_name' => 'Sonic 2.state3',
+            'size_bytes' => 517120,
+            'created_at' => Carbon::parse('2026-11-20 08:30:00'),
+        ]);
+        $batterySave = Attachment::factory()->forTicket($ticket)->create([
+            'kind' => AttachmentKind::BatterySave,
+            'file_name' => 'Sonic 2.srm',
+            'size_bytes' => 8192,
+        ]);
+        Attachment::factory()->create(); // on a different ticket
+
+        actingAs($viewerType === 'developer' ? $developer : $reporter);
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $ticket]));
+
+        // ASSERT
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->has('attachments', 2)
+            ->where('attachments.0.id', $saveState->id)
+            ->where('attachments.0.kind', 'save_state')
+            ->where('attachments.0.fileName', 'Sonic 2.state3')
+            ->where('attachments.0.sizeBytes', 517120)
+            ->where('attachments.0.uploader.displayName', $reporter->display_name)
+            ->where('attachments.0.createdAt', Carbon::parse('2026-11-20 08:30:00')->toIso8601String())
+            ->where('attachments.0.emulator.name', 'RetroArch')
+            ->where('attachments.0.emulatorVersion', '1.19.1')
+            ->where('attachments.0.emulatorCore', 'genesis_plus_gx')
+            ->where('attachments.1.id', $batterySave->id)
+            ->where('attachments.1.kind', 'battery_save')
+        );
+    })->with([
+        'developer' => ['developer'],
+        'reporter' => ['reporter'],
+    ]);
+
+    it('given the reporter can upload attachments, includes the permission and upload rules', function () {
+        // ARRANGE
+        config([
+            'feature.ticket_attachments' => true,
+            'attachments.max_file_size_bytes' => 157_286_400,
+            'attachments.max_files_per_attachable' => 5,
+            'attachments.upload_url_lifetime_minutes' => 15,
+        ]);
+
+        $reporter = User::factory()->create(['points_hardcore' => 500]);
+        $emulator = Emulator::factory()->create(['id' => 12, 'can_debug_triggers' => true]); // not a .rap-bearing emu
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $ticket = Ticket::factory()->forAchievement($achievement)->open()->create([
+            'reporter_id' => $reporter->id,
+            'emulator_id' => $emulator->id,
+        ]);
+
+        actingAs($reporter);
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $ticket]));
+
+        // ASSERT
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('can.createTicketAttachments', true)
+            ->where('attachmentRules.maxFileSizeBytes', 157_286_400)
+            ->where('attachmentRules.maxFiles', 5)
+            ->where('attachmentRules.uploadUrlLifetimeMinutes', 15)
+            ->where('attachmentRules.fileNamePatterns', AttachmentFileName::patterns())
+            ->where('attachmentRules.batterySaveFileNamePatterns', AttachmentFileName::batterySavePatterns())
+            ->where('shouldAskForRapFile', false)
+        );
+    });
+
+    it('given a non-reporter who can upload attachments, caps maxFiles at 1', function () {
+        // ARRANGE
+        config([
+            'feature.ticket_attachments' => true,
+            'attachments.max_files_per_attachable' => 5,
+        ]);
+
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        $emulator = Emulator::factory()->create(['can_debug_triggers' => true]);
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $ticket = Ticket::factory()->forAchievement($achievement)->open()->create([
+            'reporter_id' => User::factory()->create()->id,
+            'emulator_id' => $emulator->id,
+        ]);
+
+        actingAs($otherUser);
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $ticket]));
+
+        // ASSERT
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('can.createTicketAttachments', true)
+            ->where('attachmentRules.maxFiles', 1)
+        );
+    });
+
+    it('given the ticket attachments feature flag is disabled, sets createTicketAttachments to false', function () {
+        // ARRANGE
+        config(['feature.ticket_attachments' => false]);
+
+        $reporter = User::factory()->create(['points_hardcore' => 500]);
+        $emulator = Emulator::factory()->create(['can_debug_triggers' => true]);
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $ticket = Ticket::factory()->forAchievement($achievement)->open()->create([
+            'reporter_id' => $reporter->id,
+            'emulator_id' => $emulator->id,
+        ]);
+
+        actingAs($reporter);
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $ticket]));
+
+        // ASSERT
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('can.createTicketAttachments', false)
+        );
+    });
 });
 
 describe('Auto-close Props', function () {

@@ -44,3 +44,17 @@ it('is case-insensitive', function () {
         expect(@preg_match('/' . $pattern . '/i', ''))->not->toBeFalse();
     }
 });
+
+it('matches battery saves and excludes save states and archives', function () {
+    // ACT
+    $batterySavePatterns = AttachmentFileName::batterySavePatterns();
+
+    $isBatterySave = fn (string $fileName) => collect($batterySavePatterns)
+        ->contains(fn (string $pattern) => preg_match('/' . $pattern . '/i', $fileName) === 1);
+
+    // ASSERT
+    expect($isBatterySave('Pokemon Crystal.SRM'))->toBeTrue();
+    expect($isBatterySave('Sonic 2.state3'))->toBeFalse();
+    expect($isBatterySave('Memory Card Folder.zip'))->toBeFalse();
+    expect(AttachmentFileName::patterns())->toContain(...$batterySavePatterns);
+});

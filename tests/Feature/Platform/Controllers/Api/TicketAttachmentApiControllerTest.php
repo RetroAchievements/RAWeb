@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Support\Attachments\AttachmentStorage;
 use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
 use Tests\Fixtures\FakeAttachmentStorage;
 
 uses(RefreshDatabase::class);
@@ -700,5 +701,110 @@ describe('store', function () {
         $response->assertOk();
         expect($ticket->attachments()->count())->toEqual(1);
         expect($ticket->fresh()->state)->toEqual(TicketState::Resolved);
+    });
+});
+
+describe('destroy', function () {
+    it('deletes the attachment and its stored file in the bucket', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $attachment = Attachment::factory()->forTicket($ticket)->create(['storage_key' => 'attachments/wrong-file']);
+        fakeTicketAttachmentStorage()->putObject('attachments/wrong-file', 4096);
+
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertOk();
+        expect(Attachment::find($attachment->id))->toBeNull();
+        expect(fakeTicketAttachmentStorage()->has('attachments/wrong-file'))->toBeFalse();
+    });
+
+    it('given the stored file cannot be deleted for some reason, still deletes the attachment and reports the exception', function () {
+        // ARRANGE
+        Exceptions::fake();
+
+        app()->instance(AttachmentStorage::class, new class extends FakeAttachmentStorage {
+            public function delete(string $key): void
+            {
+                throw new RuntimeException("Could not delete {$key}.");
+            }
+        });
+
+        $ticket = createAttachableTicket();
+        $attachment = Attachment::factory()->forTicket($ticket)->create();
+
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertOk();
+        expect(Attachment::find($attachment->id))->toBeNull();
+        Exceptions::assertReported(RuntimeException::class);
+    });
+
+    it('given a delete attempt from a user who did not upload the file, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $attachment = Attachment::factory()->forTicket($ticket)->create(['user_id' => User::factory()->create()->id]);
+
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(Attachment::find($attachment->id))->not->toBeNull();
+    });
+
+    it('given a delete attempt while the ticket is resolved, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket(['state' => TicketState::Resolved]);
+        $attachment = Attachment::factory()->forTicket($ticket)->create();
+
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(Attachment::find($attachment->id))->not->toBeNull();
+    });
+
+    it('given the attachment actually belongs to some other ticket, responds not found', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $otherTicket = createAttachableTicket(['reporter_id' => $ticket->reporter_id]);
+        $attachment = Attachment::factory()->forTicket($otherTicket)->create();
+
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertNotFound();
+        expect(Attachment::find($attachment->id))->not->toBeNull();
     });
 });

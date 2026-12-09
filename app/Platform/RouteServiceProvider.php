@@ -202,6 +202,10 @@ class RouteServiceProvider extends ServiceProvider
                     Route::post('ticket/{ticket}/attachment', [TicketAttachmentApiController::class, 'store'])
                         ->middleware('throttle:ticket-attachments')
                         ->name('api.ticket.attachment.store');
+                    Route::delete('ticket/{ticket}/attachment/{attachment}', [TicketAttachmentApiController::class, 'destroy'])
+                        ->scopeBindings()
+                        ->middleware('throttle:ticket-attachments')
+                        ->name('api.ticket.attachment.destroy');
 
                     Route::post('game/{game}/screenshots', [GameScreenshotApiController::class, 'store'])
                         ->middleware('throttle:10,1')

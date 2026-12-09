@@ -32,4 +32,19 @@ class AttachmentPolicy
 
         return false;
     }
+
+    public function delete(User $user, Attachment $attachment): bool
+    {
+        if ($attachment->user_id !== $user->id) {
+            return false;
+        }
+
+        $attachable = $attachment->attachable;
+
+        if ($attachable instanceof Ticket) {
+            return $attachable->state->isOpen();
+        }
+
+        return false;
+    }
 }

@@ -9,6 +9,8 @@ use App\Community\Enums\TicketAction;
 use App\Data\UserData;
 use App\Data\UserPermissionsData;
 use App\Models\Achievement;
+use App\Models\Attachment;
+use App\Models\Emulator;
 use App\Models\Leaderboard;
 use App\Models\Role;
 use App\Models\Ticket;
@@ -16,6 +18,8 @@ use App\Models\TicketComment;
 use App\Models\User;
 use App\Platform\Actions\Concerns\LoadsTicketListEntryRelations;
 use App\Platform\Data\AchievementData;
+use App\Platform\Data\AttachmentData;
+use App\Platform\Data\AttachmentRulesData;
 use App\Platform\Data\LeaderboardData;
 use App\Platform\Data\LeaderboardEntryData;
 use App\Platform\Data\TicketRelatedEntryData;
@@ -93,6 +97,7 @@ class BuildTicketShowPagePropsAction
 
             can: UserPermissionsData::fromUser($user, triggerable: $ticketable, ticket: $ticket)->include(
                 'claimTicket',
+                'createTicketAttachments',
                 'createTicketComments',
                 'manuallyAwardAchievements',
                 'releaseTicketClaim',
@@ -144,6 +149,11 @@ class BuildTicketShowPagePropsAction
             ),
 
             changelog: (new BuildTicketChangelogAction())->execute($ticket),
+
+            attachments: $this->buildAttachments($ticket, $user),
+            attachmentRules: AttachmentRulesData::fromConfig(maxFiles: $user->is($ticket->reporter) ? null : 1),
+            shouldAskForRapFile: in_array($ticket->emulator_id, Emulator::RapFileEmulatorIds, true),
+
             allowedTicketActions: $allowedTicketActions,
 
             hasReporterHistoryAccess: $hasReporterHistoryAccess,
@@ -153,6 +163,25 @@ class BuildTicketShowPagePropsAction
         );
 
         return $propsData;
+    }
+
+    /**
+     * Users authorized to download ticket attachments see all files.
+     * Other users only see attachments they uploaded themselves.
+     *
+     * @return AttachmentData[]
+     */
+    private function buildAttachments(Ticket $ticket, User $user): array
+    {
+        $query = $ticket->attachments()->chaperone('attachable')->with(['user', 'emulator'])->orderBy('id');
+
+        if (!$user->can('downloadAttachments', $ticket)) {
+            $query->where('user_id', $user->id);
+        }
+
+        return $query->get()
+            ->map(fn (Attachment $attachment): AttachmentData => AttachmentData::fromAttachment($attachment, $user))
+            ->all();
     }
 
     private function buildMaintainerData(Achievement|Leaderboard $ticketable): ?UserData

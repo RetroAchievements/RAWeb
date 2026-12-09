@@ -1,0 +1,457 @@
+import { router } from '@inertiajs/react';
+import userEvent from '@testing-library/user-event';
+import axios from 'axios';
+import type * as MotionReact from 'motion/react';
+import { route } from 'ziggy-js';
+
+import { render, screen, waitFor } from '@/test';
+import {
+  createAttachment,
+  createAttachmentRules,
+  createEmulator,
+  createTicketListEntry,
+  createUser,
+} from '@/test/factories';
+
+import { TicketAttachmentsSection } from './TicketAttachmentsSection';
+
+vi.mock('motion/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof MotionReact>()),
+  useReducedMotion: vi.fn(() => true),
+}));
+
+describe('Component: TicketAttachmentsSection', () => {
+  it('given an empty attachment list, renders nothing', () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: { can: {}, attachmentRules: createAttachmentRules(), attachments: [] },
+    });
+
+    // ASSERT
+    expect(screen.queryByRole('button', { name: /save states/i })).not.toBeInTheDocument();
+  });
+
+  it('given the user expands the section, lists each file with its kind, uploader, and date', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [
+          createAttachment({
+            kind: 'battery_save',
+            fileName: 'Pokemon Crystal.srm',
+            uploader: createUser({ displayName: 'Scott' }),
+            createdAt: '2026-11-20T08:30:00Z',
+          }),
+        ],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByRole('link', { name: /pokemon crystal\.srm/i })).toBeVisible();
+    expect(screen.getByText(/battery save/i)).toBeVisible();
+    expect(screen.getByText('Scott')).toBeVisible();
+    expect(screen.getByText('Nov 20, 2026')).toBeVisible();
+  });
+
+  it('given a file under 10 MB, does not show its size', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [
+          createAttachment({
+            kind: 'battery_save',
+            fileName: 'Zelda.srm',
+            sizeBytes: 10 * 1024 * 1024 - 1,
+          }),
+        ],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByRole('link', { name: /zelda\.srm/i })).toBeVisible();
+    expect(screen.queryByText('10 MB')).not.toBeInTheDocument();
+  });
+
+  it('given a file of 10 MB or more, shows its size', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [
+          createAttachment({
+            kind: 'save_state',
+            fileName: 'Okami.p2s',
+            sizeBytes: 10 * 1024 * 1024,
+          }),
+        ],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByText('10 MB')).toBeVisible();
+  });
+
+  it('given a file, links it to the download route', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [createAttachment({ id: 501, fileName: 'Sonic 2.state3' })],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(route).toHaveBeenCalledWith('attachment.download', { attachment: 501 });
+    expect(screen.getByRole('link', { name: /sonic 2\.state3/i })).toHaveAttribute('href');
+  });
+
+  it('given a save state, displays its emulator compatibility note', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [
+          createAttachment({
+            kind: 'save_state',
+            fileName: 'Sonic 2.state3',
+            emulator: createEmulator({ name: 'RetroArch' }),
+            emulatorVersion: '1.19.1',
+            emulatorCore: 'genesis_plus_gx',
+          }),
+        ],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByText('Last played on RetroArch 1.19.1 (genesis_plus_gx)')).toBeVisible();
+    expect(
+      screen.getByText(/only load in the exact emulator, core, and version they were saved with/i),
+    ).toBeVisible();
+  });
+
+  it('given a battery save, does not show a compatibility note', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [
+          createAttachment({
+            kind: 'battery_save',
+            fileName: 'Pokemon Crystal.srm',
+            emulator: createEmulator({ name: 'RetroArch' }),
+            emulatorVersion: '1.19.1',
+            emulatorCore: 'gambatte',
+          }),
+        ],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByRole('link', { name: /pokemon crystal\.srm/i })).toBeVisible();
+    expect(screen.queryByText(/retroarch/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/only load in the exact emulator/i)).not.toBeInTheDocument();
+  });
+
+  it('given a save state without emulator metadata, indicates the emulator is unknown', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [
+          createAttachment({
+            kind: 'save_state',
+            fileName: 'community.state',
+            emulator: undefined,
+            emulatorVersion: undefined,
+            emulatorCore: undefined,
+          }),
+        ],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByText('Unknown emulator')).toBeVisible();
+  });
+
+  it('given the viewer cannot add files, does not show a file picker', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: { createTicketAttachments: false },
+        attachmentRules: createAttachmentRules(),
+        attachments: [createAttachment({ fileName: 'Sonic 2.state3' })],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByRole('link', { name: /sonic 2\.state3/i })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /drop a save state/i })).not.toBeInTheDocument();
+  });
+
+  it('given the ticket is already at the attachment limit, lists the files without the file picker', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        ticket: createTicketListEntry(),
+        isViewerReporter: true,
+        can: { createTicketAttachments: true },
+        attachmentRules: {
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+        },
+        attachments: [
+          createAttachment({ id: 1 }),
+          createAttachment({ id: 2 }),
+          createAttachment({ id: 3 }),
+          createAttachment({ id: 4 }),
+          createAttachment({ id: 5 }),
+        ],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: /drop a save state/i })).not.toBeInTheDocument();
+  });
+
+  it('given the reporter can upload to a ticket with no attachments, renders the section with no count and the picker', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        ticket: createTicketListEntry(),
+        isViewerReporter: true,
+        can: { createTicketAttachments: true },
+        attachmentRules: {
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+        },
+        attachments: [],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /^save states$/i }));
+
+    // ASSERT
+    expect(screen.getByRole('button', { name: /drop a save state/i })).toBeVisible();
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+  });
+
+  it('given a non-reporter who can still upload one attachment, shows the file picker', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        ticket: createTicketListEntry(),
+        isViewerReporter: false,
+        can: { createTicketAttachments: true },
+        attachmentRules: createAttachmentRules({ maxFiles: 1 }),
+        attachments: [
+          createAttachment({ id: 1, uploader: createUser({ displayName: 'Reporter' }) }),
+          createAttachment({ id: 2, uploader: createUser({ displayName: 'Reporter' }) }),
+        ],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByRole('button', { name: /drop a save state/i })).toBeVisible();
+  });
+
+  it('given the reporter uploads a save state, registers it and reloads the page', async () => {
+    // ARRANGE
+    const postSpy = vi
+      .spyOn(axios, 'post')
+      .mockResolvedValueOnce({
+        data: { uploadId: 101, uploadUrl: 'https://uploads.test/state' },
+      })
+      .mockResolvedValueOnce({ data: { success: true } });
+    const putSpy = vi.spyOn(axios, 'put').mockResolvedValue({});
+
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        ticket: createTicketListEntry({ id: 7311 }),
+        isViewerReporter: true,
+        can: { createTicketAttachments: true },
+        attachmentRules: {
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+        },
+        attachments: [],
+      },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    const stateFile = new File(['state'], 'Sonic 2.state3');
+
+    // ACT
+    await userEvent.upload(screen.getByLabelText(/choose save files/i), stateFile);
+
+    // ASSERT
+    await waitFor(() => {
+      expect(router.reload).toHaveBeenCalledWith({ onFinish: expect.any(Function) });
+    });
+
+    expect(postSpy).toHaveBeenNthCalledWith(
+      1,
+      ['api.ticket.attachment-upload.store', { ticket: 7311 }],
+      { fileName: 'Sonic 2.state3', sizeBytes: 5 },
+    );
+    expect(putSpy).toHaveBeenCalledWith(
+      'https://uploads.test/state',
+      stateFile,
+      expect.objectContaining({ headers: { 'Content-Type': 'application/octet-stream' } }),
+    );
+    expect(postSpy).toHaveBeenNthCalledWith(2, ['api.ticket.attachment.store', { ticket: 7311 }], {
+      uploadId: 101,
+      kind: 'save_state',
+    });
+    expect(postSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('given attachments on the ticket, displays the attachment count in the section header', () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [createAttachment({ id: 1 }), createAttachment({ id: 2 })],
+      },
+    });
+
+    // ASSERT
+    expect(screen.getByRole('button', { name: /save states \(2\)/i })).toBeVisible();
+  });
+
+  it('given the section is collapsed and reopened, preserves in-progress uploads', async () => {
+    // ARRANGE
+    vi.spyOn(axios, 'post').mockReturnValue(new Promise<never>(() => {}));
+
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        ticket: createTicketListEntry(),
+        can: { createTicketAttachments: true },
+        attachmentRules: {
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+        },
+        attachments: [],
+      },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+    await userEvent.upload(
+      screen.getByLabelText(/choose save files/i),
+      new File(['state'], 'Sonic 2.state3'),
+    );
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+    await waitFor(() => {
+      expect(screen.queryByLabelText(/choose save files/i)).not.toBeInTheDocument();
+    });
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByRole('button', { name: /remove sonic 2\.state3/i })).toBeVisible();
+  });
+
+  it('given the viewer can delete a file, deletes it and reloads the attachments', async () => {
+    // ARRANGE
+    const deleteSpy = vi.spyOn(axios, 'delete').mockResolvedValueOnce({ data: { success: true } });
+
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        ticket: createTicketListEntry({ id: 7311 }),
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [createAttachment({ id: 908, fileName: 'wrong.state', canDelete: true })],
+      },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /delete wrong\.state/i }));
+
+    // ASSERT
+    await waitFor(() => {
+      expect(router.reload).toHaveBeenCalledWith({
+        only: ['attachments', 'can'],
+        onFinish: expect.any(Function),
+      });
+    });
+    expect(deleteSpy).toHaveBeenCalledWith([
+      'api.ticket.attachment.destroy',
+      { ticket: 7311, attachment: 908 },
+    ]);
+  });
+
+  it('given the viewer cannot delete a file, does not show a delete button', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [createAttachment({ fileName: 'theirs.state', canDelete: false })],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByRole('link', { name: /theirs\.state/i })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /delete/i })).not.toBeInTheDocument();
+  });
+});
