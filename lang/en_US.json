@@ -1917,7 +1917,6 @@
     "Drop a save state from just before the problem": "Drop a save state from just before the problem",
     "Tap to add a save state from just before the problem": "Tap to add a save state from just before the problem",
     "Zip the save state with its .rap file.": "Zip the save state with its .rap file.",
-    "Add another": "Add another",
     "Unknown emulator": "Unknown emulator",
     "Delete {{fileName}}": "Delete {{fileName}}",
     "Last played on {{emulator}}": "Last played on {{emulator}}"

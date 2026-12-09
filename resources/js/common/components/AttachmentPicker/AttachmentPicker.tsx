@@ -1,8 +1,6 @@
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuPlus } from 'react-icons/lu';
 
-import { BaseButton } from '@/common/components/+vendor/BaseButton';
 import { cn } from '@/common/utils/cn';
 
 import { AttachmentDropZone } from './components/AttachmentDropZone';
@@ -11,7 +9,6 @@ import { AttachmentUploadList } from './components/AttachmentUploadList';
 import type { AttachmentUploadAnnouncement, AttachmentUploadQueue } from './models';
 
 interface AttachmentPickerProps {
-  existingFileCount: number;
   /** Returned by `useAttachmentUploadQueue` */
   queue: AttachmentUploadQueue;
   rules: App.Platform.Data.AttachmentRules;
@@ -20,7 +17,6 @@ interface AttachmentPickerProps {
 }
 
 export const AttachmentPicker: FC<AttachmentPickerProps> = ({
-  existingFileCount,
   queue,
   rules,
   shouldAskForRapFile = false,
@@ -29,12 +25,10 @@ export const AttachmentPicker: FC<AttachmentPickerProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const openFileBrowser = () => fileInputRef.current?.click();
+  const uploadListRef = useRef<HTMLDivElement>(null);
 
   const { addFiles, announcement, items, pickError, removeItem, retryItem } = queue;
 
-  const remainingFileCount = Math.max(rules.maxFiles - existingFileCount - items.length, 0);
   const hasStatusMessage = !!pickError || shouldAskForRapFile;
 
   // The picker unmounts when its section collapses.
@@ -45,7 +39,8 @@ export const AttachmentPicker: FC<AttachmentPickerProps> = ({
   const [mountedAnnouncement] = useState(() => announcement);
 
   // A pick, removal, or finished upload can unmount the focused control and drop focus to the page.
-  // Move focus to the last button in the picker so keyboard users keep their place.
+  // While files are listed, focus the list itself, because its buttons come and go as uploads progress.
+  // Once the list empties, focus the prompt.
   const previousItemCountRef = useRef(items.length);
   useEffect(() => {
     if (previousItemCountRef.current === items.length) {
@@ -58,8 +53,13 @@ export const AttachmentPicker: FC<AttachmentPickerProps> = ({
       return;
     }
 
-    const buttons = containerRef.current?.querySelectorAll<HTMLButtonElement>('button');
-    buttons?.[buttons.length - 1]?.focus();
+    if (items.length) {
+      uploadListRef.current?.focus();
+
+      return;
+    }
+
+    containerRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
   }, [items.length]);
 
   return (
@@ -80,30 +80,23 @@ export const AttachmentPicker: FC<AttachmentPickerProps> = ({
 
       <AttachmentDropZone
         isEmpty={!items.length}
-        onBrowse={openFileBrowser}
+        onBrowse={() => fileInputRef.current?.click()}
         onDropFiles={addFiles}
         pickError={pickError}
         shouldPromptFadeIn={announcement?.type === 'added' && announcement !== mountedAnnouncement}
       >
-        <div className="flex flex-col">
-          <div className="flex grow flex-col justify-center">
-            <AttachmentUploadList
-              items={items}
-              mountedItemIds={mountedItemIds}
-              onRemove={removeItem}
-              onRetry={retryItem}
-              rules={rules}
-            />
-          </div>
-
-          {remainingFileCount ? (
-            <div className="flex items-center border-t border-neutral-800 px-3 py-2 light:border-neutral-200">
-              <BaseButton type="button" size="sm" onClick={openFileBrowser}>
-                <LuPlus className="mr-1.5 size-4" aria-hidden={true} />
-                {t('Add another')}
-              </BaseButton>
-            </div>
-          ) : null}
+        <div
+          ref={uploadListRef}
+          tabIndex={-1}
+          className="flex flex-col justify-center outline-hidden"
+        >
+          <AttachmentUploadList
+            items={items}
+            mountedItemIds={mountedItemIds}
+            onRemove={removeItem}
+            onRetry={retryItem}
+            rules={rules}
+          />
         </div>
       </AttachmentDropZone>
 

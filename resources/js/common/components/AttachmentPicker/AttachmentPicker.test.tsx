@@ -2,7 +2,7 @@ import userEvent from '@testing-library/user-event';
 import axios from 'axios';
 import type { FC } from 'react';
 
-import { render, screen, waitFor } from '@/test';
+import { fireEvent, render, screen, waitFor } from '@/test';
 
 import { AttachmentPicker } from './AttachmentPicker';
 import { useAttachmentUploadQueue } from './hooks/useAttachmentUploadQueue';
@@ -10,13 +10,7 @@ import { useAttachmentUploadQueue } from './hooks/useAttachmentUploadQueue';
 const TestAttachmentPicker: FC<Parameters<typeof useAttachmentUploadQueue>[0]> = (props) => {
   const queue = useAttachmentUploadQueue(props);
 
-  return (
-    <AttachmentPicker
-      existingFileCount={props.existingFileCount}
-      queue={queue}
-      rules={props.rules}
-    />
-  );
+  return <AttachmentPicker queue={queue} rules={props.rules} />;
 };
 
 describe('Component: AttachmentPicker', () => {
@@ -24,11 +18,11 @@ describe('Component: AttachmentPicker', () => {
     vi.restoreAllMocks();
   });
 
-  it('given open slots, shows the drop zone without listing the size or file limits', () => {
+  it('given open slots, shows the drop zone without listing the size limit', () => {
     // ARRANGE
     render(
       <TestAttachmentPicker
-        existingFileCount={2}
+        existingFileCount={0}
         register={vi.fn()}
         requestUpload={vi.fn()}
         rules={{
@@ -46,7 +40,6 @@ describe('Component: AttachmentPicker', () => {
       screen.getByRole('button', { name: /drop a save state from just before the problem/i }),
     ).toBeVisible();
     expect(screen.queryByText(/150 mb/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/more file/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/\brom\b|game file/i)).not.toBeInTheDocument();
   });
 
@@ -63,7 +56,6 @@ describe('Component: AttachmentPicker', () => {
 
     render(
       <AttachmentPicker
-        existingFileCount={0}
         queue={queue}
         shouldAskForRapFile={true}
         rules={{
@@ -93,7 +85,6 @@ describe('Component: AttachmentPicker', () => {
 
     render(
       <AttachmentPicker
-        existingFileCount={0}
         queue={queue}
         rules={{
           maxFileSizeBytes: 157286400,
@@ -107,35 +98,6 @@ describe('Component: AttachmentPicker', () => {
 
     // ASSERT
     expect(screen.queryByText(/\.rap file/i)).not.toBeInTheDocument();
-  });
-
-  it('given the queued files fill every open slot, shows the file in the slot without an add another button', async () => {
-    // ARRANGE
-    render(
-      <TestAttachmentPicker
-        existingFileCount={0}
-        register={vi.fn()}
-        requestUpload={vi.fn(() => new Promise<never>(() => {}))}
-        rules={{
-          maxFileSizeBytes: 157286400,
-          maxFiles: 1,
-          uploadUrlLifetimeMinutes: 15,
-          fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
-          batterySaveFileNamePatterns: ['\\.srm$'],
-        }}
-      />,
-    );
-
-    // ACT
-    await userEvent.upload(
-      screen.getByLabelText(/choose save files/i),
-      new File(['state'], 'Chrono Trigger.state2'),
-    );
-
-    // ASSERT
-    expect(screen.getByText('Chrono Trigger.state2')).toBeVisible();
-    expect(screen.queryByRole('button', { name: /drop a save state/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /add another/i })).not.toBeInTheDocument();
   });
 
   it('given a file over the size limit, shows an error and does not start a request', async () => {
@@ -272,6 +234,39 @@ describe('Component: AttachmentPicker', () => {
         kind: 'battery_save',
       });
     });
+  });
+
+  it('given an upload finishes, removes the file and moves focus back to the prompt', async () => {
+    // ARRANGE
+    vi.spyOn(axios, 'put').mockResolvedValue({});
+
+    render(
+      <TestAttachmentPicker
+        existingFileCount={0}
+        register={vi.fn().mockResolvedValue({})}
+        requestUpload={vi
+          .fn()
+          .mockResolvedValue({ uploadId: 107, uploadUrl: 'https://uploads.test/state' })}
+        rules={{
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+        }}
+      />,
+    );
+
+    // ACT
+    fireEvent.drop(screen.getByRole('button', { name: /drop a save state/i }), {
+      dataTransfer: { files: [new File(['state'], 'Mega Man 2.state')], types: ['Files'] },
+    });
+
+    // ASSERT
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /drop a save state/i })).toHaveFocus();
+    });
+    expect(screen.queryByText('Mega Man 2.state')).not.toBeInTheDocument();
   });
 
   it('given a file not matching battery save patterns, registers it as a save state', async () => {

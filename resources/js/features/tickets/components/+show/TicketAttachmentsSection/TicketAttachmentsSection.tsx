@@ -81,7 +81,6 @@ export const TicketAttachmentsSection: FC = () => {
 
       <AttachmentPickerSlot isShown={!!can.createTicketAttachments && hasOpenSlot}>
         <AttachmentPicker
-          existingFileCount={existingAttachmentCount}
           queue={uploadQueue}
           rules={attachmentRules}
           shouldAskForRapFile={shouldAskForRapFile}
