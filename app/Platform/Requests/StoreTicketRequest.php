@@ -30,6 +30,7 @@ class StoreTicketRequest extends FormRequest
             'emulatorVersion' => 'nullable|string',
             'core' => 'nullable|string',
             'gameHashId' => [$formOptionRule, 'integer'],
+            'playerSessionId' => 'nullable|integer',
             'extra' => 'nullable|string',
         ];
     }

@@ -670,10 +670,7 @@ export type CreateAchievementTicketPageProps = {
 achievement: App.Platform.Data.Achievement;
 emulators: Array<App.Platform.Data.Emulator>;
 gameHashes: Array<App.Platform.Data.GameHash>;
-selectedEmulator: string | null;
-selectedGameHashId: number | null;
-emulatorVersion: string | null;
-emulatorCore: string | null;
+sessions: Array<App.Platform.Data.TicketCreationSession>;
 selectedMode: number | null;
 didLogicChangeSinceLastPlayed: boolean;
 };
@@ -1205,6 +1202,16 @@ createdAt: string;
 user: App.Data.User | null;
 resolution: App.Community.Enums.TicketResolution | null;
 };
+export type TicketCreationSession = {
+id: number;
+lastPlayedAt: string | null;
+isUnlockSession: boolean;
+emulator: string | null;
+emulatorVersion: string | null;
+emulatorCore: string | null;
+gameHashId: number | null;
+isHardcore: boolean | null;
+};
 export type Ticket = {
 id: number;
 ticketableType: App.Platform.Enums.TicketableType;
@@ -1372,6 +1379,7 @@ export type AchievementChangelogEntryType = 'created' | 'deleted' | 'restored' |
 export type AchievementPageTab = 'changelog' | 'comments' | 'tips' | 'unlocks';
 export type AchievementSetAuthorTask = 'artwork' | 'banner' | 'testing';
 export type AchievementSetType = 'core' | 'bonus' | 'challenge' | 'specialty' | 'exclusive' | 'will_be_bonus' | 'will_be_specialty' | 'will_be_challenge';
+export type AttachmentKind = 'save_state' | 'battery_save';
 export type EventState = 'active' | 'concluded' | 'evergreen';
 export type GameBadgeAttribution = 'live' | 'backfill_audit_log' | 'backfill_comment_heuristic' | 'backfill_current_canonical' | 'backfill_forum_comment';
 export type GameBannerPreference = 'compact' | 'normal' | 'expanded';

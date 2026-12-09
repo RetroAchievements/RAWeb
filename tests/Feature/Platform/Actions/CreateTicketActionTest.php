@@ -61,6 +61,7 @@ function ticketData(array $overrides = []): StoreTicketData
         core: $overrides['core'] ?? null,
         gameHash: $overrides['gameHash'] ?? $context->gameHash,
         extra: $overrides['extra'] ?? null,
+        playerSessionId: $overrides['playerSessionId'] ?? null,
     );
 }
 
@@ -252,6 +253,152 @@ it('given ticket creation, it persists the emulator, version, core, and game has
     expect($ticket->emulator_version)->toEqual('1.19.1');
     expect($ticket->emulator_core)->toEqual('gambatte_libretro');
     expect($ticket->game_hash_id)->toEqual($this->gameHash->id);
+});
+
+it('given the reporter picks one of their own sessions for the game, correctly stores the session id', function () {
+    // Arrange
+    Emulator::factory()->create(['name' => 'PCSX2', 'can_debug_triggers' => true]);
+    $playerSession = PlayerSession::factory()->create([
+        'user_id' => $this->reporter->id,
+        'game_id' => $this->game->id,
+        'user_agent' => 'PCSX2 v2.1.188 (Microsoft Windows 10+)',
+    ]);
+
+    // Act
+    $ticket = (new CreateTicketAction())->execute(
+        ticketData(['playerSessionId' => $playerSession->id]),
+        $this->reporter,
+    );
+
+    // Assert
+    expect($ticket->refresh()->player_session_id)->toEqual($playerSession->id);
+});
+
+it('given a subset achievement and a session on the base game, correctly stores the session id', function () {
+    // Arrange
+    Emulator::factory()->create(['name' => 'PCSX2', 'can_debug_triggers' => true]);
+
+    $subsetGame = Game::factory()->create(['system_id' => $this->system->id]);
+    Achievement::factory()->promoted()->create(['game_id' => $this->game->id]);
+    $subsetAchievement = Achievement::factory()->promoted()->create(['game_id' => $subsetGame->id]);
+
+    (new UpsertGameCoreAchievementSetFromLegacyFlagsAction())->execute($this->game);
+    (new UpsertGameCoreAchievementSetFromLegacyFlagsAction())->execute($subsetGame);
+    (new AssociateAchievementSetToGameAction())->execute($this->game, $subsetGame, AchievementSetType::Bonus, 'Bonus');
+
+    $baseGameSession = PlayerSession::factory()->create([
+        'user_id' => $this->reporter->id,
+        'game_id' => $this->game->id,
+        'user_agent' => 'PCSX2 v2.1.188 (Microsoft Windows 10+)',
+    ]);
+
+    // Act
+    $ticket = (new CreateTicketAction())->execute(
+        ticketData(['ticketable' => $subsetAchievement->refresh(), 'playerSessionId' => $baseGameSession->id]),
+        $this->reporter,
+    );
+
+    // Assert
+    expect($ticket->refresh()->player_session_id)->toEqual($baseGameSession->id);
+});
+
+it('prevents requests to store a session id from the wrong user', function () {
+    // Arrange
+    Emulator::factory()->create(['name' => 'PCSX2', 'can_debug_triggers' => true]);
+    $otherUserSession = PlayerSession::factory()->create([
+        'user_id' => User::factory()->create()->id,
+        'game_id' => $this->game->id,
+        'user_agent' => 'PCSX2 v2.1.188 (Microsoft Windows 10+)',
+    ]);
+
+    // Act
+    $ticket = (new CreateTicketAction())->execute(
+        ticketData(['playerSessionId' => $otherUserSession->id]),
+        $this->reporter,
+    );
+
+    // Assert
+    expect($ticket->refresh()->player_session_id)->toBeNull();
+});
+
+it('prevents requests to store a session id from the wrong game', function () {
+    // Arrange
+    Emulator::factory()->create(['name' => 'PCSX2', 'can_debug_triggers' => true]);
+    $unrelatedGame = Game::factory()->create(['system_id' => $this->system->id]);
+    $unrelatedSession = PlayerSession::factory()->create([
+        'user_id' => $this->reporter->id,
+        'game_id' => $unrelatedGame->id,
+        'user_agent' => 'PCSX2 v2.1.188 (Microsoft Windows 10+)',
+    ]);
+
+    // Act
+    $ticket = (new CreateTicketAction())->execute(
+        ticketData(['playerSessionId' => $unrelatedSession->id]),
+        $this->reporter,
+    );
+
+    // Assert
+    expect($ticket->refresh()->player_session_id)->toBeNull();
+});
+
+it('given the reporter picks a session whose client cannot debug triggers, quarantines the ticket', function () {
+    // Arrange
+    Emulator::factory()->create(['name' => 'PCSX2', 'can_debug_triggers' => true]);
+
+    $sessionEmulator = Emulator::factory()->create(['name' => 'AetherSX2', 'can_debug_triggers' => false]);
+    EmulatorUserAgent::create(['emulator_id' => $sessionEmulator->id, 'client' => 'AetherSX2']);
+
+    $pickedSession = PlayerSession::factory()->create([
+        'user_id' => $this->reporter->id,
+        'game_id' => $this->game->id,
+        'user_agent' => 'AetherSX2/1.5-4248 (Android)',
+        'created_at' => now()->subDays(3),
+    ]);
+    PlayerSession::factory()->create([
+        'user_id' => $this->reporter->id,
+        'game_id' => $this->game->id,
+        'user_agent' => 'PCSX2 v2.1.188 (Microsoft Windows 10+)',
+        'created_at' => now()->subDay(),
+    ]);
+
+    // Act
+    $ticket = (new CreateTicketAction())->execute(
+        ticketData(['playerSessionId' => $pickedSession->id]),
+        $this->reporter,
+    );
+
+    // Assert
+    expect($ticket->state)->toEqual(TicketState::Quarantined);
+});
+
+it('given the reporter picks a session whose client can debug triggers, does not quarantine the ticket', function () {
+    // Arrange
+    Emulator::factory()->create(['name' => 'PCSX2', 'can_debug_triggers' => true]);
+
+    $sessionEmulator = Emulator::factory()->create(['name' => 'AetherSX2', 'can_debug_triggers' => false]);
+    EmulatorUserAgent::create(['emulator_id' => $sessionEmulator->id, 'client' => 'AetherSX2']);
+
+    $pickedSession = PlayerSession::factory()->create([
+        'user_id' => $this->reporter->id,
+        'game_id' => $this->game->id,
+        'user_agent' => 'PCSX2 v2.1.188 (Microsoft Windows 10+)',
+        'created_at' => now()->subDays(3),
+    ]);
+    PlayerSession::factory()->create([
+        'user_id' => $this->reporter->id,
+        'game_id' => $this->game->id,
+        'user_agent' => 'AetherSX2/1.5-4248 (Android)',
+        'created_at' => now()->subDay(),
+    ]);
+
+    // Act
+    $ticket = (new CreateTicketAction())->execute(
+        ticketData(['playerSessionId' => $pickedSession->id]),
+        $this->reporter,
+    );
+
+    // Assert
+    expect($ticket->state)->toEqual(TicketState::Open);
 });
 
 it('given a supported emulator on the form but a casual-only client in the session, it still quarantines the ticket', function () {
