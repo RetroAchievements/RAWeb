@@ -527,7 +527,7 @@ describe('Component: AttachmentPicker', () => {
     expect(clickSpy).toHaveBeenCalledOnce();
   });
 
-  it('given the file chooser reports no file list, does not add any files', () => {
+  it('given the file chooser reports no file list, passes an empty list to the queue', () => {
     // ARRANGE
     const queue = {
       addFiles: vi.fn(),

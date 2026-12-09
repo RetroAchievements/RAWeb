@@ -252,8 +252,10 @@ describe('Component: TicketAttachmentsSection', () => {
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
   });
 
-  it('given a non-reporter who can still upload one attachment, shows the file picker', async () => {
+  it('given a non-reporter on a ticket that already has files, still lets them upload one file', async () => {
     // ARRANGE
+    vi.spyOn(axios, 'post').mockReturnValue(new Promise(() => {}));
+
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
         ticket: createTicketListEntry(),
@@ -267,14 +269,20 @@ describe('Component: TicketAttachmentsSection', () => {
       },
     });
 
-    // ACT
     await userEvent.click(screen.getByRole('button', { name: /save states/i }));
 
+    // ACT
+    await userEvent.upload(
+      screen.getByLabelText(/choose save files/i),
+      new File(['state'], 'Helper.state'),
+    );
+
     // ASSERT
-    expect(screen.getByRole('button', { name: /drop a save state/i })).toBeVisible();
+    expect(screen.getByText('Helper.state')).toBeVisible();
+    expect(screen.queryByText(/you can attach up to/i)).not.toBeInTheDocument();
   });
 
-  it('given the reporter uploads a save state, registers it and reloads the page', async () => {
+  it('given the reporter uploads a save state, registers it, reloads the page, and clears it from the upload queue', async () => {
     // ARRANGE
     const postSpy = vi
       .spyOn(axios, 'post')
@@ -283,6 +291,9 @@ describe('Component: TicketAttachmentsSection', () => {
       })
       .mockResolvedValueOnce({ data: { success: true } });
     const putSpy = vi.spyOn(axios, 'put').mockResolvedValue({});
+    vi.mocked(router.reload).mockImplementationOnce((options) => {
+      options?.onFinish?.({} as never);
+    });
 
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
@@ -309,8 +320,10 @@ describe('Component: TicketAttachmentsSection', () => {
 
     // ASSERT
     await waitFor(() => {
-      expect(router.reload).toHaveBeenCalledWith({ onFinish: expect.any(Function) });
+      expect(screen.getByRole('button', { name: /drop a save state/i })).toBeVisible();
     });
+    expect(router.reload).toHaveBeenCalledWith({ onFinish: expect.any(Function) });
+    expect(screen.queryByText('Sonic 2.state3')).not.toBeInTheDocument();
 
     expect(postSpy).toHaveBeenNthCalledWith(
       1,
@@ -379,18 +392,23 @@ describe('Component: TicketAttachmentsSection', () => {
     expect(screen.getByRole('button', { name: /remove sonic 2\.state3/i })).toBeVisible();
   });
 
-  it('given the viewer can delete a file, deletes it and reloads the attachments', async () => {
+  it('given the viewer deletes a file, makes the delete API call, reloads the attachments, and removes the file from the list', async () => {
     // ARRANGE
     const deleteSpy = vi.spyOn(axios, 'delete').mockResolvedValueOnce({ data: { success: true } });
 
-    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
-      pageProps: {
-        ticket: createTicketListEntry({ id: 7311 }),
-        can: {},
-        attachmentRules: createAttachmentRules(),
-        attachments: [createAttachment({ id: 908, fileName: 'wrong.state', canDelete: true })],
-      },
+    const pageProps: Partial<App.Platform.Data.TicketShowPageProps> = {
+      ticket: createTicketListEntry({ id: 7311 }),
+      can: {},
+      attachmentRules: createAttachmentRules(),
+      attachments: [createAttachment({ id: 908, fileName: 'wrong.state', canDelete: true })],
+    };
+
+    vi.mocked(router.reload).mockImplementationOnce((options) => {
+      pageProps.attachments = [];
+      options?.onFinish?.({} as never);
     });
+
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, { pageProps });
 
     await userEvent.click(screen.getByRole('button', { name: /save states/i }));
 
@@ -399,10 +417,11 @@ describe('Component: TicketAttachmentsSection', () => {
 
     // ASSERT
     await waitFor(() => {
-      expect(router.reload).toHaveBeenCalledWith({
-        only: ['attachments', 'can'],
-        onFinish: expect.any(Function),
-      });
+      expect(screen.queryByRole('link', { name: /wrong\.state/i })).not.toBeInTheDocument();
+    });
+    expect(router.reload).toHaveBeenCalledWith({
+      only: ['attachments', 'can'],
+      onFinish: expect.any(Function),
     });
     expect(deleteSpy).toHaveBeenCalledWith([
       'api.ticket.attachment.destroy',
