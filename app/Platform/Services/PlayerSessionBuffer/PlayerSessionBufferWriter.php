@@ -216,7 +216,18 @@ class PlayerSessionBufferWriter
             'rich_presence_updated_at' => $session->lastHeartbeatDateTime,
         ], array_values($newerPresenceBySessionId));
 
-        GameRecentPlayer::upsert($rows, ['game_id', 'user_id'], ['rich_presence', 'rich_presence_updated_at']);
+        // Keep the newer presence. Overlapping flushes can arrive out of order.
+        // rich_presence must be assigned first, because MariaDB applies assignments
+        // left to right and the timestamp comparison needs the old timestamp.
+        $incomingTimestamp = upsertIncomingValueStatement('rich_presence_updated_at');
+        GameRecentPlayer::upsert($rows, ['game_id', 'user_id'], [
+            'rich_presence' => DB::raw(ifStatement(
+                "$incomingTimestamp > rich_presence_updated_at",
+                upsertIncomingValueStatement('rich_presence'),
+                'rich_presence',
+            )),
+            'rich_presence_updated_at' => DB::raw(greatestStatement([$incomingTimestamp, 'rich_presence_updated_at'])),
+        ]);
     }
 
     /**
