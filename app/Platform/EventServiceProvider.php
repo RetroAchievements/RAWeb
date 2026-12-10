@@ -46,6 +46,7 @@ use App\Platform\Listeners\DispatchUpdatePlayerGameMetricsJob;
 use App\Platform\Listeners\DispatchUpdatePlayerMetricsJob;
 use App\Platform\Listeners\DispatchUpdatePlayerPointsStatsJob;
 use App\Platform\Listeners\EnsureTriggerVersionedOnPromotion;
+use App\Platform\Listeners\NotifyTicketReporterOnLaterUnlock;
 use App\Platform\Listeners\RecalculateLeaderboardTopEntriesForUser;
 use App\Platform\Listeners\RecordGameBadgeOnGameBecamePlayable;
 use App\Platform\Listeners\ResetPlayerProgress;
@@ -131,6 +132,7 @@ class EventServiceProvider extends ServiceProvider
             DispatchUpdatePlayerGameMetricsJob::class, // dispatches PlayerGameMetricsUpdated
             DispatchIncrementDeveloperContributionYieldJob::class, // dispatches IncrementDeveloperContributionYield
             DispatchUpdateGameAchievementUnlockMediansJob::class,
+            NotifyTicketReporterOnLaterUnlock::class,
         ],
         PlayerBadgeAwarded::class => [
             // TODO Notify player

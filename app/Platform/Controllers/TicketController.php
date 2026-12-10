@@ -170,8 +170,8 @@ class TicketController extends Controller
 
     /**
      * The person who created the ticket will land here from a signed link in a
-     * reminder email. Opening the link itself must _never_ close the ticket.
-     * Mail scanners visit every link a message even if the user doesn't click on them.
+     * reply reminder or later-unlock email. Opening the link itself must _never_ close the ticket.
+     * Mail scanners visit every link in a message even if the user doesn't click on them.
      */
     public function noLongerAProblem(Ticket $ticket): InertiaResponse
     {
