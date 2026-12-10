@@ -193,7 +193,7 @@ class PlayerSessionBufferService
 
     /**
      * Flush the buffered session for one user and game before a synchronous DB read or write.
-     * The member stays in the pending set. Flushing the same values twice adds nothing.
+     * The member stays in the pending set. Flushing the same values twice does not add additional playtime.
      */
     public function flushForUserGame(int $userId, int $gameId): void
     {
