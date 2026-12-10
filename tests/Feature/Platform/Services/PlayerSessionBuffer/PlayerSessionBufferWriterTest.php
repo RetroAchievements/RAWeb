@@ -12,8 +12,12 @@ use App\Models\System;
 use App\Models\User;
 use App\Platform\Services\PlayerSessionBuffer\BufferedPlayerSession;
 use App\Platform\Services\PlayerSessionBuffer\PlayerSessionBufferWriter;
+use Illuminate\Database\DeadlockException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 
 uses(RefreshDatabase::class);
 
@@ -502,5 +506,114 @@ describe('PlayerSessionBufferWriter', function () {
 
         // ASSERT
         expect(mb_strlen($user->fresh()->rich_presence, 'UTF-8'))->toEqual(255);
+    });
+
+    it('given an older recent-player row, replaces its presence with the flushed one', function () {
+        // ARRANGE
+        $now = Carbon::parse('2026-12-03 15:00:00');
+        Carbon::setTestNow($now);
+
+        $system = System::factory()->create();
+        $game = Game::factory()->create(['system_id' => $system->id]);
+        $user = User::factory()->create();
+        $playerGame = PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $game->id, 'playtime_total' => 600]);
+        $session = PlayerSession::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'duration' => 10,
+            'rich_presence_updated_at' => $now->clone()->subMinutes(2),
+            'created_at' => $now->clone()->subMinutes(10),
+        ]);
+        $recentPlayer = GameRecentPlayer::factory()->create([
+            'game_id' => $game->id,
+            'user_id' => $user->id,
+            'rich_presence' => 'Stage 3',
+            'rich_presence_updated_at' => $now->clone()->subMinutes(2),
+        ]);
+
+        // ACT
+        app(PlayerSessionBufferWriter::class)->flushChunk([
+            makeBufferedSession($session, $playerGame, duration: 12, lastHeartbeatAt: $now, richPresence: 'Stage 4'),
+        ]);
+
+        // ASSERT
+        $recentPlayer->refresh();
+        expect($recentPlayer->rich_presence)->toEqual('Stage 4');
+        expect($recentPlayer->rich_presence_updated_at->timestamp)->toEqual($now->timestamp);
+    });
+
+    it('given a newer recent-player row from an overlapping flush, keeps the newer presence', function () {
+        // ARRANGE
+        $now = Carbon::parse('2026-12-03 15:00:00');
+        Carbon::setTestNow($now);
+
+        $system = System::factory()->create();
+        $game = Game::factory()->create(['system_id' => $system->id]);
+        $user = User::factory()->create();
+        $playerGame = PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $game->id, 'playtime_total' => 600]);
+        $session = PlayerSession::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'duration' => 10,
+            'rich_presence_updated_at' => $now->clone()->subMinutes(3),
+            'created_at' => $now->clone()->subMinutes(10),
+        ]);
+        $recentPlayer = GameRecentPlayer::factory()->create([
+            'game_id' => $game->id,
+            'user_id' => $user->id,
+            'rich_presence' => 'Stage 5',
+            'rich_presence_updated_at' => $now,
+        ]);
+
+        // ACT
+        app(PlayerSessionBufferWriter::class)->flushChunk([
+            makeBufferedSession($session, $playerGame, duration: 12, lastHeartbeatAt: $now->clone()->subMinute(), richPresence: 'Stage 4'),
+        ]);
+
+        // ASSERT
+        $recentPlayer->refresh();
+        expect($recentPlayer->rich_presence)->toEqual('Stage 5');
+        expect($recentPlayer->rich_presence_updated_at->timestamp)->toEqual($now->timestamp);
+    });
+
+    it('given the users presence write fails after the playtime commit, keeps the playtime and reports the error', function () {
+        // ARRANGE
+        $now = Carbon::parse('2026-12-03 15:00:00');
+        Carbon::setTestNow($now);
+        Exceptions::fake();
+
+        $system = System::factory()->create();
+        $game = Game::factory()->create(['system_id' => $system->id]);
+        $user = User::factory()->create([
+            'rich_presence' => 'Title Screen',
+            'rich_presence_updated_at' => $now->clone()->subMinutes(3),
+        ]);
+        $playerGame = PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $game->id, 'playtime_total' => 600]);
+        $session = PlayerSession::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'duration' => 10,
+            'rich_presence_updated_at' => $now->clone()->subMinutes(3),
+            'created_at' => $now->clone()->subMinutes(10),
+        ]);
+
+        DB::beforeExecuting(function (string $query) {
+            if (str_starts_with(strtolower($query), 'update users')) {
+                throw new QueryException('mysql', $query, [], new PDOException('Deadlock found when trying to get lock'));
+            }
+        });
+
+        // ACT
+        $flushedCount = app(PlayerSessionBufferWriter::class)->flushChunk([
+            makeBufferedSession($session, $playerGame, duration: 13, lastHeartbeatAt: $now, richPresence: 'Stage 2'),
+        ]);
+
+        // ASSERT
+        expect($flushedCount)->toEqual(1);
+        expect($session->fresh()->duration)->toEqual(13);
+        expect($playerGame->fresh()->playtime_total)->toEqual(780);
+        expect($user->fresh()->rich_presence)->toEqual('Title Screen');
+
+        Exceptions::assertReported(DeadlockException::class);
     });
 });

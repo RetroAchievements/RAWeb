@@ -9,14 +9,29 @@ use App\Models\PlayerSession;
 use App\Support\Database\BulkUpdate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use PDOException;
 
 class PlayerSessionBufferWriter
 {
     /**
-     * Writes one chunk of buffered sessions in a single MariaDB transaction.
+     * We want short presence writes and low lock counts.
+     * This chunk size helps us avoid collisions with single-row users
+     * writes such as Connect API logins.
+     */
+    private const PRESENCE_CHUNK_SIZE = 100;
+
+    /**
+     * Writes one chunk of buffered sessions. Playtime goes to player_sessions, player_games,
+     * and player_achievement_sets in a single MariaDB transaction.
      *
      * Playtime deltas are "Redis duration minus MariaDB duration", read under a row lock
-     * on player_sessions. Flushing the same values twice adds nothing.
+     * on player_sessions. Flushing the same values twice adds no playtime.
+     *
+     * Presence on game_recent_players and users is written after that commit, in small
+     * batches. Holding hundreds of users row locks inside the playtime transaction
+     * deadlocks with single-row users writes. Presence writes are best-effort. A re-flush
+     * skips sessions whose timestamps are no longer newer, so a failed batch is reported
+     * and the player's next heartbeat corrects it.
      *
      * @param list<BufferedPlayerSession> $sessions
      * @return int the number of sessions that changed
@@ -27,7 +42,10 @@ class PlayerSessionBufferWriter
             return 0;
         }
 
-        return DB::transaction(function () use ($sessions): int {
+        $now = Carbon::now()->toDateTimeString();
+
+        /** @var array{0: int, 1: array<int, BufferedPlayerSession>} $result */
+        $result = DB::transaction(function () use ($sessions, $now): array {
             $lockedSessions = DB::table('player_sessions') // model is intentionally bypassed for performance
                 ->whereIn('id', array_column($sessions, 'sessionId'))
                 ->orderBy('id')
@@ -40,7 +58,6 @@ class PlayerSessionBufferWriter
                 ->get(['id', 'points', 'points_hardcore'])
                 ->keyBy('id');
 
-            $now = Carbon::now()->toDateTimeString();
             $durationBySessionId = [];
             $deltaByPlayerGameId = [];
             $achievementSetDeltas = [];
@@ -87,20 +104,29 @@ class PlayerSessionBufferWriter
             }
 
             if (empty($durationBySessionId)) {
-                return 0;
+                return [0, []];
             }
 
             $this->updatePlayerSessions($durationBySessionId, $newerPresenceBySessionId, $now);
             $this->updatePlayerGames($deltaByPlayerGameId, $newerPresenceBySessionId, $now);
             $this->updatePlayerAchievementSets($achievementSetDeltas, $now);
 
-            if (!empty($newerPresenceBySessionId)) {
-                $this->upsertGameRecentPlayers($newerPresenceBySessionId);
-                $this->updateUsers($newerPresenceBySessionId, $now);
-            }
-
-            return count($durationBySessionId);
+            return [count($durationBySessionId), $newerPresenceBySessionId];
         }, attempts: 3);
+
+        [$flushedCount, $newerPresenceBySessionId] = $result;
+
+        foreach (array_chunk($newerPresenceBySessionId, self::PRESENCE_CHUNK_SIZE, preserve_keys: true) as $presenceChunk) {
+            try {
+                DB::transaction(fn () => $this->upsertGameRecentPlayers($presenceChunk), attempts: 3);
+                DB::transaction(fn () => $this->updateUsers($presenceChunk, $now), attempts: 3);
+            } catch (PDOException $exception) { // also catches DeadlockException, which Laravel throws inside an outer transaction
+                // don't fail the entire batch from a single inner failure
+                report($exception);
+            }
+        }
+
+        return $flushedCount;
     }
 
     /**
@@ -190,7 +216,18 @@ class PlayerSessionBufferWriter
             'rich_presence_updated_at' => $session->lastHeartbeatDateTime,
         ], array_values($newerPresenceBySessionId));
 
-        GameRecentPlayer::upsert($rows, ['game_id', 'user_id'], ['rich_presence', 'rich_presence_updated_at']);
+        // Keep the newer presence. Overlapping flushes can arrive out of order.
+        // rich_presence must be assigned first, because MariaDB applies assignments
+        // left to right and the timestamp comparison needs the old timestamp.
+        $incomingTimestamp = upsertIncomingValueStatement('rich_presence_updated_at');
+        GameRecentPlayer::upsert($rows, ['game_id', 'user_id'], [
+            'rich_presence' => DB::raw(ifStatement(
+                "$incomingTimestamp > rich_presence_updated_at",
+                upsertIncomingValueStatement('rich_presence'),
+                'rich_presence',
+            )),
+            'rich_presence_updated_at' => DB::raw(greatestStatement([$incomingTimestamp, 'rich_presence_updated_at'])),
+        ]);
     }
 
     /**
