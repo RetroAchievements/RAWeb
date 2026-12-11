@@ -26,15 +26,16 @@ class AttachmentRulesData extends Data
 
     /**
      * Pass $maxFiles to override the attachable's default limit for a specific uploader.
+     * Pass $shouldTreatSavAsSaveState when the emulator writes its save states as .sav files.
      */
-    public static function fromConfig(?int $maxFiles = null): self
+    public static function fromConfig(?int $maxFiles = null, bool $shouldTreatSavAsSaveState = false): self
     {
         return new self(
             maxFileSizeBytes: (int) config('attachments.max_file_size_bytes'),
             maxFiles: $maxFiles ?? (int) config('attachments.max_files_per_attachable'),
             uploadUrlLifetimeMinutes: (int) config('attachments.upload_url_lifetime_minutes'),
             fileNamePatterns: AttachmentFileName::patterns(),
-            batterySaveFileNamePatterns: AttachmentFileName::batterySavePatterns(),
+            batterySaveFileNamePatterns: AttachmentFileName::batterySavePatterns($shouldTreatSavAsSaveState),
             archiveFileNamePatterns: AttachmentFileName::archivePatterns(),
         );
     }

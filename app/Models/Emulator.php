@@ -66,6 +66,14 @@ class Emulator extends BaseModel implements HasMedia
 
     public const NonEmulator = 22;
 
+    /**
+     * These emulators write save states as .sav files and never write battery saves with that extension.
+     */
+    public const SavSaveStateEmulatorIds = [
+        15, // DuckStation
+        18, // Dolphin
+    ];
+
     public const RapFileEmulatorIds = [
         1, // RAP64
         2, // RASnes9x

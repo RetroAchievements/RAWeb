@@ -1448,6 +1448,35 @@ describe('Attachment Props', function () {
         );
     });
 
+    it('given a ticket for an emulator that writes .sav save states, leaves .sav out of the battery save patterns', function (int $emulatorId) {
+        // ARRANGE
+        config(['feature.ticket_attachments' => true]);
+
+        $reporter = User::factory()->create(['points_hardcore' => 500]);
+        $emulator = Emulator::factory()->create(['id' => $emulatorId, 'can_debug_triggers' => true]);
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $ticket = Ticket::factory()->forAchievement($achievement)->open()->create([
+            'reporter_id' => $reporter->id,
+            'emulator_id' => $emulator->id,
+        ]);
+
+        actingAs($reporter);
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $ticket]));
+
+        // ASSERT
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('attachmentRules.batterySaveFileNamePatterns', fn ($patterns) => !collect($patterns)->contains('\.sav$'))
+            ->where('attachmentRules.fileNamePatterns', AttachmentFileName::patterns())
+        );
+    })->with([
+        'DuckStation' => [15],
+        'Dolphin' => [18],
+    ]);
+
     it('given a non-reporter who can upload attachments, caps maxFiles at 1', function () {
         // ARRANGE
         config([

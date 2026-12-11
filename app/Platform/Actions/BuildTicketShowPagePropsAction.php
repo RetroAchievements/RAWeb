@@ -151,7 +151,10 @@ class BuildTicketShowPagePropsAction
             changelog: (new BuildTicketChangelogAction())->execute($ticket),
 
             attachments: $this->buildAttachments($ticket, $user),
-            attachmentRules: AttachmentRulesData::fromConfig(maxFiles: $user->is($ticket->reporter) ? null : 1),
+            attachmentRules: AttachmentRulesData::fromConfig(
+                maxFiles: $user->is($ticket->reporter) ? null : 1,
+                shouldTreatSavAsSaveState: in_array($ticket->emulator_id, Emulator::SavSaveStateEmulatorIds, true),
+            ),
             shouldAskForRapFile: in_array($ticket->emulator_id, Emulator::RapFileEmulatorIds, true),
 
             allowedTicketActions: $allowedTicketActions,
