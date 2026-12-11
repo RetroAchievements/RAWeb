@@ -16,6 +16,7 @@ use App\Platform\Events\PlayerGameMetricsUpdated;
 use App\Platform\Jobs\UpdateGameBeatenMetricsJob;
 use App\Platform\Jobs\UpdateGamePlayerCountJob;
 use App\Platform\Services\PlayerGameActivityService;
+use App\Platform\Services\PlayerSessionBuffer\PlayerSessionBufferService;
 use ErrorException;
 use Illuminate\Support\Collection;
 
@@ -32,6 +33,8 @@ class UpdatePlayerGameMetricsAction
         if (!$user) {
             return;
         }
+
+        app(PlayerSessionBufferService::class)->flushForUserGame($user->id, $game->id);
 
         // get total time spent playing the game (and its subsets)
         $activityService = new PlayerGameActivityService();

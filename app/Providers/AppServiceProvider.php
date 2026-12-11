@@ -10,6 +10,7 @@ use App\Console\Commands\BackfillUsersOnlineCounts;
 use App\Console\Commands\CacheMostPopularEmulators;
 use App\Console\Commands\CacheMostPopularSystems;
 use App\Console\Commands\DeleteOverdueUserAccounts;
+use App\Console\Commands\FlushPlayerSessionHeartbeats;
 use App\Console\Commands\FlushUserActivityToDatabase;
 use App\Console\Commands\FlushUserApiCallCounts;
 use App\Console\Commands\GenerateTypeScript;
@@ -26,6 +27,7 @@ use App\Models\Message;
 use App\Models\News;
 use App\Models\Role;
 use App\Models\User;
+use App\Platform\Services\PlayerSessionBuffer\PlayerSessionBufferService;
 use App\Platform\Services\UserApiCallCountService;
 use App\Platform\Services\UserLastActivityService;
 use Illuminate\Console\Scheduling\Schedule;
@@ -59,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
         // This avoids constantly dirtying users rows on request paths.
         $this->app->singleton(UserLastActivityService::class);
         $this->app->singleton(UserApiCallCountService::class);
+        $this->app->singleton(PlayerSessionBufferService::class);
     }
 
     /**
@@ -72,6 +75,7 @@ class AppServiceProvider extends ServiceProvider
                 CacheMostPopularEmulators::class,
                 CacheMostPopularSystems::class,
                 DeleteOverdueUserAccounts::class,
+                FlushPlayerSessionHeartbeats::class,
                 FlushUserApiCallCounts::class,
                 FlushUserActivityToDatabase::class,
                 GenerateTypeScript::class,
@@ -125,6 +129,7 @@ class AppServiceProvider extends ServiceProvider
             $schedule->command('model:prune')->dailyAt('9:00'); // ~4:00AM US Eastern
             $schedule->command(LogUsersOnlineCount::class)->everyThirtyMinutes()->evenInMaintenanceMode();
             $schedule->command(FlushUserActivityToDatabase::class)->everyMinute()->withoutOverlapping();
+            $schedule->command(FlushPlayerSessionHeartbeats::class)->everyMinute()->withoutOverlapping();
             $schedule->command(FlushUserApiCallCounts::class)->everyFiveMinutes()->withoutOverlapping();
 
             if (app()->environment() === 'production') {
