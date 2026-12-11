@@ -22,6 +22,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -52,6 +53,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -90,6 +92,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -135,6 +138,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -176,6 +180,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -223,6 +228,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -258,6 +264,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -294,6 +301,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -336,6 +344,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -382,6 +391,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -411,6 +421,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -443,6 +454,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -482,6 +494,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );
@@ -527,6 +540,7 @@ describe('Hook: useAttachmentUploadQueue', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
       }),
     );

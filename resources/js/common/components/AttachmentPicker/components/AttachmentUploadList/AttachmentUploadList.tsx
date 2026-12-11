@@ -7,9 +7,11 @@ import { LuLoaderCircle, LuX } from 'react-icons/lu';
 import { BaseButton } from '@/common/components/+vendor/BaseButton';
 import { BaseProgress } from '@/common/components/+vendor/BaseProgress';
 import { formatFileSize } from '@/common/utils/formatFileSize';
+import { getAttachmentKindLabel } from '@/common/utils/getAttachmentKindLabel';
 
 import type { AttachmentUploadItem } from '../../models';
 import { attachmentMotion } from '../../utils/attachmentMotion';
+import { canRetryAttachmentUpload } from '../../utils/canRetryAttachmentUpload';
 import { AttachmentUploadErrorMessage } from '../AttachmentUploadErrorMessage';
 
 interface AttachmentUploadListProps {
@@ -68,6 +70,7 @@ const AttachmentUploadCard: FC<AttachmentUploadCardProps> = ({
   const isItemInFlight = item.status === 'uploading' || item.status === 'registering';
   const isItemRegistering = item.status === 'registering';
   const isItemFailed = item.status === 'failed';
+  const canRetry = isItemFailed && canRetryAttachmentUpload(item.errorCode);
 
   return (
     <m.li
@@ -135,7 +138,7 @@ const AttachmentUploadCard: FC<AttachmentUploadCardProps> = ({
             </p>
           ) : (
             <p className="text-2xs text-neutral-400 light:text-neutral-600">
-              {item.kind === 'battery_save' ? t('Battery save') : t('Save state')}
+              {getAttachmentKindLabel(item.kind, t)}
               <span aria-hidden={true}>{' · '}</span>
               {formatFileSize(item.file.size, i18n.language)}
             </p>
@@ -151,7 +154,7 @@ const AttachmentUploadCard: FC<AttachmentUploadCardProps> = ({
           </span>
         ) : null}
 
-        {isItemFailed ? (
+        {canRetry ? (
           <BaseButton type="button" size="sm" variant="secondary" onClick={() => onRetry(item.id)}>
             {t('Retry')}
           </BaseButton>

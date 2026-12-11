@@ -7,5 +7,6 @@ export const createAttachmentRules = createFactory<App.Platform.Data.AttachmentR
     uploadUrlLifetimeMinutes: 15,
     fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
     batterySaveFileNamePatterns: ['\\.srm$'],
+    archiveFileNamePatterns: ['\\.zip$'],
   };
 });

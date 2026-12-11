@@ -3,6 +3,7 @@
  * validation and network failures.
  */
 export type AttachmentUploadErrorCode =
+  | 'file_already_attached'
   | 'file_empty'
   | 'file_limit_reached'
   | 'file_too_large'

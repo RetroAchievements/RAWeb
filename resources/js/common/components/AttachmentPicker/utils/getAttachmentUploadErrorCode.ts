@@ -3,6 +3,7 @@ import { isAxiosError } from 'axios';
 import type { AttachmentUploadErrorCode } from '../models';
 
 const SERVER_ERROR_CODES: AttachmentUploadErrorCode[] = [
+  'file_already_attached',
   'file_empty',
   'file_limit_reached',
   'file_too_large',

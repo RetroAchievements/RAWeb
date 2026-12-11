@@ -677,6 +677,7 @@ maxFiles: number;
 uploadUrlLifetimeMinutes: number;
 fileNamePatterns: Array<string>;
 batterySaveFileNamePatterns: Array<string>;
+archiveFileNamePatterns: Array<string>;
 };
 export type AwardEarner = {
 user: App.Data.User;
@@ -1402,7 +1403,7 @@ export type AchievementChangelogEntryType = 'created' | 'deleted' | 'restored' |
 export type AchievementPageTab = 'changelog' | 'comments' | 'tips' | 'unlocks';
 export type AchievementSetAuthorTask = 'artwork' | 'banner' | 'testing';
 export type AchievementSetType = 'core' | 'bonus' | 'challenge' | 'specialty' | 'exclusive' | 'will_be_bonus' | 'will_be_specialty' | 'will_be_challenge';
-export type AttachmentKind = 'battery_save' | 'save_state';
+export type AttachmentKind = 'battery_save' | 'save_state' | 'archive';
 export type EventState = 'active' | 'concluded' | 'evergreen';
 export type GameBadgeAttribution = 'live' | 'backfill_audit_log' | 'backfill_comment_heuristic' | 'backfill_current_canonical' | 'backfill_forum_comment';
 export type GamePageListSort = 'normal' | 'displayOrder' | '-displayOrder' | 'wonBy' | '-wonBy' | 'points' | '-points' | 'title' | '-title' | 'type' | '-type' | 'rank' | '-rank';

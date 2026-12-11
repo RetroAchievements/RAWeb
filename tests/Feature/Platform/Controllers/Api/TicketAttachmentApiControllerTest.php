@@ -10,13 +10,16 @@ use App\Models\EmulatorUserAgent;
 use App\Models\Game;
 use App\Models\PendingAttachment;
 use App\Models\PlayerSession;
+use App\Models\Role;
 use App\Models\System;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Support\Attachments\AttachmentStorage;
 use Carbon\CarbonInterface;
+use Database\Seeders\RolesTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
+use Spatie\Activitylog\Models\Activity;
 use Tests\Fixtures\FakeAttachmentStorage;
 
 uses(RefreshDatabase::class);
@@ -805,6 +808,31 @@ describe('destroy', function () {
         $response->assertForbidden();
         expect(Attachment::find($attachment->id))->not->toBeNull();
     });
+
+    it('given a moderator or administrator deletes another users file on a resolved ticket, deletes it and logs who did it', function (string $role) {
+        // ARRANGE
+        $this->seed(RolesTableSeeder::class);
+        $staff = User::factory()->create();
+        $staff->assignRole($role);
+
+        $ticket = createAttachableTicket(['state' => TicketState::Resolved]);
+        $attachment = Attachment::factory()->forTicket($ticket)->create(['storage_key' => 'attachments/off-topic']);
+        fakeTicketAttachmentStorage()->putObject('attachments/off-topic', 4096);
+
+        $this->actingAs($staff);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertOk();
+        expect(Attachment::find($attachment->id))->toBeNull();
+        expect(fakeTicketAttachmentStorage()->has('attachments/off-topic'))->toBeFalse();
+        expect(Activity::where('event', 'deleted')->sole()->causer_id)->toEqual($staff->id);
+    })->with([Role::MODERATOR, Role::ADMINISTRATOR]);
 
     it('given a delete attempt while the ticket is resolved, responds forbidden', function () {
         // ARRANGE

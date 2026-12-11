@@ -58,3 +58,19 @@ it('matches battery saves and excludes save states and archives', function () {
     expect($isBatterySave('Memory Card Folder.zip'))->toBeFalse();
     expect(AttachmentFileName::patterns())->toContain(...$batterySavePatterns);
 });
+
+it('given archive file names, matches only archives', function () {
+    // ACT
+    $archivePatterns = AttachmentFileName::archivePatterns();
+
+    $isArchive = fn (string $fileName) => collect($archivePatterns)
+        ->contains(fn (string $pattern) => preg_match('/' . $pattern . '/i', $fileName) === 1);
+
+    // ASSERT
+    expect($isArchive('Memory Card Folder.ZIP'))->toBeTrue();
+    expect($isArchive('Advance Wars.7z'))->toBeTrue();
+    expect($isArchive('Advance Wars.rar'))->toBeTrue();
+    expect($isArchive('Sonic 2.state3'))->toBeFalse();
+    expect($isArchive('Pokemon Crystal.srm'))->toBeFalse();
+    expect(AttachmentFileName::patterns())->toContain(...$archivePatterns);
+});

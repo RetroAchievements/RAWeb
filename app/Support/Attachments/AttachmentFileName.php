@@ -54,6 +54,14 @@ class AttachmentFileName
         return self::BATTERY_SAVE_PATTERNS;
     }
 
+    /**
+     * @return list<string>
+     */
+    public static function archivePatterns(): array
+    {
+        return self::ARCHIVE_PATTERNS;
+    }
+
     public static function isAllowed(string $fileName): bool
     {
         foreach (self::patterns() as $pattern) {

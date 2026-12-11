@@ -24,6 +24,8 @@ class AttachmentController extends Controller
         /** @var User $user */
         $user = $request->user();
 
+        // We intentionally skip virus scanning.
+        // This log can be used to tell us who downloaded a file if a bad upload is ever found.
         activity()
             ->causedBy($user)
             ->performedOn($attachment)

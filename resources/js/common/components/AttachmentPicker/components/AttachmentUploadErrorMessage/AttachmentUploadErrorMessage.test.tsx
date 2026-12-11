@@ -14,6 +14,7 @@ describe('Component: AttachmentUploadErrorMessage', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -33,6 +34,7 @@ describe('Component: AttachmentUploadErrorMessage', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -52,6 +54,7 @@ describe('Component: AttachmentUploadErrorMessage', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );

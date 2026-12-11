@@ -1443,6 +1443,7 @@ describe('Attachment Props', function () {
             ->where('attachmentRules.uploadUrlLifetimeMinutes', 15)
             ->where('attachmentRules.fileNamePatterns', AttachmentFileName::patterns())
             ->where('attachmentRules.batterySaveFileNamePatterns', AttachmentFileName::batterySavePatterns())
+            ->where('attachmentRules.archiveFileNamePatterns', AttachmentFileName::archivePatterns())
             ->where('shouldAskForRapFile', false)
         );
     });

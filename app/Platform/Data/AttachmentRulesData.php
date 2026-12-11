@@ -19,6 +19,8 @@ class AttachmentRulesData extends Data
         public array $fileNamePatterns,
         /** @var string[] $batterySaveFileNamePatterns */
         public array $batterySaveFileNamePatterns,
+        /** @var string[] $archiveFileNamePatterns */
+        public array $archiveFileNamePatterns,
     ) {
     }
 
@@ -33,6 +35,7 @@ class AttachmentRulesData extends Data
             uploadUrlLifetimeMinutes: (int) config('attachments.upload_url_lifetime_minutes'),
             fileNamePatterns: AttachmentFileName::patterns(),
             batterySaveFileNamePatterns: AttachmentFileName::batterySavePatterns(),
+            archiveFileNamePatterns: AttachmentFileName::archivePatterns(),
         );
     }
 }

@@ -24,6 +24,7 @@ export function addPickedAttachmentFiles(
   const batterySavePatterns = rules.batterySaveFileNamePatterns.map(
     (pattern) => new RegExp(pattern, 'i'),
   );
+  const archivePatterns = rules.archiveFileNamePatterns.map((pattern) => new RegExp(pattern, 'i'));
 
   for (const file of pickedFiles) {
     if (!fileNamePatterns.some((pattern) => pattern.test(file.name))) {
@@ -44,12 +45,26 @@ export function addPickedAttachmentFiles(
   }
 
   return {
-    newItems: pickedFiles.map((file) => {
-      const isBatterySave = batterySavePatterns.some((pattern) => pattern.test(file.name));
-
-      return createUploadItem(file, isBatterySave ? 'battery_save' : 'save_state');
-    }),
+    newItems: pickedFiles.map((file) =>
+      createUploadItem(file, getAttachmentKind(file.name, archivePatterns, batterySavePatterns)),
+    ),
   };
+}
+
+function getAttachmentKind(
+  fileName: string,
+  archivePatterns: RegExp[],
+  batterySavePatterns: RegExp[],
+): App.Platform.Enums.AttachmentKind {
+  if (archivePatterns.some((pattern) => pattern.test(fileName))) {
+    return 'archive';
+  }
+
+  if (batterySavePatterns.some((pattern) => pattern.test(fileName))) {
+    return 'battery_save';
+  }
+
+  return 'save_state';
 }
 
 function createUploadItem(

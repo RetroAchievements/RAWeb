@@ -276,3 +276,90 @@ it('given the same upload is registered twice, rejects the second attempt withou
     expect(fakeStorageForAttachmentRegistration()->has($attachment->storage_key))->toBeTrue();
     expect(fakeStorageForAttachmentRegistration()->objects)->toHaveCount(1);
 });
+
+it('given a file with the same contents is already attached to the ticket, rejects the upload and deletes the pending upload', function () {
+    // ARRANGE
+    $ticket = createTicketForAttachmentRegistration();
+
+    $firstPendingAttachment = createPendingAttachmentForRegistration($ticket, 'Space Panic (USA, Europe).state1');
+    fakeStorageForAttachmentRegistration()->putObject('pending/' . $firstPendingAttachment->id, 1024, 'save state bytes');
+    $firstAttachment = app(RegisterAttachmentUploadAction::class)->execute(
+        attachable: $ticket,
+        uploader: $ticket->reporter,
+        uploadId: $firstPendingAttachment->id,
+        kind: AttachmentKind::SaveState,
+    );
+
+    $duplicatePendingAttachment = createPendingAttachmentForRegistration($ticket, 'renamed.state1');
+    fakeStorageForAttachmentRegistration()->putObject('pending/' . $duplicatePendingAttachment->id, 1024, 'save state bytes');
+
+    // ACT
+    $register = fn () => app(RegisterAttachmentUploadAction::class)->execute(
+        attachable: $ticket,
+        uploader: $ticket->reporter,
+        uploadId: $duplicatePendingAttachment->id,
+        kind: AttachmentKind::SaveState,
+    );
+
+    // ASSERT
+    expect($register)->toThrow(ValidationException::class, 'file_already_attached');
+    expect(Attachment::sole()->id)->toEqual($firstAttachment->id);
+    expect(array_keys(fakeStorageForAttachmentRegistration()->objects))->toEqual([$firstAttachment->storage_key]);
+    expect(PendingAttachment::count())->toEqual(0);
+});
+
+it('given a file with the same name but different contents, attaches both files', function () {
+    // ARRANGE
+    $ticket = createTicketForAttachmentRegistration();
+
+    $firstPendingAttachment = createPendingAttachmentForRegistration($ticket, 'Space Panic (USA, Europe).state1');
+    fakeStorageForAttachmentRegistration()->putObject('pending/' . $firstPendingAttachment->id, 1024, 'first save state bytes');
+    app(RegisterAttachmentUploadAction::class)->execute(
+        attachable: $ticket,
+        uploader: $ticket->reporter,
+        uploadId: $firstPendingAttachment->id,
+        kind: AttachmentKind::SaveState,
+    );
+
+    $secondPendingAttachment = createPendingAttachmentForRegistration($ticket, 'Space Panic (USA, Europe).state1');
+    fakeStorageForAttachmentRegistration()->putObject('pending/' . $secondPendingAttachment->id, 1024, 'second save state bytes');
+
+    // ACT
+    app(RegisterAttachmentUploadAction::class)->execute(
+        attachable: $ticket,
+        uploader: $ticket->reporter,
+        uploadId: $secondPendingAttachment->id,
+        kind: AttachmentKind::SaveState,
+    );
+
+    // ASSERT
+    expect(Attachment::where('attachable_id', $ticket->id)->count())->toEqual(2);
+});
+
+it('given the same file is already attached to a different ticket, still allows attaching the file', function () {
+    // ARRANGE
+    $otherTicket = createTicketForAttachmentRegistration();
+    $otherPendingAttachment = createPendingAttachmentForRegistration($otherTicket, 'Space Panic (USA, Europe).state1');
+    fakeStorageForAttachmentRegistration()->putObject('pending/' . $otherPendingAttachment->id, 1024, 'save state bytes');
+    app(RegisterAttachmentUploadAction::class)->execute(
+        attachable: $otherTicket,
+        uploader: $otherTicket->reporter,
+        uploadId: $otherPendingAttachment->id,
+        kind: AttachmentKind::SaveState,
+    );
+
+    $ticket = createTicketForAttachmentRegistration();
+    $pendingAttachment = createPendingAttachmentForRegistration($ticket, 'Space Panic (USA, Europe).state1');
+    fakeStorageForAttachmentRegistration()->putObject('pending/' . $pendingAttachment->id, 1024, 'save state bytes');
+
+    // ACT
+    app(RegisterAttachmentUploadAction::class)->execute(
+        attachable: $ticket,
+        uploader: $ticket->reporter,
+        uploadId: $pendingAttachment->id,
+        kind: AttachmentKind::SaveState,
+    );
+
+    // ASSERT
+    expect(Attachment::where('attachable_id', $ticket->id)->count())->toEqual(1);
+});

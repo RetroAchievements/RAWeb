@@ -4,7 +4,7 @@ import { AnimatePresence, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 import { type FC, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LuInfo, LuLoaderCircle, LuPaperclip, LuX } from 'react-icons/lu';
+import { LuLoaderCircle, LuPaperclip, LuX } from 'react-icons/lu';
 import { route } from 'ziggy-js';
 
 import { BaseButton } from '@/common/components/+vendor/BaseButton';
@@ -16,6 +16,8 @@ import { useFormatDate } from '@/common/hooks/useFormatDate';
 import { usePageProps } from '@/common/hooks/usePageProps';
 import { cn } from '@/common/utils/cn';
 import { formatFileSize } from '@/common/utils/formatFileSize';
+import { getAttachmentKindLabel } from '@/common/utils/getAttachmentKindLabel';
+import { getIsTicketStateOpen } from '@/common/utils/getIsTicketStateOpen';
 
 import { useDeleteTicketAttachmentMutation } from '../../../hooks/mutations/useDeleteTicketAttachmentMutation';
 import { useRegisterTicketAttachmentMutation } from '../../../hooks/mutations/useRegisterTicketAttachmentMutation';
@@ -24,17 +26,12 @@ import { TicketCollapsibleSection } from '../../TicketCollapsibleSection';
 import { TicketUserValue } from '../../TicketUserValue';
 
 /**
- * Smaller files download in a few seconds. Their size is just noise.
- */
-const MIN_SHOWN_FILE_SIZE_BYTES = 10 * 1024 * 1024;
-
-/**
  * Matches the gap-4 that TicketCollapsibleSection puts between its children.
  */
 const SECTION_GAP_PX = 16;
 
 export const TicketAttachmentsSection: FC = () => {
-  const { attachmentRules, attachments, can, isViewerReporter, shouldAskForRapFile, ticket } =
+  const { attachmentRules, attachments, auth, can, isViewerReporter, shouldAskForRapFile, ticket } =
     usePageProps<App.Platform.Data.TicketShowPageProps>();
   const { t } = useTranslation();
 
@@ -66,6 +63,16 @@ export const TicketAttachmentsSection: FC = () => {
     return null;
   }
 
+  const limitMessage = getAttachmentLimitMessage({
+    attachments,
+    canCreateAttachments: !!can.createTicketAttachments,
+    isViewerReporter,
+    maxFiles: attachmentRules.maxFiles,
+    t,
+    ticket,
+    viewerDisplayName: auth?.user.displayName,
+  });
+
   return (
     <TicketCollapsibleSection
       Icon={LuPaperclip}
@@ -84,6 +91,8 @@ export const TicketAttachmentsSection: FC = () => {
           shouldAskForRapFile={shouldAskForRapFile}
         />
       </AttachmentPickerSlot>
+
+      <AttachmentLimitNotice message={limitMessage} />
     </TicketCollapsibleSection>
   );
 };
@@ -125,12 +134,9 @@ interface AttachmentListProps {
 }
 
 const AttachmentList: FC<AttachmentListProps> = ({ attachments }) => {
-  const { t } = useTranslation();
-
   const doesPreferReducedMotion = useReducedMotion();
 
   const fileCount = attachments.length;
-  const hasSaveState = attachments.some((attachment) => attachment.kind === 'save_state');
 
   const [hasListBeenEmpty, setHasListBeenEmpty] = useState(fileCount === 0);
   if (fileCount === 0 && !hasListBeenEmpty) {
@@ -149,7 +155,6 @@ const AttachmentList: FC<AttachmentListProps> = ({ attachments }) => {
             doesPreferReducedMotion,
             gapCancel: { marginBottom: -SECTION_GAP_PX },
           })}
-          className="flex flex-col gap-2"
         >
           <ul className="flex flex-col gap-2">
             <AnimatePresence initial={hasListBeenEmpty}>
@@ -162,28 +167,34 @@ const AttachmentList: FC<AttachmentListProps> = ({ attachments }) => {
               ))}
             </AnimatePresence>
           </ul>
-
-          <AnimatePresence initial={hasListBeenEmpty}>
-            {hasSaveState ? (
-              <m.p
-                key="save-state-note"
-                variants={buildOpeningVariants({
-                  doesPreferReducedMotion,
-                  gapCancel: { marginTop: -8 },
-                })}
-                initial="closed"
-                animate="open"
-                exit={buildLeavingTarget({ doesPreferReducedMotion, gapCancel: { marginTop: -8 } })}
-                className="flex items-start gap-1.5 text-2xs text-neutral-400 light:text-neutral-600"
-              >
-                <LuInfo className="mt-px size-3 flex-none" aria-hidden={true} />
-                {t(
-                  'Save states only load in the exact emulator, core, and version they were saved with.',
-                )}
-              </m.p>
-            ) : null}
-          </AnimatePresence>
         </m.div>
+      ) : null}
+    </AnimatePresence>
+  );
+};
+
+interface AttachmentLimitNoticeProps {
+  message: string | null;
+}
+
+const AttachmentLimitNotice: FC<AttachmentLimitNoticeProps> = ({ message }) => {
+  const doesPreferReducedMotion = useReducedMotion();
+
+  const gapCancel = { marginTop: -SECTION_GAP_PX };
+
+  return (
+    <AnimatePresence initial={false}>
+      {message ? (
+        <m.p
+          key="attachment-limit-notice"
+          variants={buildOpeningVariants({ doesPreferReducedMotion, gapCancel })}
+          initial="closed"
+          animate="open"
+          exit={buildLeavingTarget({ doesPreferReducedMotion, gapCancel })}
+          className="text-xs text-neutral-400 light:text-neutral-600"
+        >
+          {message}
+        </m.p>
       ) : null}
     </AnimatePresence>
   );
@@ -201,8 +212,7 @@ const AttachmentItem: FC<AttachmentItemProps> = ({ attachment, hasRowAbove }) =>
   const doesPreferReducedMotion = useReducedMotion();
 
   const downloadUrl = route('attachment.download', { attachment: attachment.id });
-  const isSaveState = attachment.kind === 'save_state';
-  const shouldShowSize = attachment.sizeBytes >= MIN_SHOWN_FILE_SIZE_BYTES;
+  const shouldShowEmulator = attachment.kind === 'save_state' || attachment.kind === 'archive';
 
   const opening = buildOpeningVariants({
     doesPreferReducedMotion,
@@ -244,18 +254,16 @@ const AttachmentItem: FC<AttachmentItemProps> = ({ attachment, hasRowAbove }) =>
           </a>
 
           <p className="flex flex-col text-2xs text-neutral-400 sm:flex-row sm:flex-wrap sm:gap-x-1.5 light:text-neutral-600">
-            <span>{isSaveState ? t('Save state') : t('Battery save')}</span>
+            <span>{getAttachmentKindLabel(attachment.kind, t)}</span>
 
-            {shouldShowSize ? (
-              <span>
-                <span aria-hidden={true} className="hidden sm:mr-1.5 sm:inline">
-                  {'·'}
-                </span>
-                {formatFileSize(attachment.sizeBytes, i18n.language)}
+            <span>
+              <span aria-hidden={true} className="hidden sm:mr-1.5 sm:inline">
+                {'·'}
               </span>
-            ) : null}
+              {formatFileSize(attachment.sizeBytes, i18n.language)}
+            </span>
 
-            {isSaveState ? (
+            {shouldShowEmulator ? (
               <span>
                 <span aria-hidden={true} className="hidden sm:mr-1.5 sm:inline">
                   {'·'}
@@ -316,6 +324,44 @@ const DeleteAttachmentButton: FC<DeleteAttachmentButtonProps> = ({ attachment })
     </BaseButton>
   );
 };
+
+interface AttachmentLimitMessageOptions {
+  attachments: App.Platform.Data.Attachment[];
+  canCreateAttachments: boolean;
+  isViewerReporter: boolean;
+  maxFiles: number;
+  t: TFunction;
+  ticket: App.Platform.Data.TicketListEntry;
+  viewerDisplayName: string | undefined;
+}
+
+function getAttachmentLimitMessage({
+  attachments,
+  canCreateAttachments,
+  isViewerReporter,
+  maxFiles,
+  t,
+  ticket,
+  viewerDisplayName,
+}: AttachmentLimitMessageOptions): string | null {
+  if (canCreateAttachments || !viewerDisplayName || !getIsTicketStateOpen(ticket.state)) {
+    return null;
+  }
+
+  if (isViewerReporter && attachments.length >= maxFiles) {
+    return t('This ticket has the maximum of {{val, number}} files.', { val: maxFiles });
+  }
+
+  const hasViewerUploaded = attachments.some(
+    (attachment) => attachment.uploader?.displayName === viewerDisplayName,
+  );
+
+  if (!isViewerReporter && hasViewerUploaded) {
+    return t('Only the reporter can add more files.');
+  }
+
+  return null;
+}
 
 function formatEmulatorSummary(attachment: App.Platform.Data.Attachment, t: TFunction): string {
   if (!attachment.emulator) {

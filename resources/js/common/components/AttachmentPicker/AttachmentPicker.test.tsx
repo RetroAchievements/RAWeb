@@ -31,6 +31,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -64,6 +65,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -92,6 +94,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -116,6 +119,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -149,6 +153,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -181,6 +186,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -217,6 +223,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -253,6 +260,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -269,7 +277,7 @@ describe('Component: AttachmentPicker', () => {
     expect(screen.queryByText('Mega Man 2.state')).not.toBeInTheDocument();
   });
 
-  it('given a file not matching battery save patterns, registers it as a save state', async () => {
+  it('given an archive, registers it as an archive', async () => {
     // ARRANGE
     const register = vi.fn().mockResolvedValue({});
     vi.spyOn(axios, 'put').mockResolvedValue({});
@@ -287,6 +295,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$', '\\.zip$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -301,7 +310,7 @@ describe('Component: AttachmentPicker', () => {
     await waitFor(() => {
       expect(register).toHaveBeenCalledWith({
         uploadId: 104,
-        kind: 'save_state',
+        kind: 'archive',
       });
     });
   });
@@ -324,6 +333,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -363,6 +373,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -422,6 +433,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -477,6 +489,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -512,6 +525,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -547,6 +561,7 @@ describe('Component: AttachmentPicker', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );

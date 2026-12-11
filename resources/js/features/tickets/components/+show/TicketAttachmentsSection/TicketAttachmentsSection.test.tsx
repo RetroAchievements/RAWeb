@@ -5,6 +5,8 @@ import type * as MotionReact from 'motion/react';
 import { useReducedMotion } from 'motion/react';
 import { route } from 'ziggy-js';
 
+import type { AppGlobalProps } from '@/common/models';
+import { createAuthenticatedUser } from '@/common/models';
 import { render, screen, waitFor } from '@/test';
 import {
   createAttachment,
@@ -63,7 +65,7 @@ describe('Component: TicketAttachmentsSection', () => {
     expect(screen.getByText('Nov 20, 2026')).toBeVisible();
   });
 
-  it('given a file under 10 MB, does not show its size', async () => {
+  it('shows file size', async () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
@@ -73,7 +75,7 @@ describe('Component: TicketAttachmentsSection', () => {
           createAttachment({
             kind: 'battery_save',
             fileName: 'Zelda.srm',
-            sizeBytes: 10 * 1024 * 1024 - 1,
+            sizeBytes: 32768,
           }),
         ],
       },
@@ -83,31 +85,7 @@ describe('Component: TicketAttachmentsSection', () => {
     await userEvent.click(screen.getByRole('button', { name: /save states/i }));
 
     // ASSERT
-    expect(screen.getByRole('link', { name: /zelda\.srm/i })).toBeVisible();
-    expect(screen.queryByText('10 MB')).not.toBeInTheDocument();
-  });
-
-  it('given a file of 10 MB or more, shows its size', async () => {
-    // ARRANGE
-    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
-      pageProps: {
-        can: {},
-        attachmentRules: createAttachmentRules(),
-        attachments: [
-          createAttachment({
-            kind: 'save_state',
-            fileName: 'Okami.p2s',
-            sizeBytes: 10 * 1024 * 1024,
-          }),
-        ],
-      },
-    });
-
-    // ACT
-    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
-
-    // ASSERT
-    expect(screen.getByText('10 MB')).toBeVisible();
+    expect(screen.getByText('32 kB')).toBeVisible();
   });
 
   it('given a file, links it to the download route', async () => {
@@ -128,7 +106,7 @@ describe('Component: TicketAttachmentsSection', () => {
     expect(screen.getByRole('link', { name: /sonic 2\.state3/i })).toHaveAttribute('href');
   });
 
-  it('given a save state, displays its emulator compatibility note', async () => {
+  it('given a save state, displays the emulator it was last played on', async () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
@@ -151,12 +129,9 @@ describe('Component: TicketAttachmentsSection', () => {
 
     // ASSERT
     expect(screen.getByText('Last played on RetroArch 1.19.1 (genesis_plus_gx)')).toBeVisible();
-    expect(
-      screen.getByText(/only load in the exact emulator, core, and version they were saved with/i),
-    ).toBeVisible();
   });
 
-  it('given a battery save, does not show a compatibility note', async () => {
+  it('given a battery save, does not show emulator details', async () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
@@ -180,7 +155,32 @@ describe('Component: TicketAttachmentsSection', () => {
     // ASSERT
     expect(screen.getByRole('link', { name: /pokemon crystal\.srm/i })).toBeVisible();
     expect(screen.queryByText(/retroarch/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/only load in the exact emulator/i)).not.toBeInTheDocument();
+  });
+
+  it('given an archive, labels it as an archive and shows the emulator it came from', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [
+          createAttachment({
+            kind: 'archive',
+            fileName: 'Advance Wars.zip',
+            emulator: createEmulator({ name: 'RAVBA' }),
+            emulatorVersion: '1.1.0',
+            emulatorCore: null,
+          }),
+        ],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByText('Archive')).toBeVisible();
+    expect(screen.getByText(/ravba 1\.1\.0/i)).toBeVisible();
   });
 
   it('given a save state without emulator metadata, indicates the emulator is unknown', async () => {
@@ -239,6 +239,7 @@ describe('Component: TicketAttachmentsSection', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
         attachments: [],
       },
@@ -306,6 +307,7 @@ describe('Component: TicketAttachmentsSection', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
         attachments: [],
       },
@@ -370,6 +372,7 @@ describe('Component: TicketAttachmentsSection', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         },
         attachments: [],
       },
@@ -478,6 +481,82 @@ describe('Component: TicketAttachmentsSection', () => {
       expect(screen.queryByLabelText(/choose save files/i)).not.toBeInTheDocument();
     });
     expect(screen.getByRole('link', { name: /sonic 2\.state3/i })).toBeVisible();
+  });
+
+  it('given a reload hides the picker because the ticket reached its file limit, says the ticket is full', async () => {
+    // ARRANGE
+    const pageProps: Partial<App.Platform.Data.TicketShowPageProps & AppGlobalProps> = {
+      auth: { user: createAuthenticatedUser({ displayName: 'Scott' }) },
+      ticket: createTicketListEntry({ state: 'open' }),
+      isViewerReporter: true,
+      can: { createTicketAttachments: true },
+      attachmentRules: createAttachmentRules({ maxFiles: 2 }),
+      attachments: [createAttachment({ id: 1, uploader: createUser({ displayName: 'Scott' }) })],
+    };
+
+    const { rerender } = render<App.Platform.Data.TicketShowPageProps>(
+      <TicketAttachmentsSection />,
+      { pageProps },
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ACT
+    pageProps.can = { createTicketAttachments: false };
+    pageProps.attachments = [
+      createAttachment({ id: 1, uploader: createUser({ displayName: 'Scott' }) }),
+      createAttachment({ id: 2, uploader: createUser({ displayName: 'Scott' }) }),
+    ];
+    rerender(<TicketAttachmentsSection />);
+
+    // ASSERT
+    await waitFor(() => {
+      expect(screen.queryByLabelText(/choose save files/i)).not.toBeInTheDocument();
+    });
+    expect(screen.getByText(/this ticket has the maximum of 2 files/i)).toBeVisible();
+  });
+
+  it('given a non-reporter who has already added a file, says only the reporter can add more files', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        auth: { user: createAuthenticatedUser({ displayName: 'Scott' }) },
+        ticket: createTicketListEntry({ state: 'open' }),
+        isViewerReporter: false,
+        can: { createTicketAttachments: false },
+        attachmentRules: createAttachmentRules({ maxFiles: 1 }),
+        attachments: [createAttachment({ id: 1, uploader: createUser({ displayName: 'Scott' }) })],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.getByText(/only the reporter can add more files/i)).toBeVisible();
+    expect(screen.queryByText(/maximum of/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/choose save files/i)).not.toBeInTheDocument();
+  });
+
+  it('given a closed ticket which is at its file limit, does not explain the missing picker', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
+      pageProps: {
+        auth: { user: createAuthenticatedUser({ displayName: 'Scott' }) },
+        ticket: createTicketListEntry({ state: 'closed' }),
+        isViewerReporter: true,
+        can: { createTicketAttachments: false },
+        attachmentRules: createAttachmentRules({ maxFiles: 1 }),
+        attachments: [createAttachment({ id: 1, uploader: createUser({ displayName: 'Scott' }) })],
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /save states/i }));
+
+    // ASSERT
+    expect(screen.queryByText(/maximum of/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/only the reporter/i)).not.toBeInTheDocument();
   });
 
   it('given a reload removes the only attached file and restores the users permission to upload, empties the list and shows the file picker again', async () => {

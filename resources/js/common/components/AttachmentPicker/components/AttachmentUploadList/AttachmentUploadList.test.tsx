@@ -19,6 +19,7 @@ describe('Component: AttachmentUploadList', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -51,6 +52,7 @@ describe('Component: AttachmentUploadList', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -87,12 +89,44 @@ describe('Component: AttachmentUploadList', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$', '\\.srm$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
 
     // ASSERT
     expect(screen.getByText(/battery save/i)).toBeInTheDocument();
+  });
+
+  it('given a queued archive, labels it as an archive', () => {
+    // ARRANGE
+    render(
+      <AttachmentUploadList
+        items={[
+          {
+            id: 'item-1',
+            file: new File(['zip'], 'Advance Wars.zip'),
+            kind: 'archive',
+            status: 'queued',
+            progressPercent: 0,
+          },
+        ]}
+        mountedItemIds={new Set()}
+        onRemove={vi.fn()}
+        onRetry={vi.fn()}
+        rules={{
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$', '\\.srm$', '\\.zip$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
+        }}
+      />,
+    );
+
+    // ASSERT
+    expect(screen.getByText(/^archive/i)).toBeInTheDocument();
   });
 
   it('given the user clicks remove on a queued item, calls onRemove with its id', async () => {
@@ -119,6 +153,7 @@ describe('Component: AttachmentUploadList', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -155,6 +190,7 @@ describe('Component: AttachmentUploadList', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );
@@ -165,6 +201,40 @@ describe('Component: AttachmentUploadList', () => {
     // ASSERT
     expect(screen.getByText(/the upload failed/i)).toBeInTheDocument();
     expect(onRetry).toHaveBeenCalledWith('item-1');
+  });
+
+  it('given the server rejected an item as already attached, shows the error', () => {
+    // ARRANGE
+    render(
+      <AttachmentUploadList
+        items={[
+          {
+            id: 'item-1',
+            file: new File(['state'], 'Sonic.state1'),
+            kind: 'save_state',
+            status: 'failed',
+            progressPercent: 0,
+            errorCode: 'file_already_attached',
+          },
+        ]}
+        mountedItemIds={new Set()}
+        onRemove={vi.fn()}
+        onRetry={vi.fn()}
+        rules={{
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
+        }}
+      />,
+    );
+
+    // ASSERT
+    expect(screen.getByText(/this file is already attached/i)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /retry/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /remove sonic\.state1/i })).toBeVisible();
   });
 
   it('given an item the server is saving, does not offer to remove it', () => {
@@ -189,6 +259,7 @@ describe('Component: AttachmentUploadList', () => {
           uploadUrlLifetimeMinutes: 15,
           fileNamePatterns: ['\\.state\\d*$'],
           batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
         }}
       />,
     );

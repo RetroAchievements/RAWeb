@@ -29,6 +29,17 @@ describe('Util: getAttachmentUploadErrorCode', () => {
     expect(result).toEqual('upload_expired');
   });
 
+  it('given an axios error saying the file is already attached, returns that provided code', () => {
+    // ACT
+    const result = getAttachmentUploadErrorCode(
+      buildAxiosError({ error: 'file_already_attached' }),
+      'request_failed',
+    );
+
+    // ASSERT
+    expect(result).toEqual('file_already_attached');
+  });
+
   it('given an axios error with an unknown server error code, returns the fallback code', () => {
     // ACT
     const result = getAttachmentUploadErrorCode(
