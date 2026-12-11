@@ -48,6 +48,10 @@ class TicketShowPagePropsData extends Data
         public array $comments,
         /** @var TicketChangelogEntryData[] $changelog */
         public array $changelog,
+        /** @var AttachmentData[] $attachments */
+        public array $attachments,
+        public AttachmentRulesData $attachmentRules,
+        public bool $shouldAskForRapFile,
         /** @var TicketAction[] $allowedTicketActions */
         public array $allowedTicketActions,
         public bool $hasReporterHistoryAccess,

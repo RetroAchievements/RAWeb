@@ -9,6 +9,8 @@ export * from './createAchievementSetGroup';
 export * from './createActiveEventAchievement';
 export * from './createActivePlayer';
 export * from './createAggregateAchievementSetCredits';
+export * from './createAttachment';
+export * from './createAttachmentRules';
 export * from './createAwardEarner';
 export * from './createComment';
 export * from './createConnectedOAuthApplication';

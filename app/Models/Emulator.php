@@ -66,6 +66,30 @@ class Emulator extends BaseModel implements HasMedia
 
     public const NonEmulator = 22;
 
+    /**
+     * These emulators write save states as .sav files and never write battery saves with that extension.
+     */
+    public const SavSaveStateEmulatorIds = [
+        15, // DuckStation
+        18, // Dolphin
+    ];
+
+    public const RapFileEmulatorIds = [
+        1, // RAP64
+        2, // RASnes9x
+        3, // RAVBA
+        4, // RANester
+        5, // RANes
+        6, // RAPCE
+        7, // RALibRetro
+        8, // RAMeka
+        9, // RAQUASI88
+        10, // RAppleWin
+        11, // RAGens
+        16, // WinArcadia
+        31, // Luna's Project64
+    ];
+
     protected static function newFactory(): EmulatorFactory
     {
         return EmulatorFactory::new();

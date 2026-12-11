@@ -11,4 +11,7 @@ enum AttachmentKind: string
 
     /** An emulator save state (eg: .state). */
     case SaveState = 'save_state';
+
+    /** (eg: a save state zipped with its .rap file or a folder of states) */
+    case Archive = 'archive';
 }

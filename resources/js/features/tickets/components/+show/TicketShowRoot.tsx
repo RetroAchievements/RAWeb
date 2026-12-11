@@ -6,6 +6,7 @@ import { TicketManualUnlockRequestNotice } from '../TicketManualUnlockRequestNot
 import { TicketPlayerHistory } from '../TicketPlayerHistory';
 import { TicketShowBreadcrumbs } from '../TicketShowBreadcrumbs';
 import { TicketShowHeader } from '../TicketShowHeader';
+import { TicketAttachmentsSection } from './TicketAttachmentsSection';
 
 export const TicketShowRoot: FC = () => {
   return (
@@ -16,6 +17,7 @@ export const TicketShowRoot: FC = () => {
         <TicketShowHeader />
         <TicketManualUnlockRequestNotice />
         <TicketFactsList />
+        <TicketAttachmentsSection />
         <TicketPlayerHistory />
         <TicketComments />
       </div>
