@@ -24,8 +24,6 @@ class PlayerStatRanking extends BaseModel
         'system_id',
         'kind',
         'total',
-        'rank_number',
-        'row_number',
         'last_game_id',
         'last_affected_at',
     ];

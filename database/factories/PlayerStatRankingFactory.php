@@ -25,8 +25,6 @@ class PlayerStatRankingFactory extends Factory
             'system_id' => null,
             'kind' => PlayerStatRankingKind::RetailBeaten,
             'total' => rand(1, 100),
-            'rank_number' => rand(1, 1000),
-            'row_number' => rand(1, 1000),
         ];
     }
 }

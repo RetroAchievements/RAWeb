@@ -14,11 +14,10 @@ use App\Models\PlayerAchievement;
 use App\Models\PlayerBadge;
 use App\Models\System;
 use App\Platform\Actions\UpdateTotalGamesCountAction;
-use App\Platform\Enums\PlayerStatRankingKind;
 use App\Platform\Enums\UnlockMode;
-use App\Platform\Jobs\UpdateBeatenGamesLeaderboardJob;
 use App\Platform\Jobs\UpdateGameAchievementsMetricsJob;
 use App\Platform\Jobs\UpdateGamePlayerCountJob;
+use App\Platform\Jobs\UpdatePlayerBeatenGamesStatsJob;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -68,14 +67,14 @@ class ConvertGameToEvent extends Command
             GameHash::where('game_id', $game->id)->delete();
 
             // move the game to the events console
-            $systemId = $game->system_id;
             $game->system_id = System::Events;
             $game->save();
 
             // delete beat badges
-            PlayerBadge::where('award_type', AwardType::GameBeaten)
-                ->where('award_key', $game->id)
-                ->delete();
+            $beatenBadgesQuery = PlayerBadge::where('award_type', AwardType::GameBeaten)
+                ->where('award_key', $game->id);
+            $beatenUserIds = (clone $beatenBadgesQuery)->distinct()->pluck('user_id');
+            $beatenBadgesQuery->delete();
 
             // delete casual unlocks
             PlayerAchievement::query()
@@ -103,8 +102,11 @@ class ConvertGameToEvent extends Command
             UpdateGamePlayerCountJob::dispatch($game->id);
             app()->make(UpdateTotalGamesCountAction::class)->execute();
 
-            foreach (PlayerStatRankingKind::beatenCases() as $kind) {
-                UpdateBeatenGamesLeaderboardJob::dispatch($systemId, $kind)->onQueue('game-beaten-metrics');
+            // recalculate beaten game stats and leaderboard rows for affected players
+            foreach ($beatenUserIds as $userId) {
+                dispatch(new UpdatePlayerBeatenGamesStatsJob($userId))
+                    ->onQueue('player-beaten-games-stats')
+                    ->afterCommit();
             }
 
             // done

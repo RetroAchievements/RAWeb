@@ -12,10 +12,8 @@ use App\Models\User;
 use App\Platform\Enums\PlayerStatType;
 use App\Platform\Enums\UnlockMode;
 use App\Platform\Events\PlayerBeatenGamesStatsUpdated;
-use App\Support\Cache\CacheKey;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class UpdatePlayerBeatenGamesStatsAction
@@ -135,25 +133,8 @@ class UpdatePlayerBeatenGamesStatsAction
 
     private function clearExistingUntrackedStats(User $user): void
     {
-        $statSystemIds = PlayerStat::where('user_id', $user->id)->distinct()->pluck('system_id');
         PlayerStat::where('user_id', $user->id)->delete();
-
-        $this->markLeaderboardsStale(
-            $statSystemIds->merge(PlayerStatRanking::where('user_id', $user->id)->distinct()->pluck('system_id'))
-        );
-    }
-
-    /**
-     * Flag these systems' leaderboards for the next scheduled rebuild.
-     * A null system ID is the overall leaderboard.
-     *
-     * @param Collection<int, int|null> $systemIds
-     */
-    private function markLeaderboardsStale(Collection $systemIds): void
-    {
-        foreach ($systemIds->unique() as $systemId) {
-            Cache::forever(CacheKey::buildBeatenGamesLeaderboardStaleCacheKey($systemId), true);
-        }
+        PlayerStatRanking::where('user_id', $user->id)->delete();
     }
 
     private function determineGameKind(string $gameTitle, int $gameConsoleId): string
@@ -207,7 +188,7 @@ class UpdatePlayerBeatenGamesStatsAction
         usort($rowsToUpdate, fn ($a, $b) => $a['id'] <=> $b['id']);
 
         // Retry on a deadlock, as several queue workers can write this table at once.
-        DB::transaction(function () use ($duplicateIdsToDelete, $rowsToInsert, $rowsToUpdate) {
+        DB::transaction(function () use ($user, $duplicateIdsToDelete, $rowsToInsert, $rowsToUpdate) {
             // Discard duplicates first.
             if ($duplicateIdsToDelete) {
                 PlayerStat::whereIn('id', $duplicateIdsToDelete)->delete();
@@ -224,11 +205,10 @@ class UpdatePlayerBeatenGamesStatsAction
                     ['last_game_id', 'value', 'stat_updated_at', 'updated_at']
                 );
             }
-        }, attempts: 3);
 
-        $this->markLeaderboardsStale(
-            collect([...$rowsToInsert, ...$rowsToUpdate, ...$existingStats->whereIn('id', $duplicateIdsToDelete)])->pluck('system_id')
-        );
+            // Sync leaderboard rows in the same transaction to retry both writes together on deadlock.
+            app()->make(SyncPlayerBeatenGamesRankingsAction::class)->execute($user->id);
+        }, attempts: 3);
 
         PlayerBeatenGamesStatsUpdated::dispatch($user);
     }

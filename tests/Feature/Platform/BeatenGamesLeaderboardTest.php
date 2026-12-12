@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Platform;
 
 use App\Models\Game;
+use App\Models\PlayerStatRanking;
 use App\Models\System;
 use App\Models\User;
-use App\Platform\Actions\UpdateBeatenGamesLeaderboardAction;
 use App\Platform\Actions\UpdatePlayerBeatenGamesStatsAction;
-use App\Platform\Enums\PlayerStatRankingKind;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\Feature\Platform\Concerns\TestsPlayerBadges;
@@ -19,25 +18,6 @@ class BeatenGamesLeaderboardTest extends TestCase
 {
     use RefreshDatabase;
     use TestsPlayerBadges;
-
-    /**
-     * Rebuilds the pre-computed leaderboard rankings from player_stats.
-     * This just simulates what the recurring scheduled job does.
-     */
-    private function rebuildLeaderboardRankings(?int $systemId = null): void
-    {
-        $action = new UpdateBeatenGamesLeaderboardAction();
-
-        // If a specific system is provided, only rebuild stats for that system.
-        // Otherwise, rebuild stats for the overall metrics.
-        $systemIds = $systemId !== null ? [$systemId] : [null];
-
-        foreach ($systemIds as $sysId) {
-            foreach (PlayerStatRankingKind::beatenCases() as $kind) {
-                $action->execute($sysId, $kind);
-            }
-        }
-    }
 
     public function testItRendersWithoutCrashing(): void
     {
@@ -69,8 +49,6 @@ class BeatenGamesLeaderboardTest extends TestCase
         (new UpdatePlayerBeatenGamesStatsAction())->execute($users->get(1));
         (new UpdatePlayerBeatenGamesStatsAction())->execute($users->get(2));
 
-        $this->rebuildLeaderboardRankings();
-
         // Act
         $view = $this->get('/ranking/beaten-games');
 
@@ -100,8 +78,6 @@ class BeatenGamesLeaderboardTest extends TestCase
         (new UpdatePlayerBeatenGamesStatsAction())->execute($users->get(0));
         (new UpdatePlayerBeatenGamesStatsAction())->execute($users->get(1));
         (new UpdatePlayerBeatenGamesStatsAction())->execute($users->get(2));
-
-        $this->rebuildLeaderboardRankings();
 
         // Act
         $view = $this->get('/ranking/beaten-games');
@@ -140,8 +116,6 @@ class BeatenGamesLeaderboardTest extends TestCase
         (new UpdatePlayerBeatenGamesStatsAction())->execute($users->get(1));
         (new UpdatePlayerBeatenGamesStatsAction())->execute($users->get(2));
 
-        $this->rebuildLeaderboardRankings($systems->get(1)->id);
-
         // Act
         $view = $this->get('/ranking/beaten-games?filter[system]=' . $systems->get(1)->id);
 
@@ -166,12 +140,63 @@ class BeatenGamesLeaderboardTest extends TestCase
 
         (new UpdatePlayerBeatenGamesStatsAction())->execute($user);
 
-        $this->rebuildLeaderboardRankings();
-
         // Act
         $view = $this->get('/ranking/beaten-games?filter[kind]=retail');
 
         // Assert
         $view->assertSee($user->username . '-count-1');
+    }
+
+    public function testItContinuesATiedRankOntoTheNextPage(): void
+    {
+        // Arrange
+        $users = User::factory()->count(27)->create();
+        foreach ($users->take(24) as $user) {
+            PlayerStatRanking::factory()->create(['user_id' => $user->id, 'total' => 10, 'last_affected_at' => Carbon::now()->subDay()]);
+        }
+        PlayerStatRanking::factory()->create(['user_id' => $users->get(24)->id, 'total' => 5, 'last_affected_at' => Carbon::now()->subHours(2)]);
+        PlayerStatRanking::factory()->create(['user_id' => $users->get(25)->id, 'total' => 5, 'last_affected_at' => Carbon::now()->subHour()]);
+        PlayerStatRanking::factory()->create(['user_id' => $users->get(26)->id, 'total' => 3, 'last_affected_at' => Carbon::now()]);
+
+        // Act
+        $view = $this->get('/ranking/beaten-games?page[number]=2');
+
+        // Assert
+        $view->assertSeeTextInOrder([
+            '#25', $users->get(25)->username,
+            '#27', $users->get(26)->username,
+        ]);
+    }
+
+    public function testItRedirectsUserFilterToCorrectPage(): void
+    {
+        // Arrange
+        $users = User::factory()->count(26)->create();
+        foreach ($users->take(25) as $user) {
+            PlayerStatRanking::factory()->create(['user_id' => $user->id, 'total' => 10, 'last_affected_at' => Carbon::now()->subDay()]);
+        }
+        PlayerStatRanking::factory()->create(['user_id' => $users->get(25)->id, 'total' => 10, 'last_affected_at' => Carbon::now()]);
+
+        // Act
+        $response = $this->get('/ranking/beaten-games?filter[user]=' . $users->get(25)->username);
+
+        // Assert
+        $response->assertRedirect(route('ranking.beaten-games', ['page[number]' => 2]));
+    }
+
+    public function testItShowsSignedInUserRankFromAnotherPage(): void
+    {
+        // Arrange
+        $users = User::factory()->count(26)->create();
+        foreach ($users->take(25) as $user) {
+            PlayerStatRanking::factory()->create(['user_id' => $user->id, 'total' => 10, 'last_affected_at' => Carbon::now()->subDay()]);
+        }
+        PlayerStatRanking::factory()->create(['user_id' => $users->get(25)->id, 'total' => 5, 'last_affected_at' => Carbon::now()]);
+
+        // Act
+        $view = $this->actingAs($users->get(25))->get('/ranking/beaten-games');
+
+        // Assert
+        $view->assertSeeTextInOrder(['#26', $users->get(25)->username]);
     }
 }
