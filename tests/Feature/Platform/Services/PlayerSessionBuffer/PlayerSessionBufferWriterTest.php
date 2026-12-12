@@ -429,6 +429,84 @@ describe('PlayerSessionBufferWriter', function () {
         expect($playerAchievementSet->time_taken_hardcore)->toEqual(620);
     });
 
+    it('given more achievement set pairs than one update batch can hold, adds each session time to every pair', function () {
+        // ARRANGE
+        $now = Carbon::parse('2026-12-03 15:00:00');
+        Carbon::setTestNow($now);
+
+        $system = System::factory()->create();
+        $game = Game::factory()->create(['system_id' => $system->id]);
+        $firstUser = User::factory()->create();
+        $secondUser = User::factory()->create();
+        $firstPlayerGame = PlayerGame::factory()->create(['user_id' => $firstUser->id, 'game_id' => $game->id]);
+        $secondPlayerGame = PlayerGame::factory()->create(['user_id' => $secondUser->id, 'game_id' => $game->id]);
+        $firstSession = PlayerSession::factory()->create([
+            'user_id' => $firstUser->id,
+            'game_id' => $game->id,
+            'duration' => 10,
+            'hardcore' => true,
+            'rich_presence_updated_at' => $now->clone()->subMinutes(2),
+            'created_at' => $now->clone()->subMinutes(12),
+        ]);
+        $secondSession = PlayerSession::factory()->create([
+            'user_id' => $secondUser->id,
+            'game_id' => $game->id,
+            'duration' => 10,
+            'hardcore' => true,
+            'rich_presence_updated_at' => $now->clone()->subMinutes(2),
+            'created_at' => $now->clone()->subMinutes(12),
+        ]);
+
+        $achievementSetIds = AchievementSet::factory()->count(501)->create()->pluck('id')->all(); // !!
+        $firstUserSetIds = array_slice($achievementSetIds, 0, 300);
+        $secondUserSetIds = array_slice($achievementSetIds, 300);
+
+        $playerAchievementSetRows = [];
+        foreach ([$firstUser->id => $firstUserSetIds, $secondUser->id => $secondUserSetIds] as $userId => $setIds) {
+            foreach ($setIds as $setId) {
+                $playerAchievementSetRows[] = [
+                    'user_id' => $userId,
+                    'achievement_set_id' => $setId,
+                    'time_taken' => 500,
+                    'time_taken_hardcore' => 500,
+                ];
+            }
+        }
+        PlayerAchievementSet::insert($playerAchievementSetRows);
+
+        // ACT
+        app(PlayerSessionBufferWriter::class)->flushChunk([
+            makeBufferedSession(
+                $firstSession,
+                $firstPlayerGame,
+                duration: 12,
+                lastHeartbeatAt: $now,
+                achievementSetIds: $firstUserSetIds,
+            ),
+            makeBufferedSession(
+                $secondSession,
+                $secondPlayerGame,
+                duration: 15,
+                lastHeartbeatAt: $now,
+                achievementSetIds: $secondUserSetIds,
+            ),
+        ]);
+
+        // ASSERT
+        expect(
+            PlayerAchievementSet::where('user_id', $firstUser->id)
+                ->where('time_taken', 620)
+                ->where('time_taken_hardcore', 620)
+                ->count()
+        )->toEqual(300);
+        expect(
+            PlayerAchievementSet::where('user_id', $secondUser->id)
+                ->where('time_taken', 800)
+                ->where('time_taken_hardcore', 800)
+                ->count()
+        )->toEqual(201);
+    });
+
     it('given the locked session row is casual, does not add hardcore time even when the user has more hardcore points', function () {
         // ARRANGE
         $now = Carbon::parse('2026-12-03 15:00:00');
