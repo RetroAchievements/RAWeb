@@ -380,6 +380,54 @@ describe('PlayerSessionBufferWriter', function () {
         expect($playerAchievementSet->time_taken_hardcore)->toEqual(620);
     });
 
+    it('given a hardcore session on a set completed only in casual, adds hardcore time but not casual time', function () {        // ARRANGE
+        $now = Carbon::parse('2026-12-03 15:00:00');
+        Carbon::setTestNow($now);
+
+        $system = System::factory()->create();
+        $game = Game::factory()->create(['system_id' => $system->id]);
+        $user = User::factory()->create(['points' => 100, 'points_hardcore' => 500]);
+        $playerGame = PlayerGame::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'playtime_total' => 600,
+        ]);
+        $session = PlayerSession::factory()->create([
+            'user_id' => $user->id,
+            'game_id' => $game->id,
+            'duration' => 10,
+            'hardcore' => true,
+            'rich_presence_updated_at' => $now->clone()->subMinutes(2),
+            'created_at' => $now->clone()->subMinutes(12),
+        ]);
+        $achievementSet = AchievementSet::factory()->create([
+            'achievements_first_published_at' => $now->clone()->subDays(5),
+        ]);
+        $playerAchievementSet = PlayerAchievementSet::create([
+            'user_id' => $user->id,
+            'achievement_set_id' => $achievementSet->id,
+            'time_taken' => 500,
+            'time_taken_hardcore' => 500,
+            'completed_at' => $now->clone()->subHour(),
+        ]);
+
+        // ACT
+        app(PlayerSessionBufferWriter::class)->flushChunk([
+            makeBufferedSession(
+                $session,
+                $playerGame,
+                duration: 12,
+                lastHeartbeatAt: $now,
+                achievementSetIds: [$achievementSet->id],
+            ),
+        ]);
+
+        // ASSERT
+        $playerAchievementSet->refresh();
+        expect($playerAchievementSet->time_taken)->toEqual(500);
+        expect($playerAchievementSet->time_taken_hardcore)->toEqual(620);
+    });
+
     it('given the locked session row is casual, does not add hardcore time even when the user has more hardcore points', function () {
         // ARRANGE
         $now = Carbon::parse('2026-12-03 15:00:00');
