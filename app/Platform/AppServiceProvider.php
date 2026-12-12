@@ -57,10 +57,10 @@ use App\Platform\Commands\RegenerateGameScreenshotConversions;
 use App\Platform\Commands\RenumberOutOfRangeAchievementBadges;
 use App\Platform\Commands\ResetPlayerAchievement;
 use App\Platform\Commands\RevertManualUnlocks;
+use App\Platform\Commands\SyncPlayerBeatenGamesRankings;
 use App\Platform\Commands\SyncUnrankedUsersTable;
 use App\Platform\Commands\UnlockPlayerAchievement;
 use App\Platform\Commands\UpdateAwardsStaticData;
-use App\Platform\Commands\UpdateBeatenGamesLeaderboard;
 use App\Platform\Commands\UpdateDemotedAchievementPlayerMetrics;
 use App\Platform\Commands\UpdateDeveloperContributionYield;
 use App\Platform\Commands\UpdateGameAchievementsMetrics;
@@ -153,7 +153,7 @@ class AppServiceProvider extends ServiceProvider
                 DeleteStalePlayerPointsStatsEntries::class,
                 RecalculateAffectedPlayerAchievementSetMetrics::class,
                 RecalculateMultisetGameMetricsForResets::class,
-                UpdateBeatenGamesLeaderboard::class,
+                SyncPlayerBeatenGamesRankings::class,
                 UpdatePlayerBeatenGamesStats::class,
                 UpdatePlayerPointsStats::class,
 
@@ -186,7 +186,6 @@ class AppServiceProvider extends ServiceProvider
             /** @var Schedule $schedule */
             $schedule = $this->app->make(Schedule::class);
 
-            $schedule->command(UpdateBeatenGamesLeaderboard::class, ['--only-changed'])->everyFiveMinutes();
             $schedule->command(UpdatePlayerGlobalRankings::class)->everyFifteenMinutes();
 
             $schedule->command(UpdatePlayerPointsStats::class, ['--existing-only'])->hourly();
@@ -199,7 +198,7 @@ class AppServiceProvider extends ServiceProvider
             $schedule->command(CheckDeveloperInactivity::class)->daily();
             $schedule->command(CheckForAchievementSetChanges::class)->daily();
             $schedule->command(UpdateMinimumEmulatorVersions::class)->daily();
-            $schedule->command(UpdateBeatenGamesLeaderboard::class)->daily(); // catch anything we've missed
+            $schedule->command(SyncPlayerBeatenGamesRankings::class, ['--weekly-slice'])->dailyAt('11:30')->withoutOverlapping();
 
             $schedule->command(DeleteStalePlayerPointsStatsEntries::class)->weekly();
             $schedule->command(UpdateDeveloperContributionYield::class)->weeklyOn(2, '10:00'); // Tuesdays at 10AM UTC
