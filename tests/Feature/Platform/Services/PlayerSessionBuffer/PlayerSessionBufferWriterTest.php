@@ -380,7 +380,8 @@ describe('PlayerSessionBufferWriter', function () {
         expect($playerAchievementSet->time_taken_hardcore)->toEqual(620);
     });
 
-    it('given a hardcore session on a set completed only in casual, adds hardcore time but not casual time', function () {        // ARRANGE
+    it('given a hardcore session on a set completed only in casual, adds hardcore time but not casual time', function () {
+        // ARRANGE
         $now = Carbon::parse('2026-12-03 15:00:00');
         Carbon::setTestNow($now);
 
