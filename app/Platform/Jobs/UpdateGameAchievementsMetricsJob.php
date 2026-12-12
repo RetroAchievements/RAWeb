@@ -5,29 +5,37 @@ namespace App\Platform\Jobs;
 use App\Models\Game;
 use App\Platform\Actions\UpdateGameAchievementsMetricsAction;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
-class UpdateGameAchievementsMetricsJob implements ShouldQueue, ShouldBeUnique
+class UpdateGameAchievementsMetricsJob implements ShouldQueue, ShouldBeUniqueUntilProcessing
 {
     use Dispatchable;
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
 
+    private bool $shouldRecalculateAchievementUnlockCounts = true;
+
     public function __construct(
         private readonly int $gameId,
+        bool $shouldRecalculateAchievementUnlockCounts = true,
     ) {
+        $this->shouldRecalculateAchievementUnlockCounts = $shouldRecalculateAchievementUnlockCounts;
     }
 
     public int $uniqueFor = 3600;
 
     public function uniqueId(): string
     {
-        return config('queue.default') === 'sync' ? '' : $this->gameId;
+        if (config('queue.default') === 'sync') {
+            return '';
+        }
+
+        return $this->gameId . ':' . ($this->shouldRecalculateAchievementUnlockCounts ? 'recount' : 'stored-counts');
     }
 
     /**
@@ -43,6 +51,6 @@ class UpdateGameAchievementsMetricsJob implements ShouldQueue, ShouldBeUnique
     public function handle(): void
     {
         app()->make(UpdateGameAchievementsMetricsAction::class)
-            ->execute(Game::findOrFail($this->gameId));
+            ->execute(Game::findOrFail($this->gameId), $this->shouldRecalculateAchievementUnlockCounts);
     }
 }

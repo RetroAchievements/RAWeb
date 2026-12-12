@@ -215,6 +215,11 @@ class ResetPlayerProgressAction
                 })
                 ->delete();
 
+            // Include games with stored unlocks even if their achievements were later demoted.
+            $affectedGames = $affectedGames->merge(
+                $user->playerGames()->where('achievements_unlocked', '>', 0)->pluck('game_id')
+            );
+
             $user->playerGames()->forceDelete();
             $user->playerAchievementSets()->forceDelete();
 
@@ -262,8 +267,7 @@ class ResetPlayerProgressAction
         $affectedGames = $affectedGames->unique();
         foreach ($affectedGames as $affectedGameID) {
             if (!$isFullReset) {
-                // update the player game metrics. if the player's unlocked achievement
-                // count drops to zero, that will trigger an UpdateGamePlayerCountJob.
+                // update player game metrics, which decrements the game's player counts if unlocks drop to zero
                 dispatch(new UpdatePlayerGameMetricsJob($user->id, $affectedGameID));
             } else {
                 // if doing a full reset, explicitly update the player count for the game
