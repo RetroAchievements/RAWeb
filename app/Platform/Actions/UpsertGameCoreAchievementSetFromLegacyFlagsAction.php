@@ -93,12 +93,11 @@ class UpsertGameCoreAchievementSetFromLegacyFlagsAction
         });
         $allAchievements = $officialAchievements->merge($unofficialAchievements);
 
-        // Update the core set with new totals.
+        // Update the core set with new totals. Player counts are omitted here because
+        // they are synced from the games row and this in-memory model may be stale.
         $coreSet->update([
             'achievements_published' => $officialAchievements->count(),
             'achievements_unpublished' => $unofficialAchievements->count(),
-            'players_hardcore' => $game->players_hardcore,
-            'players_total' => $game->players_total,
             'points_total' => $officialAchievements->sum('points'),
             'points_weighted' => $officialAchievements->sum('points_weighted'),
             'updated_at' => now(),
