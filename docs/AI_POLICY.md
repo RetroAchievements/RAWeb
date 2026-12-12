@@ -1,33 +1,34 @@
-> [!NOTE]
-> This policy is mostly a copy of the
-> [AI policy](https://github.com/ghostty-org/ghostty/blob/01ea3744c59af4d973e96c5cce2fe8d4aa485e59/AI_POLICY.md) from the Ghostty project,
-> with slight modifications to fit RAWeb.
+# AI-Assisted Contribution Policy
 
-# AI/LLM Contribution Policy
+AI tools are ubiquitous in modern software development and we recognize them as legitimate development aids. We welcome contributors who use these tools responsibly. However, it is also very easy to use AI to waste maintainer time. Maintainer time is the most precious and scarce asset we have at RetroAchievements. This policy exists not because we oppose AI, but because low-effort, AI-generated contributions place an unfair burden on volunteer maintainers.
 
-AI tools like Claude Code, Cursor, and GitHub Copilot are legitimate development aids, and we welcome contributors who use them responsibly. This policy exists not because we oppose AI, but because low-effort, AI-generated contributions place an unfair burden on volunteer maintainers. The tools are not the problem. Careless use of them is.
-
-These rules apply to all outside contributions to RAWeb. Maintainers are exempt from this policy and may use AI tools at their discretion.
+These rules apply to all outside contributions to this repository. Maintainers are exempt from this policy and may use AI tools at their discretion.
 
 ## Disclosure
 
-**All AI usage must be disclosed.** State the tool you used (eg: Claude Code, Cursor, Copilot) and the extent of its involvement. A one-line note in your PR description is sufficient.
+**All AI usage must be disclosed.** State the model name(s) and version(s) you used (eg: Claude Opus 5.5, GPT-6.3 Astra, Gemini Neon) and the extent of its involvement. A one-line note in your PR description is sufficient.
 
-## Code Contributions
+## When pull requests are welcome
 
-You are responsible for every line of code you submit.
+**AI-assisted pull requests are welcome only when submitted by a real RetroAchievements user or contributor solving a problem they actually ran into, or working on a change already discussed with maintainers. Submitting drive-by pull requests simply to close open issues is not welcome, and those pull requests will be closed.**
 
-- **You must understand what you are submitting.** If you cannot explain the changes in your own words during review, the PR will be closed.
+Your pull request description should explain the real bug or use case you hit on RetroAchievements, or link to the maintainer discussion that requested the change.
 
-- **You must test your changes.** Code must build, pass linting (`composer fix`, `pnpm lint:fix`), pass static analysis (`composer analyse`), and pass the test suite. Do not submit code for areas of the application you have not manually verified. All new behavior should also be verified by new test cases. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full testing and code style requirements.
+We have our own agents. If we simply wanted to work through open issues with an agent, we would do so ourselves. We want to spend human reviewer time on changes that matter to real players and achievement developers in the community, not on bots looking to spend tokens or developers building a contribution record by pointing an agent at our issue tracker.
 
-- **Contributions must be focused.** One PR, one purpose. If the AI touched unrelated files, refactored things you didn't ask for, or added unnecessary comments and abstractions, clean it up before submitting. Reviewers should not have to separate signal from AI noise.
+## General rules
 
-- **You must handle review feedback yourself.** Pasting reviewer comments into an AI and submitting whatever comes back is not acceptable. You need to understand the feedback, engage in discussion when you disagree, and make intentional changes in response.
+- **You own the entire contribution.** Review and understand every line before submitting a PR. Be ready to defend any trade-offs you've made and revise the changes in your own words.
+- **Keep pull requests focused.** One PR, one purpose. Remove unrelated edits, speculative refactors, and unneceesary comments your agent added before opening the PR.
+- **Keep PR descriptions brief and useful.** State what changed, why the change is needed, and how a reviewer can test the behavior manually. Walls of AI-generated text are not welcome and waste everyone's time. Do not list the lint or test commands you ran - CI passing will suffice.
+- **Handle review feedback yourself.** Do not paste reviewer comments straight into an LLM and push whatever it comes back with. Your PR will be closed. Read the feedback, engage when you disagree, and make intentional/thoughtful edits.
+- **Low-effort AI-assisted PRs will always be closed.** Contributions that look heavily agent-driven with little human involvement may be closed without review or comment.
 
-## Issues, Discussions, and PR Descriptions
+## Verifying your changes
 
-AI may be used to help draft written communication, but the final result must be reviewed and edited by you before posting. Walls of verbose, obviously AI-generated text waste everyone's time. Be concise. Say what changed, why it changed, and how you tested it. Use your own words and your own understanding.
+CI must pass. New behavior needs new tests. UI changes must be verified manually in a browser.
+
+If an agent cannot run tests or verify a change locally because of environment limits, it must either hand off to you - the human contributor - or abandon its change. Pull requests that skip tests or manual verification because of agent limitations will be closed without review, and repeat offenders may be banned from the repository.
 
 ## There are Humans Here
 
@@ -39,6 +40,6 @@ In a perfect world, AI would produce high-quality, accurate work every time. Tod
 
 ## Enforcement
 
-Reviewers have final discretion. If a contribution appears to be unreviewed AI output — through any combination of unfocused changes, failure to address feedback, inability to explain the code, or general low quality — it will be rejected.
+Reviewers have final discretion. If a contribution appears to be unreviewed AI output, through any combination of unfocused changes, failure to address feedback, inability to explain the code, or general low quality, it will be rejected.
 
 This policy is designed to help us maintain the sustainable development model that enables this project to work. We review all contributions the same way regardless of how they were produced. Meet the bar and your PR is welcome.
