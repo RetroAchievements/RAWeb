@@ -14,8 +14,6 @@ export const PlaytimeStatistics: FC = () => {
   const {
     backingGame,
     game,
-    numBeaten,
-    numBeatenCasual,
     numCompletions,
     numMasters,
     targetAchievementSetPlayersHardcore,
@@ -104,7 +102,7 @@ export const PlaytimeStatistics: FC = () => {
             Icon={LuCircleDot}
             iconClassName="text-neutral-400 light:text-neutral-500"
             iconContainerClassName="bg-neutral-500/30 light:bg-neutral-500/20"
-            rowPlayers={currentMode === 'hardcore' ? numBeaten : numBeatenCasual}
+            rowPlayers={currentMode === 'hardcore' ? game.timesBeatenHardcore : game.timesBeaten}
             rowSeconds={
               currentMode === 'hardcore' ? game.medianTimeToBeatHardcore : game.medianTimeToBeat
             }

@@ -929,8 +929,6 @@ followedPlayerCompletions: Array<App.Platform.Data.FollowedPlayerCompletion>;
 playerAchievementChartBuckets: Array<App.Platform.Data.PlayerAchievementChartBucket>;
 featuredLeaderboards?: Array<App.Platform.Data.Leaderboard>;
 allLeaderboards?: Array<App.Platform.Data.Leaderboard>;
-numBeaten: number;
-numBeatenCasual: number;
 numComments: number;
 numCompatibleHashes: number;
 numCompletions: number;
