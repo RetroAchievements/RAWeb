@@ -18,8 +18,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -41,8 +39,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -64,8 +60,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -87,8 +81,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -113,8 +105,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -140,8 +130,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -167,8 +155,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -192,8 +178,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -215,8 +199,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -249,8 +231,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -258,7 +238,7 @@ describe('Component: PlaytimeStatistics', () => {
 
     // ASSERT
     expect(screen.getByText(/100 players/i)).toBeVisible();
-    expect(screen.getByText(/50 players/i)).toBeVisible();
+    expect(screen.getByText(/15 players/i)).toBeVisible();
     expect(screen.getByText(/40 players/i)).toBeVisible();
   });
 
@@ -285,8 +265,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -300,7 +278,7 @@ describe('Component: PlaytimeStatistics', () => {
     expect(screen.queryByText(/mastered/i)).not.toBeInTheDocument();
 
     expect(screen.getByText(/100 players/i)).toBeVisible(); // !! totalPlayers in casual = 200 - 100 = 100
-    expect(screen.getByText(/75 players/i)).toBeVisible(); // !! numBeatenCasual
+    expect(screen.getByText(/25 players/i)).toBeVisible(); // !! timesBeaten
     expect(screen.getByText(/80 players/i)).toBeVisible(); // !! numCompletions
   });
 
@@ -322,8 +300,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
       },
@@ -345,8 +321,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
         targetAchievementSetPlayersTotal: 206, // !!
@@ -371,8 +345,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numBeaten: 50,
-        numBeatenCasual: 75,
         numCompletions: 80,
         numMasters: 40,
         // !! no targetAchievementSetPlayers props provided
