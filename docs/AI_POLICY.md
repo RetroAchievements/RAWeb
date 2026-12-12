@@ -21,8 +21,8 @@ We have our own agents. If we simply wanted to work through open issues with an 
 - **You own the entire contribution.** Review and understand every line before submitting a PR. Be ready to defend any trade-offs you've made and revise the changes in your own words.
 - **Keep pull requests focused.** One PR, one purpose. Remove unrelated edits, speculative refactors, and unneceesary comments your agent added before opening the PR.
 - **Keep PR descriptions brief and useful.** State what changed, why the change is needed, and how a reviewer can test the behavior manually. Walls of AI-generated text are not welcome and waste everyone's time. Do not list the lint or test commands you ran - CI passing will suffice.
-- **Handle review feedback yourself.** - Do not paste reviewer comments straight into an LLM and push whatever it comes back. Your PR will be closed. Read the feedback, engage when you disagree, and make intentional/thoughtful edits.
-- **Low-effort AI-assisted PRs will always be closed.** - Contributions that look heavily agent-driven with little human involvement may be closed without review or comment.
+- **Handle review feedback yourself.** Do not paste reviewer comments straight into an LLM and push whatever it comes back. Your PR will be closed. Read the feedback, engage when you disagree, and make intentional/thoughtful edits.
+- **Low-effort AI-assisted PRs will always be closed.** Contributions that look heavily agent-driven with little human involvement may be closed without review or comment.
 
 ## Verifying your changes
 
