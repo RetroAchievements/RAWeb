@@ -264,6 +264,64 @@ it('given a stale player game model from a concurrent run, counts the player onl
     expect($game->players_hardcore)->toEqual(2);
 });
 
+it('given a stale player game model with unchanged unlock counts after a newer unlock was persisted, preserves the newer counts', function () {
+    // Arrange
+    $game = $this->seedGame(withHash: false);
+    $game->forceFill(['players_total' => 4, 'players_hardcore' => 2])->save();
+    $user = User::factory()->create();
+    $stalePlayerGame = PlayerGame::factory()->create([
+        'user_id' => $user->id,
+        'game_id' => $game->id,
+        'achievements_unlocked' => 0,
+        'achievements_unlocked_hardcore' => 0,
+    ]);
+    DB::table('player_games')->where('id', $stalePlayerGame->id)->update([
+        'achievements_unlocked' => 1,
+        'achievements_unlocked_hardcore' => 1,
+    ]);
+    $stalePlayerGame->achievements_unlocked = 0;
+    $stalePlayerGame->achievements_unlocked_hardcore = 0;
+
+    // Act
+    $hasPlayerCountChanged = (new UpdatePlayerGameUnlockCountsAction())->execute($stalePlayerGame);
+
+    // Assert
+    $game->refresh();
+    expect($hasPlayerCountChanged)->toBeFalse();
+    expect($game->players_total)->toEqual(4);
+    expect($game->players_hardcore)->toEqual(2);
+    expect(DB::table('player_games')->where('id', $stalePlayerGame->id)->value('achievements_unlocked'))->toEqual(1);
+    expect(DB::table('player_games')->where('id', $stalePlayerGame->id)->value('achievements_unlocked_hardcore'))->toEqual(1);
+});
+
+it('given a stale player game model with only total unlocks changed after a newer hardcore unlock was persisted, preserves the hardcore count', function () {
+    // Arrange
+    $game = $this->seedGame(withHash: false);
+    $game->forceFill(['players_total' => 4, 'players_hardcore' => 2])->save();
+    $user = User::factory()->create();
+    $stalePlayerGame = PlayerGame::factory()->create([
+        'user_id' => $user->id,
+        'game_id' => $game->id,
+        'achievements_unlocked' => 1,
+        'achievements_unlocked_hardcore' => 0,
+    ]);
+    DB::table('player_games')->where('id', $stalePlayerGame->id)->update([
+        'achievements_unlocked' => 2,
+        'achievements_unlocked_hardcore' => 1,
+    ]);
+    $stalePlayerGame->achievements_unlocked = 2;
+
+    // Act
+    $hasPlayerCountChanged = (new UpdatePlayerGameUnlockCountsAction())->execute($stalePlayerGame);
+
+    // Assert
+    $game->refresh();
+    expect($hasPlayerCountChanged)->toBeFalse();
+    expect($game->players_total)->toEqual(4);
+    expect($game->players_hardcore)->toEqual(2);
+    expect(DB::table('player_games')->where('id', $stalePlayerGame->id)->value('achievements_unlocked_hardcore'))->toEqual(1);
+});
+
 it('given the player game record no longer exists, leaves game player counts unchanged', function () {
     // Arrange
     $game = $this->seedGame(withHash: false);

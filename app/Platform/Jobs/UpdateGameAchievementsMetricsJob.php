@@ -18,6 +18,9 @@ class UpdateGameAchievementsMetricsJob implements ShouldQueue, ShouldBeUniqueUnt
     use Queueable;
     use SerializesModels;
 
+    public int $tries = 3;
+    public int $backoff = 10;
+
     private bool $shouldRecalculateAchievementUnlockCounts = true;
 
     public function __construct(

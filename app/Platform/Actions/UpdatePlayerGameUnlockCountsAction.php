@@ -19,18 +19,24 @@ class UpdatePlayerGameUnlockCountsAction
      */
     public function execute(PlayerGame $playerGame): bool
     {
-        $unlockedCount = (int) $playerGame->achievements_unlocked;
-        $unlockedHardcoreCount = (int) $playerGame->achievements_unlocked_hardcore;
+        // Persist only the unlock columns modified by this run to avoid overwriting newer concurrent updates.
+        $dirtyUnlockCounts = array_intersect_key(
+            $playerGame->getDirty(),
+            array_flip(['achievements_unlocked', 'achievements_unlocked_hardcore']),
+        );
+        if (empty($dirtyUnlockCounts)) {
+            return false;
+        }
 
         // Most updates do not cross zero. Try the fast path without locking the games row first.
         $result = DB::transaction(
-            fn (): string => $this->persistUnlockCounts($playerGame, $unlockedCount, $unlockedHardcoreCount, shouldLockGame: false),
+            fn (): string => $this->persistUnlockCounts($playerGame, $dirtyUnlockCounts, shouldLockGame: false),
             attempts: 3,
         );
 
         if ($result === self::NEEDS_GAME_LOCK) {
             $result = DB::transaction(
-                fn (): string => $this->persistUnlockCounts($playerGame, $unlockedCount, $unlockedHardcoreCount, shouldLockGame: true),
+                fn (): string => $this->persistUnlockCounts($playerGame, $dirtyUnlockCounts, shouldLockGame: true),
                 attempts: 3,
             );
         }
@@ -43,12 +49,11 @@ class UpdatePlayerGameUnlockCountsAction
         return $result === self::UPDATED_PLAYER_COUNTS;
     }
 
-    private function persistUnlockCounts(
-        PlayerGame $playerGame,
-        int $unlockedCount,
-        int $unlockedHardcoreCount,
-        bool $shouldLockGame,
-    ): string {
+    /**
+     * @param array<string, mixed> $dirtyUnlockCounts
+     */
+    private function persistUnlockCounts(PlayerGame $playerGame, array $dirtyUnlockCounts, bool $shouldLockGame): string
+    {
         if ($shouldLockGame) {
             DB::table('games')->where('id', $playerGame->game_id)->lockForUpdate()->value('id');
         }
@@ -65,6 +70,10 @@ class UpdatePlayerGameUnlockCountsAction
 
         $currentUnlockedCount = (int) $currentRow->achievements_unlocked;
         $currentUnlockedHardcoreCount = (int) $currentRow->achievements_unlocked_hardcore;
+
+        // Keep the locked row's value for any count this run did not modify.
+        $unlockedCount = (int) ($dirtyUnlockCounts['achievements_unlocked'] ?? $currentUnlockedCount);
+        $unlockedHardcoreCount = (int) ($dirtyUnlockCounts['achievements_unlocked_hardcore'] ?? $currentUnlockedHardcoreCount);
 
         $totalDelta = ($unlockedCount > 0) <=> ($currentUnlockedCount > 0);
         $hardcoreDelta = ($unlockedHardcoreCount > 0) <=> ($currentUnlockedHardcoreCount > 0);
