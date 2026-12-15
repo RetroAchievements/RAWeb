@@ -48,7 +48,7 @@ class TicketCreatedNotification extends Notification implements ShouldQueue
      */
     public function withDelay(object $notifiable, string $channel): ?Carbon
     {
-        if ($this->ticket->type === TicketType::TriggeredAtWrongTime || $this->isNewContent()) {
+        if ($this->ticket->type !== TicketType::DidNotTrigger || $this->isNewContent()) {
             return null;
         }
 
