@@ -84,6 +84,26 @@ return [
             'minio' => env('APP_ENV') === 'local' && env('LARAVEL_SAIL') ? true : env('AWS_MINIO', env('AWS_USE_PATH_STYLE_ENDPOINT', false)),
         ],
 
+        /*
+         * Private bucket for user file attachments. It has no public domain.
+         * The server client uses "endpoint". Browsers upload to and download from
+         * URLs signed against "presign_endpoint", which under Sail must be the
+         * MinIO port forwarded to the host rather than the container hostname.
+         * Path-style URLs keep the signed URL's origin equal to the endpoint's
+         * origin, which the content security policy allows.
+         */
+        'attachments' => [
+            'driver' => 's3',
+            'key' => env('ATTACHMENTS_ACCESS_KEY_ID'),
+            'secret' => env('ATTACHMENTS_SECRET_ACCESS_KEY'),
+            'region' => env('ATTACHMENTS_DEFAULT_REGION', 'auto'),
+            'bucket' => env('ATTACHMENTS_BUCKET'),
+            'endpoint' => env('APP_ENV') === 'local' && env('LARAVEL_SAIL') ? 'http://minio:9000' : env('ATTACHMENTS_ENDPOINT'),
+            'presign_endpoint' => env('APP_ENV') === 'local' && env('LARAVEL_SAIL') ? 'http://localhost:' . env('FORWARD_MINIO_PORT', 9000) : env('ATTACHMENTS_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'throw' => true,
+        ],
+
     ],
 
     /*

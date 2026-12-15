@@ -24,8 +24,8 @@ class CommentResource extends BaseJsonApiResource
     {
         return [
             'authorAvatarUrl' => $this->authorAvatarUrl(),
-            'authorDisplayName' => $this->resource->getAttribute('author_display_name') ?? $this->resource->user->display_name,
-            'authorId' => $this->resource->getAttribute('author_ulid') ?? $this->resource->user->ulid,
+            'authorDisplayName' => $this->resource->getAttribute('author_display_name') ?? $this->resource->userWithTrashed->display_name,
+            'authorId' => $this->resource->getAttribute('author_ulid') ?? $this->resource->userWithTrashed->ulid,
             'body' => $this->resource->body,
             'permalink' => $this->resource->url,
             'submittedAt' => $this->resource->created_at,
@@ -40,7 +40,7 @@ class CommentResource extends BaseJsonApiResource
     public function relationships($request): iterable
     {
         return [
-            'author' => $this->relation('author', 'user')->withoutLinks()->showDataIfLoaded(),
+            'author' => $this->relation('author', 'userWithTrashed')->withoutLinks()->showDataIfLoaded(),
         ];
     }
 
@@ -60,6 +60,6 @@ class CommentResource extends BaseJsonApiResource
             return (new User(['username' => $authorUsername]))->avatar_url;
         }
 
-        return $this->resource->user->avatar_url;
+        return $this->resource->userWithTrashed->avatar_url;
     }
 }
