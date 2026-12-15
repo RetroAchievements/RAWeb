@@ -479,6 +479,7 @@ describe('Component: TicketFactsList', () => {
             windowStartedAt: '2026-06-14T12:00:00Z',
             hasRecentLogicChange: true,
             reporterEarnedAt: '2026-06-23T12:00:00Z',
+            reporterRecord: null,
             accuracy: { ticketCount: 1950, correctCount: 1600 },
           },
         }),
@@ -516,6 +517,7 @@ describe('Component: TicketFactsList', () => {
             windowStartedAt: '2026-03-19T12:00:00Z',
             hasRecentLogicChange: false,
             reporterEarnedAt: null,
+            reporterRecord: null,
             accuracy: null,
           },
         }),
@@ -529,6 +531,37 @@ describe('Component: TicketFactsList', () => {
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(
       'Probably not a bug316 players unlocked this achievement in the 90 days before the report.Nearly 9 in 10 past tickets with this verdict were closed without a logic change.',
     );
+  });
+
+  it('given a reporter ticket record signal, shows the record in the verdict reasons', async () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketFactsList />, {
+      pageProps: {
+        can: {},
+        relatedTickets: [],
+        ticket: createTicketListEntry({
+          state: 'open',
+          ticketableType: 'achievement',
+          createdAt: '2026-06-17T12:00:00Z',
+          signals: {
+            verdict: 'probably-not-defect',
+            kinds: ['many-recent-unlocks', 'reporter-ticket-record'],
+            unlockCount: 316,
+            windowStartedAt: '2026-03-19T12:00:00Z',
+            hasRecentLogicChange: false,
+            reporterEarnedAt: null,
+            reporterRecord: { finishedCount: 12, fixedCount: 1 },
+            accuracy: null,
+          },
+        }),
+      },
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /probably not a bug/i }));
+
+    // ASSERT
+    expect(screen.getByText("1 of this reporter's 12 past tickets was fixed.")).toBeVisible();
   });
 
   it('given an unlock window signal and an unlock count, shows the count in its own row while the verdict is collapsed', () => {
@@ -551,6 +584,7 @@ describe('Component: TicketFactsList', () => {
             windowStartedAt: '2026-03-19T12:00:00Z',
             hasRecentLogicChange: false,
             reporterEarnedAt: null,
+            reporterRecord: null,
             accuracy: null,
           },
         }),
