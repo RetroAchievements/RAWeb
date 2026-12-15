@@ -8,6 +8,7 @@ use App\Filament\Actions\ViewOnSiteAction;
 use App\Filament\Resources\UserResource;
 use App\Filament\Resources\UserResource\MuteForm;
 use App\Models\User;
+use App\Platform\Events\PlayerRankedStatusChanged;
 use Carbon\Carbon;
 use Filament\Resources\Pages\EditRecord;
 
@@ -54,6 +55,10 @@ class Edit extends EditRecord
     {
         /** @var User $record */
         $record = $this->record;
+
+        if ($record->wasChanged('unranked_at')) {
+            PlayerRankedStatusChanged::dispatch($record);
+        }
 
         // Snap the mute selection back to its default after save so a subsequent
         // save of an unrelated field doesn't re-apply the duration and extend the mute.

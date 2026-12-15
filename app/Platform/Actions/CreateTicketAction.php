@@ -36,6 +36,7 @@ class CreateTicketAction
 
         $achievement = $data->ticketable;
         $maintainer = $achievement->getMaintainerAt(now());
+        $relatedGameIds = $achievement->getRelatedGameIds();
 
         // Build the ticket in memory before we save it later so duplicate activitylog
         // records don't get inserted into the history for the record.
@@ -50,6 +51,8 @@ class CreateTicketAction
         ]);
 
         $ticket->game_hash_id = $data->gameHash?->id;
+        $playerSession = $this->resolvePlayerSession($data->playerSessionId, $user, $relatedGameIds);
+        $ticket->player_session_id = $playerSession?->id;
         $ticket->emulator_core = $data->core ?: null;
         $ticket->trigger_id = $achievement->trigger_id;
 
@@ -58,7 +61,7 @@ class CreateTicketAction
             $ticket->emulator_version = $data->emulatorVersion;
         }
 
-        $ticket->state = $this->resolveTicketState($data, $user, $achievement, $emulator);
+        $ticket->state = $this->resolveTicketState($user, $achievement, $relatedGameIds, $emulator, $playerSession);
 
         $ticket->save();
 
@@ -77,11 +80,30 @@ class CreateTicketAction
         return $ticket;
     }
 
+    /**
+     * @param int[] $relatedGameIds
+     */
+    private function resolvePlayerSession(?int $playerSessionId, User $user, array $relatedGameIds): ?PlayerSession
+    {
+        if (!$playerSessionId) {
+            return null;
+        }
+
+        return PlayerSession::where('id', $playerSessionId)
+            ->where('user_id', $user->id)
+            ->whereIn('game_id', $relatedGameIds)
+            ->first();
+    }
+
+    /**
+     * @param int[] $relatedGameIds
+     */
     private function resolveTicketState(
-        StoreTicketData $data,
         User $user,
         Achievement $achievement,
+        array $relatedGameIds,
         ?Emulator $emulator,
+        ?PlayerSession $playerSession,
     ): TicketState {
         $game = $achievement->game;
         if ($game->is_ticket_quarantine_enabled || $game->parentGame?->is_ticket_quarantine_enabled) {
@@ -108,24 +130,22 @@ class CreateTicketAction
 
         // Fall back to the session's user agent. It carries signals the form can't:
         // how old the client is, offline submissions, and which core was used.
-        $relatedGameIds = $achievement->getRelatedGameIds();
-
-        $latestSession = PlayerSession::where('user_id', $user->id)
+        $session = $playerSession ?? PlayerSession::where('user_id', $user->id)
             ->whereIn('game_id', $relatedGameIds)
             ->latest()
             ->first();
-        if ($latestSession?->user_agent) {
+        if ($session?->user_agent) {
             $userAgentService = new UserAgentService();
 
             [$clientSupportLevel, $coreRestriction] = $userAgentService
-                ->getSupportLevelAndCoreRestriction($latestSession->user_agent);
+                ->getSupportLevelAndCoreRestriction($session->user_agent);
 
             if ($coreRestriction || $clientSupportLevel === ClientSupportLevel::CasualOnly) {
                 return TicketState::Quarantined;
             }
 
             // Quarantine a ticket when it's opened against an emulator that lacks toolkit support.
-            $sessionEmulator = $userAgentService->getEmulatorUserAgent($latestSession->user_agent)?->emulator;
+            $sessionEmulator = $userAgentService->getEmulatorUserAgent($session->user_agent)?->emulator;
             if ($sessionEmulator && !$sessionEmulator->can_debug_triggers) {
                 return TicketState::Quarantined;
             }

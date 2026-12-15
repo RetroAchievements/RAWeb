@@ -254,6 +254,45 @@ class ResumePlayerSessionActionTest extends TestCase
         $this->assertEquals(0, $playerAchievementSet->time_taken_hardcore); // hardcore assumed
     }
 
+    public function testResumePlayerSessionWithCasualUnlocksAddsNoHardcoreTime(): void
+    {
+        $sessionStartAt = Carbon::parse('2025-04-01 12:34:56');
+        Carbon::setTestNow($sessionStartAt);
+
+        $user = $this->seedUser();
+        $game = $this->seedGame(achievements: 3);
+        $gameHash = $game->hashes->first();
+        $coreAchievementSet = $game->achievementSets()->where('type', AchievementSetType::Core)->first();
+        $coreAchievementSet->achievements_first_published_at = $sessionStartAt->clone()->subDays(5);
+        $coreAchievementSet->save();
+
+        (new ResumePlayerSessionAction())->execute($user, $game, $gameHash);
+
+        Carbon::setTestNow($sessionStartAt->clone()->addMinutes(2));
+        (new ResumePlayerSessionAction())->execute($user, $game, $gameHash, 'Level 1');
+
+        // the session has had only casual unlocks, but the user has more hardcore points than casual points
+        $playerSession = PlayerSession::where('user_id', $user->id)->where('game_id', $game->id)->first();
+        $playerSession->hardcore = false;
+        $playerSession->save();
+        $user->points = 100;
+        $user->points_hardcore = 500;
+        $user->save();
+
+        $playerAchievementSet = PlayerAchievementSet::where('user_id', $user->id)
+            ->where('achievement_set_id', $coreAchievementSet->id)
+            ->first();
+        $timeTakenBefore = $playerAchievementSet->time_taken;
+        $timeTakenHardcoreBefore = $playerAchievementSet->time_taken_hardcore;
+
+        Carbon::setTestNow($sessionStartAt->clone()->addMinutes(5));
+        (new ResumePlayerSessionAction())->execute($user, $game, $gameHash, 'Level 2');
+
+        $playerAchievementSet->refresh();
+        $this->assertEquals($timeTakenBefore + 180, $playerAchievementSet->time_taken);
+        $this->assertEquals($timeTakenHardcoreBefore, $playerAchievementSet->time_taken_hardcore);
+    }
+
     public function testResumeDeveloperSession(): void
     {
         $sessionStartAt = Carbon::parse('2025-04-01 12:34:56');
