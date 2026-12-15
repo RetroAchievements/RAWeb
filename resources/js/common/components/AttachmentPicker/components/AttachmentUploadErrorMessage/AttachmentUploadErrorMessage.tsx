@@ -19,7 +19,7 @@ export const AttachmentUploadErrorMessage: FC<AttachmentUploadErrorMessageProps>
   const messages: Record<AttachmentUploadErrorCode, string> = {
     file_already_attached: t('This file is already attached.'),
     file_empty: t('This file is empty.'),
-    file_limit_reached: t('You can attach up to {{val, number}} files.', {
+    file_limit_reached: t('You can only attach up to {{val, number}} files.', {
       count: rules.maxFiles,
       val: rules.maxFiles,
     }),

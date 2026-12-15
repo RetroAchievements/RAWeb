@@ -20,10 +20,10 @@ describe('Component: AttachmentUploadErrorMessage', () => {
     );
 
     // ASSERT
-    expect(screen.getByText(/you can attach up to 5 files/i)).toBeVisible();
+    expect(screen.getByText(/you can only attach up to 5 files/i)).toBeVisible();
   });
 
-  it('given file_limit_reached with a single file allowed, uses the singular noun', () => {
+  it('given file_limit_reached with a single file allowed, uses the singular wording', () => {
     // ARRANGE
     render(
       <AttachmentUploadErrorMessage
@@ -40,7 +40,7 @@ describe('Component: AttachmentUploadErrorMessage', () => {
     );
 
     // ASSERT
-    expect(screen.getByText('You can attach up to 1 file.')).toBeVisible();
+    expect(screen.getByText('You can only attach 1 file.')).toBeVisible();
   });
 
   it('given file_too_large, displays the max file size from rules', () => {

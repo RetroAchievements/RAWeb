@@ -199,7 +199,7 @@ describe('Component: AttachmentPicker', () => {
     ]);
 
     // ASSERT
-    expect(screen.getByText(/you can attach up to 5 files/i)).toBeVisible();
+    expect(screen.getByText(/you can only attach up to 5 files/i)).toBeVisible();
     expect(screen.queryByText('Sonic.state1')).not.toBeInTheDocument();
     expect(requestUpload).not.toHaveBeenCalled();
     expect(putSpy).not.toHaveBeenCalled();

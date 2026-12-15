@@ -15,7 +15,15 @@ describe('Util: formatFileSize', () => {
     const megabytes = formatFileSize(157286400, 'en_US');
 
     // ASSERT
-    expect(kilobytes).toEqual('32 kB');
+    expect(kilobytes).toEqual('32 KB');
     expect(megabytes).toEqual('150 MB');
+  });
+
+  it('given a locale with its own kilobyte symbol, does not mangle that symbol', () => {
+    // ACT
+    const result = formatFileSize(32768, 'fr_FR');
+
+    // ASSERT
+    expect(result).toEqual('32\u202Fko');
   });
 });

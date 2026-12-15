@@ -85,7 +85,7 @@ describe('Component: TicketAttachmentsSection', () => {
     await userEvent.click(screen.getByRole('button', { name: /save states/i }));
 
     // ASSERT
-    expect(screen.getByText('32 kB')).toBeVisible();
+    expect(screen.getByText('32 KB')).toBeVisible();
   });
 
   it('given a file, links it to the download route', async () => {
@@ -280,7 +280,7 @@ describe('Component: TicketAttachmentsSection', () => {
 
     // ASSERT
     expect(screen.getByText('Helper.state')).toBeVisible();
-    expect(screen.queryByText(/you can attach up to/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/you can only attach/i)).not.toBeInTheDocument();
   });
 
   it('given the reporter uploads a save state, registers it, reloads the page, and clears it from the upload queue', async () => {

@@ -76,12 +76,10 @@ class Emulator extends BaseModel implements HasMedia
 
     public const RapFileEmulatorIds = [
         1, // RAP64
-        2, // RASnes9x
         3, // RAVBA
         4, // RANester
         5, // RANes
         6, // RAPCE
-        7, // RALibRetro
         8, // RAMeka
         9, // RAQUASI88
         10, // RAppleWin
