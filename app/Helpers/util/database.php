@@ -2,6 +2,9 @@
 
 use Illuminate\Support\Facades\DB;
 
+// TODO delete this file, run tests in MariaDB instead of in-memory SQLite
+// at the moment we're maintaining two separate DB apparatuses
+
 function diffMinutesRemainingStatement(string $column, string $alias): string
 {
     return match (DB::getDriverName()) {
@@ -74,5 +77,14 @@ function ifStatement(string $condition, mixed $trueValue, mixed $falseValue): st
         'sqlite' => "IIF($condition, $trueValue, $falseValue)",
         // mysql
         default => "IF($condition, $trueValue, $falseValue)",
+    };
+}
+
+function upsertIncomingValueStatement(string $column): string
+{
+    return match (DB::getDriverName()) {
+        'sqlite' => "excluded.$column",
+        // mysql
+        default => "VALUES($column)",
     };
 }

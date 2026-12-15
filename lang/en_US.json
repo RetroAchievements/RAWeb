@@ -1888,5 +1888,13 @@
     "Choose a ticket…": "Choose a ticket…",
     "Search by title, number, or reporter": "Search by title, number, or reporter",
     "Loading other reporters' tickets…": "Loading other reporters' tickets…",
-    "View this ticket": "View this ticket"
+    "View this ticket": "View this ticket",
+    "reporterTicketsFixed_zero": "None of this reporter's {{finished, number}} past tickets were fixed.",
+    "reporterTicketsFixed_one": "{{count, number}} of this reporter's {{finished, number}} past tickets was fixed.",
+    "reporterTicketsFixed_other": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed.",
+    "Your Setup": "Your Setup",
+    "None of these. I'll enter the details myself.": "None of these. I'll enter the details myself.",
+    "Unlocked here": "Unlocked here",
+    "Unrecognized emulator": "Unrecognized emulator",
+    "Last played {{timeAgo}}": "Last played {{timeAgo}}"
 }

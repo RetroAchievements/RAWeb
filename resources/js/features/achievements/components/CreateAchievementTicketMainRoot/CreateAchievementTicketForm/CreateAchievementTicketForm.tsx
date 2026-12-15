@@ -17,42 +17,46 @@ import { EmulatorCoreField } from './EmulatorCoreField';
 import { EmulatorSelectField } from './EmulatorSelectField';
 import { EmulatorVersionField } from './EmulatorVersionField';
 import { GameHashSelectField } from './GameHashSelectField';
+import { getSessionMode } from './getSessionMode';
 import { IssueSelectField } from './IssueSelectField';
+import { PlayerSessionField } from './PlayerSessionField';
 import { SessionModeToggleGroup } from './SessionModeToggleGroup';
 import { TicketSubmittedPanel } from './TicketSubmittedPanel';
 import { useCreateAchievementTicketForm } from './useCreateAchievementTicketForm';
+import { useGetSessionFormValues } from './useGetSessionFormValues';
 
 export const CreateAchievementTicketForm: FC = () => {
   const {
     auth,
-    emulatorCore,
     emulators,
-    emulatorVersion,
     gameHashes,
-    selectedEmulator,
-    selectedGameHashId,
-    selectedMode,
+    sessions,
     ziggy: { query },
   } = usePageProps<App.Platform.Data.CreateAchievementTicketPageProps>();
   const { t } = useTranslation();
 
+  const { getSessionFormValues } = useGetSessionFormValues();
+
+  const defaultSession = sessions.find((s) => s.isUnlockSession) ?? sessions[0];
+
   const { form, mutation, onSubmit } = useCreateAchievementTicketForm({
-    emulatorVersion: emulatorVersion ?? '',
-    emulator: getDefaultSelectedEmulator(selectedEmulator, emulators),
-    hash: getDefaultGameHashId(selectedGameHashId, gameHashes),
+    ...getSessionFormValues(defaultSession),
     issue: getDefaultIssueValueFromTypeParameter(
       query.type as App.Community.Enums.TicketType | undefined,
     ),
-    mode: getDefaultSelectedMode(selectedMode, {
-      hardcore: auth!.user.points,
-      casual: auth!.user.pointsSoftcore,
-    }),
-    core: emulatorCore ?? '',
     description: '',
   });
 
   const issue = useWatch({ name: 'issue', control: form.control });
   const description = useWatch({ name: 'description', control: form.control });
+  const playerSessionId = useWatch({ name: 'playerSessionId', control: form.control });
+
+  const pickedSession = sessions.find((s) => s.id === playerSessionId);
+  const shouldShowEmulatorFields = emulators.length > 0 && !pickedSession?.emulator;
+  const shouldShowEmulatorVersionField =
+    shouldShowEmulatorFields || (emulators.length > 0 && !pickedSession?.emulatorVersion);
+  const shouldShowModeField = !getSessionMode(pickedSession);
+  const shouldShowGameHashField = gameHashes.length > 0 && !pickedSession?.gameHashId;
 
   if (mutation.isSuccess && shouldTicketTypeOfferManualUnlock(mutation.variables.payload.issue)) {
     return <TicketSubmittedPanel ticketId={mutation.data.data.ticketId} />;
@@ -83,17 +87,16 @@ export const CreateAchievementTicketForm: FC = () => {
 
           <IssueSelectField />
 
-          {emulators.length ? (
-            <>
-              <EmulatorSelectField />
-              <EmulatorVersionField />
-              <EmulatorCoreField />
-            </>
-          ) : null}
+          {sessions.length ? <PlayerSessionField /> : null}
 
-          <SessionModeToggleGroup />
+          {shouldShowEmulatorFields ? <EmulatorSelectField /> : null}
+          {shouldShowEmulatorVersionField ? <EmulatorVersionField /> : null}
+          {shouldShowEmulatorFields ? <EmulatorCoreField /> : null}
 
-          {gameHashes.length ? <GameHashSelectField /> : null}
+          {shouldShowModeField ? <SessionModeToggleGroup /> : null}
+
+          {shouldShowGameHashField ? <GameHashSelectField /> : null}
+          
           <DescriptionField />
         </div>
 
@@ -111,67 +114,6 @@ export const CreateAchievementTicketForm: FC = () => {
     </BaseForm>
   );
 };
-
-/**
- * The selected emulator is parsed from the session user agent string.
- * We need to do a search for it in the list of available emulators that we
- * can use to open this ticket. If it's not in the list, then we still need
- * the user to pick from the available list of emulators. This edge case
- * can occur if the user was playing on an unsupported emulator.
- */
-function getDefaultSelectedEmulator(
-  selectedEmulator: string | null,
-  allAvailableEmulators: App.Platform.Data.Emulator[],
-): string | undefined {
-  if (!selectedEmulator) {
-    return undefined;
-  }
-
-  const foundEmulator = allAvailableEmulators.find(
-    (e) => e.name.toLowerCase() === selectedEmulator.toLowerCase(),
-  );
-
-  if (!foundEmulator) {
-    return undefined;
-  }
-
-  return foundEmulator.name;
-}
-
-function getDefaultGameHashId(
-  selectedGameHashId: number | null,
-  allAvailableGameHashes: App.Platform.Data.GameHash[],
-): string | undefined {
-  // If there's only one hash, just default to it.
-  if (allAvailableGameHashes.length === 1) {
-    return String(allAvailableGameHashes[0].id);
-  }
-
-  if (!selectedGameHashId) {
-    return;
-  }
-
-  const foundSelectedGameHash = allAvailableGameHashes.find((h) => h.id === selectedGameHashId);
-  if (foundSelectedGameHash) {
-    return String(foundSelectedGameHash.id);
-  }
-}
-
-function getDefaultSelectedMode(
-  selectedMode: number | null,
-  currentUserPoints: { hardcore: number; casual: number },
-): 'hardcore' | 'casual' | undefined {
-  if (selectedMode === 1) return 'hardcore';
-  if (selectedMode === 0) return 'casual';
-
-  const hasNoPoints = !currentUserPoints.hardcore && !currentUserPoints.casual;
-  const hasEqualPoints = currentUserPoints.hardcore === currentUserPoints.casual;
-  if (hasNoPoints || hasEqualPoints) {
-    return;
-  }
-
-  return currentUserPoints.hardcore >= currentUserPoints.casual ? 'hardcore' : 'casual';
-}
 
 function getDefaultIssueValueFromTypeParameter(
   type: App.Community.Enums.TicketType | undefined,
