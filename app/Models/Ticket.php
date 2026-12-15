@@ -397,7 +397,6 @@ class Ticket extends BaseModel
     public function scopeClaimed(Builder $query): Builder
     {
         return $query
-            ->open()
             ->whereNotNull('assignee_id')
             ->withLiveTicketable()
             ->whereNot(fn (Builder $unclaimedQuery) => $unclaimedQuery->unclaimed());

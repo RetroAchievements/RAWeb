@@ -9,7 +9,6 @@ use App\Community\Enums\RankType;
 use App\Enums\Permissions;
 use App\Models\Achievement;
 use App\Models\PlayerStat;
-use App\Models\Ticket;
 use App\Models\User;
 use App\Platform\Enums\PlayerStatType;
 use App\Platform\Services\UserTicketCountService;
@@ -117,12 +116,12 @@ class UserProfileMeta extends Component
         ];
 
         // Open tickets
-        $openTickets = array_sum(app(UserTicketCountService::class)->countOpenForAssignee($user));
-        $claimedOpenTickets = $openTickets ? Ticket::forAssignee($user)->claimed()->count() : 0;
+        $userTicketCountService = app(UserTicketCountService::class);
+        $openTickets = array_sum($userTicketCountService->countOpenForAssignee($user));
         $canBeAssignedTickets = $user->yield_unlocks || $openTickets;
         $openTicketsStat = [
             'label' => 'Open tickets',
-            'value' => $canBeAssignedTickets ? $this->formatOpenTicketsValue($openTickets, $claimedOpenTickets) : "Tickets can't be assigned to {$user->display_name}.",
+            'value' => $canBeAssignedTickets ? $userTicketCountService->formatOpenForAssignee($user) : "Tickets can't be assigned to {$user->display_name}.",
             'href' => $openTickets ? route('developer.tickets', ['user' => $user->display_name]) : null,
             'isMuted' => !$openTickets,
         ];
@@ -135,17 +134,6 @@ class UserProfileMeta extends Component
             'pointsAwardedToPlayersStat',
             'setsWorkedOnStat',
         );
-    }
-
-    private function formatOpenTicketsValue(int $openTickets, int $claimedOpenTickets): string
-    {
-        if (!$claimedOpenTickets) {
-            return localized_number($openTickets);
-        }
-
-        $ownOpenTickets = max(0, $openTickets - $claimedOpenTickets);
-
-        return localized_number($ownOpenTickets) . ' (' . localized_number($claimedOpenTickets) . ' claimed)';
     }
 
     private function buildHardcorePlayerStats(User $user, array $userMassData, array $hardcoreRankMeta): array

@@ -47,6 +47,19 @@ class UserTicketCountService
         );
     }
 
+    public function formatOpenForAssignee(User $ticketAssignee): string
+    {
+        $openTicketCount = array_sum($this->countOpenForAssignee($ticketAssignee));
+        $claimedTicketCount = $openTicketCount ? Ticket::forAssignee($ticketAssignee)->open()->claimed()->count() : 0;
+        if (!$claimedTicketCount) {
+            return localized_number($openTicketCount);
+        }
+
+        $ownTicketCount = max(0, $openTicketCount - $claimedTicketCount);
+
+        return localized_number($ownTicketCount) . ' (' . localized_number($claimedTicketCount) . ' claimed)';
+    }
+
     /**
      * Count tickets in the Request state where the given user is the reporter.
      */
