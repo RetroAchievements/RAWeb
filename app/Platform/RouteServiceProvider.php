@@ -14,9 +14,11 @@ use App\Platform\Controllers\Api\GameSetRequestApiController;
 use App\Platform\Controllers\Api\HubApiController;
 use App\Platform\Controllers\Api\SystemApiController;
 use App\Platform\Controllers\Api\TicketApiController;
+use App\Platform\Controllers\Api\TicketAttachmentApiController;
 use App\Platform\Controllers\Api\TicketReporterUnlockApiController;
 use App\Platform\Controllers\Api\UserDisplayedBadgePreferenceApiController;
 use App\Platform\Controllers\Api\UserEventAwardTierPreferenceApiController;
+use App\Platform\Controllers\AttachmentController;
 use App\Platform\Controllers\EventAwardEarnersController;
 use App\Platform\Controllers\EventController;
 use App\Platform\Controllers\GameController;
@@ -30,13 +32,18 @@ use App\Platform\Controllers\SystemController;
 use App\Platform\Controllers\TicketController;
 use App\Platform\Controllers\UserGameAchievementSetPreferenceController;
 use App\Platform\Enums\TicketListScope;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
 class RouteServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        $this->configureRateLimiting();
+
         /*
          * sanitize route model binding patterns
          */
@@ -189,6 +196,13 @@ class RouteServiceProvider extends ServiceProvider
                     Route::post('ticket/{ticket}/reporter-unlock', [TicketReporterUnlockApiController::class, 'store'])
                         ->name('api.ticket.reporter-unlock.store');
 
+                    Route::post('ticket/{ticket}/attachment-upload', [TicketAttachmentApiController::class, 'requestUpload'])
+                        ->middleware('throttle:ticket-attachments')
+                        ->name('api.ticket.attachment-upload.store');
+                    Route::post('ticket/{ticket}/attachment', [TicketAttachmentApiController::class, 'store'])
+                        ->middleware('throttle:ticket-attachments')
+                        ->name('api.ticket.attachment.store');
+
                     Route::post('game/{game}/screenshots', [GameScreenshotApiController::class, 'store'])
                         ->middleware('throttle:10,1')
                         ->name('api.game-screenshot.store');
@@ -197,6 +211,8 @@ class RouteServiceProvider extends ServiceProvider
                         ->middleware('throttle:10,1')
                         ->name('api.game-screenshot.destroy');
                 });
+
+                Route::get('attachment/{attachment}/download', [AttachmentController::class, 'download'])->name('attachment.download');
 
                 Route::middleware(['inertia'])->group(function () {
                     Route::get('achievement/{achievement}/report-issue', [ReportAchievementIssueController::class, 'index'])->name('achievement.report-issue');
@@ -233,5 +249,12 @@ class RouteServiceProvider extends ServiceProvider
                 });
             });
         });
+    }
+
+    private function configureRateLimiting(): void
+    {
+        // Each file takes 2 requests (presign + register), therefore 5 files need 10 requests.
+        // Allow 12 per minute to leave room for a retry.
+        RateLimiter::for('ticket-attachments', fn (Request $request) => Limit::perMinute(12)->by((string) $request->user()?->getAuthIdentifier()));
     }
 }
