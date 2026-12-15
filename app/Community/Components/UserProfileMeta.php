@@ -116,11 +116,12 @@ class UserProfileMeta extends Component
         ];
 
         // Open tickets
-        $openTickets = array_sum(app(UserTicketCountService::class)->countOpenForAssignee($user));
+        $userTicketCountService = app(UserTicketCountService::class);
+        $openTickets = array_sum($userTicketCountService->countOpenForAssignee($user));
         $canBeAssignedTickets = $user->yield_unlocks || $openTickets;
         $openTicketsStat = [
             'label' => 'Open tickets',
-            'value' => $canBeAssignedTickets ? localized_number($openTickets) : "Tickets can't be assigned to {$user->display_name}.",
+            'value' => $canBeAssignedTickets ? $userTicketCountService->formatOpenForAssignee($user) : "Tickets can't be assigned to {$user->display_name}.",
             'href' => $openTickets ? route('developer.tickets', ['user' => $user->display_name]) : null,
             'isMuted' => !$openTickets,
         ];

@@ -411,6 +411,18 @@ class Ticket extends BaseModel
      * @param Builder<Ticket> $query
      * @return Builder<Ticket>
      */
+    public function scopeClaimed(Builder $query): Builder
+    {
+        return $query
+            ->whereNotNull('assignee_id')
+            ->withLiveTicketable()
+            ->whereNot(fn (Builder $unclaimedQuery) => $unclaimedQuery->unclaimed());
+    }
+
+    /**
+     * @param Builder<Ticket> $query
+     * @return Builder<Ticket>
+     */
     public function scopeForDeveloperAtTicketCreation(Builder $query, User $user): Builder
     {
         $coversTicketCreation = fn (Builder $maintainerQuery) => $maintainerQuery
