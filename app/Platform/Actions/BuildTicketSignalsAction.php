@@ -155,7 +155,7 @@ class BuildTicketSignalsAction
                 $signalVerdict === null
                 || (
                     $signalVerdict === TicketSignalVerdict::ProbablyNotDefect
-                    && $this->shouldOmitNotDefectVerdict($ticket, $unlockWindowByTicketId[$ticket->id]['reportTrigger'], $isReliableReporter)
+                    && $this->shouldIgnoreNotDefectVerdict($ticket, $unlockWindowByTicketId[$ticket->id]['reportTrigger'], $isReliableReporter)
                 )
             ) {
                 continue;
@@ -243,7 +243,7 @@ class BuildTicketSignalsAction
         return $reporterRecord->fixedCount >= $reporterRecord->finishedCount * self::RELIABLE_REPORTER_FIX_RATE;
     }
 
-    private function shouldOmitNotDefectVerdict(Ticket $ticket, ?Trigger $reportTrigger, bool $isReliableReporter): bool
+    private function shouldIgnoreNotDefectVerdict(Ticket $ticket, ?Trigger $reportTrigger, bool $isReliableReporter): bool
     {
         return $isReliableReporter || $this->isReportedLogicNew($ticket, $reportTrigger);
     }
