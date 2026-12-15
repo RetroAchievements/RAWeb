@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Platform\Listeners;
 
+use App\Community\Enums\TicketSignal;
 use App\Community\Enums\TicketType;
 use App\Enums\UserPreference;
+use App\Models\Comment;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Notifications\Ticket\TicketReporterUnlockedNotification;
@@ -37,13 +39,13 @@ class NotifyTicketReporterOnLaterUnlock implements ShouldQueue
         }
 
         // Refresh verdicts before recording the audit event so a failed job retry still processes these tickets.
-        (new RefreshTicketSignalVerdictsAction())->execute($ticketsToNotify);
+        $signalsByTicketId = (new RefreshTicketSignalVerdictsAction())->execute($ticketsToNotify);
 
         if (!BitSet($event->user->preferences_bitfield, UserPreference::EmailOn_TicketActivity)) {
             return;
         }
 
-        $serverUser = User::whereName('Server')->firstOrFail();
+        $serverUser = User::findOrFail(Comment::SYSTEM_USER_ID);
 
         foreach ($ticketsToNotify as $ticket) {
             activity()
@@ -52,7 +54,9 @@ class NotifyTicketReporterOnLaterUnlock implements ShouldQueue
                 ->event(Ticket::REPORTER_UNLOCKED_EVENT)
                 ->log(Ticket::REPORTER_UNLOCKED_EVENT);
 
-            $event->user->notify(new TicketReporterUnlockedNotification($ticket));
+            $hasLogicChanged = in_array(TicketSignal::EarnedAfterLogicChange, $signalsByTicketId[$ticket->id]?->kinds ?? [], true);
+
+            $event->user->notify(new TicketReporterUnlockedNotification($ticket, $hasLogicChanged));
         }
     }
 

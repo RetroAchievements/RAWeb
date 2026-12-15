@@ -20,6 +20,7 @@ class TicketReporterUnlockedNotification extends Notification implements ShouldQ
 
     public function __construct(
         private Ticket $ticket,
+        private bool $hasLogicChanged,
     ) {
     }
 
@@ -50,10 +51,15 @@ class TicketReporterUnlockedNotification extends Notification implements ShouldQ
         $achievement = $this->ticket->getTicketableModel();
         $game = $achievement->getTicketableGame();
 
+        $subject = $this->hasLogicChanged
+            ? "Can we close your ticket? ({$game->title})"
+            : "Your open ticket needs an update ({$game->title})";
+
         return (new MailMessage())
-            ->subject("Can we close your ticket? ({$game->title})")
+            ->subject($subject)
             ->markdown('mail.ticket.reporter-unlocked', [
                 'ticket' => $this->ticket,
+                'hasLogicChanged' => $this->hasLogicChanged,
                 'achievement' => $achievement,
                 'game' => $game,
                 'noLongerAProblemUrl' => URL::temporarySignedRoute('ticket.no-longer-a-problem', now()->addDays(30), ['ticket' => $this->ticket->id]),
