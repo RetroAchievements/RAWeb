@@ -2,11 +2,10 @@ services:
     laravel.test:
         build:
             context: ./docker/8.5
-            dockerfile: Dockerfile
             args:
                 WWWGROUP: '${WWWGROUP}'
                 NODE_VERSION: '24'
-        image: raweb-8.5/app
+        image: 'raweb-8.5/app'
         extra_hosts:
             - 'host.docker.internal:host-gateway'
         ports:
@@ -44,11 +43,10 @@ services:
     mariadb:
         build:
             context: ./docker/mysql
-            dockerfile: Dockerfile
         image: 'mariadb-pv:10'
         environment:
             MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
-            MYSQL_ROOT_HOST: "%"
+            MYSQL_ROOT_HOST: '%'
             MYSQL_DATABASE: '${DB_DATABASE}'
             MYSQL_USER: '${DB_USERNAME}'
             MYSQL_PASSWORD: '${DB_PASSWORD}'
@@ -63,7 +61,11 @@ services:
         networks:
             - raweb
         healthcheck:
-            test: ["CMD", "mysqladmin", "ping", "-p${DB_PASSWORD}"]
+            test:
+                - CMD
+                - mysqladmin
+                - ping
+                - '-p${DB_PASSWORD}'
             retries: 3
             timeout: 5s
     meilisearch:
@@ -71,7 +73,7 @@ services:
         ports:
             - '${FORWARD_MEILISEARCH_PORT:-7700}:7700'
         environment:
-            MEILI_LOG_LEVEL: 'WARN' # meilisearch spams the log with background tasks
+            MEILI_LOG_LEVEL: 'WARN' # Meilisearch spams the log with background tasks.
             MEILI_NO_ANALYTICS: '${MEILISEARCH_NO_ANALYTICS:-false}'
             MEILI_MASTER_KEY: '${MEILISEARCH_KEY}'
         volumes:
@@ -115,6 +117,23 @@ services:
                 - 'http://localhost:9000/minio/health/live'
             retries: 3
             timeout: 5s
+            start_period: 30s
+            start_interval: 1s
+    minio-create-buckets:
+        image: 'pgsty/minio:RELEASE.2026-08-04T00-00-00Z'
+        environment:
+            MC_HOST_local: 'http://retroachievements:retroachievements@minio:9000'
+        depends_on:
+            minio:
+                condition: service_healthy
+        networks:
+            - raweb
+        entrypoint: mc
+        command:
+            - mb
+            - '--ignore-existing'
+            - 'local/${AWS_BUCKET:-local}'
+            - 'local/${ATTACHMENTS_BUCKET:-attachments}'
     redis:
         image: 'redis:alpine'
         ports:
@@ -135,10 +154,6 @@ networks:
         driver: bridge
 volumes:
     mariadb-data:
-        driver: local
     minio-data:
-        driver: local
     redis-data:
-        driver: local
     meilisearch-data:
-        driver: local

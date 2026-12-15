@@ -51,10 +51,7 @@ export const GameHashSelectField: FC = () => {
 
           <div className="flex w-full flex-col gap-1">
             <BaseFormControl>
-              <BaseSelect
-                onValueChange={field.onChange}
-                defaultValue={field.value ? String(field.value) : undefined}
-              >
+              <BaseSelect onValueChange={field.onChange} value={field.value ?? ''}>
                 <BaseSelectTrigger id="hash-select">
                   <BaseSelectValue placeholder={t('Select a hash')} />
                 </BaseSelectTrigger>

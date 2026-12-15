@@ -20,6 +20,7 @@ export interface CreateAchievementTicketFormValues {
   emulator?: string;
   emulatorVersion?: string;
   hash?: string;
+  playerSessionId?: number | null; // "None of these"
 }
 
 function buildCreateAchievementTicketFormSchema(
@@ -28,11 +29,14 @@ function buildCreateAchievementTicketFormSchema(
 ): z.ZodType<CreateAchievementTicketFormValues, CreateAchievementTicketFormValues> {
   return z.object({
     issue: z.enum(['DidNotTrigger', 'TriggeredAtWrongTime', 'NetworkIssue']),
-    emulator: hasEmulatorOptions ? z.string().min(1) : z.string().optional(),
+    emulator: hasEmulatorOptions
+      ? z.string().min(1, { message: 'Required' })
+      : z.string().optional(),
     emulatorVersion: z.string().optional(),
     core: z.string().optional(),
     mode: z.enum(['hardcore', 'casual']),
-    hash: hasGameHashOptions ? z.string().min(1) : z.string().optional(),
+    hash: hasGameHashOptions ? z.string().min(1, { message: 'Required' }) : z.string().optional(),
+    playerSessionId: z.number().nullable().optional(),
     description: z.string().min(25, { message: 'Please be more detailed in your description.' }),
   });
 }
@@ -68,10 +72,11 @@ export function useCreateAchievementTicketForm(
           mode: formValues.mode,
           issue: ticketType,
           description: formValues.description,
-          emulator: formValues.emulator ?? null,
+          emulator: formValues.emulator || null,
           emulatorVersion: formValues.emulatorVersion?.trim() ? formValues.emulatorVersion : null,
           core: formValues.core,
           gameHashId: formValues.hash ? Number(formValues.hash) : null,
+          playerSessionId: formValues.playerSessionId ?? null,
           extra: query.extra ?? null,
         },
       }),

@@ -16,6 +16,7 @@ use LaravelJsonApi\Eloquent\Fields\Boolean;
 use LaravelJsonApi\Eloquent\Fields\DateTime;
 use LaravelJsonApi\Eloquent\Fields\ID;
 use LaravelJsonApi\Eloquent\Fields\Relations\BelongsTo;
+use LaravelJsonApi\Eloquent\Fields\Relations\HasMany;
 use LaravelJsonApi\Eloquent\Fields\Str;
 use LaravelJsonApi\Eloquent\Filters\WhereIdIn;
 use LaravelJsonApi\Eloquent\Pagination\PagePagination;
@@ -106,6 +107,7 @@ class TicketSchema extends Schema
             BelongsTo::make('reporter')->type('users')->readOnly(),
             BelongsTo::make('resolver')->type('users')->readOnly(),
             BelongsTo::make('assignee')->type('users')->readOnly(),
+            HasMany::make('comments')->type('comments')->cannotEagerLoad()->readOnly(),
         ];
     }
 
