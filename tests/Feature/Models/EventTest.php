@@ -10,8 +10,10 @@ use App\Models\System;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Tests\Feature\Platform\Concerns\TestsPlayerAchievements;
 
 uses(RefreshDatabase::class);
+uses(TestsPlayerAchievements::class);
 
 class EventTestHelpers
 {
@@ -127,4 +129,27 @@ it('when the event active ranges are updated, achievement active ranges are upda
             expect($achievement->active_until)->toEqual($newUntil); // until unchanged, replace
         }
     }
+});
+
+it('when the event active ranges are updated, achievement eligibility is evaluated', function () {
+    // Arrange
+    $from = Carbon::parse('2025-06-11');
+    $until = Carbon::parse('2025-07-17');
+    $raEvent = EventTestHelpers::createEvent($from, $until);
+
+    $player = User::factory()->create();
+    $achievement3 = $raEvent->achievements->get(2);
+    $achievement3->load(['sourceAchievement', 'achievement']);
+
+    // Unlock occurred after old until, but will be before new until
+    $unlockDate = Carbon::parse('2025-07-17 14:10:11');
+    $this->addHardcoreUnlock($player, $achievement3->sourceAchievement, $unlockDate);
+    $this->assertDoesNotHaveHardcoreUnlock($player, $achievement3->achievement);
+
+    // Act
+    $until = Carbon::parse('2025-07-18');
+    $raEvent->active_until = $until;
+    $raEvent->save();
+
+    $this->assertHasHardcoreUnlock($player, $achievement3->achievement);
 });
