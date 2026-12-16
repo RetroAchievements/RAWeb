@@ -59,8 +59,6 @@ class GameShowPagePropsData extends Data
         public Lazy|Collection $featuredLeaderboards,
         #[AutoInertiaDeferred]
         public Lazy|Collection $allLeaderboards,
-        public int $numBeaten,
-        public int $numBeatenCasual,
         public int $numComments,
         public int $numCompatibleHashes,
         public int $numCompletions,

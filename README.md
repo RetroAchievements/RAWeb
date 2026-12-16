@@ -101,7 +101,7 @@ Sail also provides supporting services out of the box:
 
 - Connect a database client of your choice to MariaDB using the forwarded port (64010 by default).
 - Mailpit catches local outbound mail and runs at http://localhost:64050.
-- MinIO acts as an AWS S3 drop-in replacement. Sail creates its `local` and `attachments` buckets on start. Set `AWS_MINIO=true` in `.env` to use the `local` bucket. Ticket file attachments use the private `attachments` bucket. Copy the `ATTACHMENTS_*` variables from `.env.example` into `.env`.
+- MinIO acts as an AWS S3 drop-in replacement. Sail creates its `local` and `attachments` buckets on start. Set `AWS_MINIO=true` in `.env` to use the `local` bucket. Ticket file attachments use the private `attachments` bucket. Copy the `ATTACHMENTS_*` variables from `.env.example` into `.env` and set `FEATURE_TICKET_ATTACHMENTS=true` to enable uploads.
 
 ## Usage
 
