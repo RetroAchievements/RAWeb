@@ -2016,5 +2016,9 @@
     "playersUnlockedSinceLogicChange_one": "{{count, number}} гравець розблокував це досягнення з моменту останнього оновлення логіки, за {{duration}} до повідомлення.",
     "playersUnlockedSinceLogicChange_few": "{{count, number}} гравці розблокували це досягнення з моменту останнього оновлення логіки, за {{duration}} до повідомлення.",
     "playersUnlockedSinceLogicChange_many": "{{count, number}} гравців розблокували це досягнення з моменту останнього оновлення логіки, за {{duration}} до повідомлення.",
-    "playersUnlockedSinceLogicChange_other": "{{count, number}} гравців розблокували це досягнення з моменту останнього оновлення логіки, за {{duration}} до повідомлення."
+    "playersUnlockedSinceLogicChange_other": "{{count, number}} гравців розблокували це досягнення з моменту останнього оновлення логіки, за {{duration}} до повідомлення.",
+    "reporterTicketsFixed_few": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed.",
+    "reporterTicketsFixed_many": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed.",
+    "reporterTicketsFixed_one": "{{count, number}} of this reporter's {{finished, number}} past tickets was fixed.",
+    "reporterTicketsFixed_other": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed."
 }

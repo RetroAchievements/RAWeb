@@ -1888,5 +1888,7 @@
     "playersUnlockedBeforeReport_one": "{{count, number}} jugador desbloqueó este logro en el periodo {{duration}} antes del reporte.",
     "playersUnlockedBeforeReport_other": "{{count, number}} jugadores desbloquearon este logro en el periodo {{duration}} antes del reporte.",
     "playersUnlockedSinceLogicChange_one": "{{count, number}} jugador desbloqueó este logro desde la última actualización de su lógica, {{duration}} antes del reporte.",
-    "playersUnlockedSinceLogicChange_other": "{{count, number}} jugadores desbloquearon este logro desde la última actualización de su lógica, {{duration}} antes del reporte."
+    "playersUnlockedSinceLogicChange_other": "{{count, number}} jugadores desbloquearon este logro desde la última actualización de su lógica, {{duration}} antes del reporte.",
+    "reporterTicketsFixed_one": "{{count, number}} of this reporter's {{finished, number}} past tickets was fixed.",
+    "reporterTicketsFixed_other": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed."
 }
