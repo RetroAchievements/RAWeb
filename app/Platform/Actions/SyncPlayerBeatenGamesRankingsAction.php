@@ -19,36 +19,62 @@ class SyncPlayerBeatenGamesRankingsAction
     {
         $beatenStatTypes = PlayerStatRankingKind::AllBeaten->statTypes(null);
 
-        // Read inside the transaction to recompute from fresh stats on retry
-        // and avoid overwriting concurrent stat updates with stale data.
         return DB::transaction(function () use ($userId, $beatenStatTypes) {
+            // Lock stored rows to make concurrent syncs for this player wait.
+            // A player with no rows yet gets only gap locks. If two syncs insert at once, one deadlocks and retries.
+            $storedRows = PlayerStatRanking::where('user_id', $userId)
+                ->whereIn('kind', PlayerStatRankingKind::beatenCases())
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            // Read stats only after taking the ranking lock - without locking them.
+            // A waiting sync then reads stats committed by the earlier sync.
+            // A locking read here would also lock the player's points stats and block the points jobs.
+            // The snapshot starts at the first non-locking read in the transaction.
+            // Callers must not run a non-locking read before calling this action.
+            // An untracked player's stats can be cleared after this read. The next sweep removes any rows left behind.
             $playerStats = PlayerStat::where('user_id', $userId)
                 ->whereIn('type', $beatenStatTypes)
-                ->sharedLock()
                 ->get();
             $expectedRows = $this->buildExpectedRows($userId, $playerStats);
 
-            $storedRows = PlayerStatRanking::where('user_id', $userId)
-                ->whereIn('kind', PlayerStatRankingKind::beatenCases())
-                ->get();
+            $hasChanges = false;
+            $keptKeys = [];
+            $rowIdsToDelete = [];
+            foreach ($storedRows as $storedRow) {
+                $key = $this->rowKey($storedRow->system_id, $storedRow->kind->value);
 
-            if ($this->matchesStoredRows($storedRows, $expectedRows)) {
-                return false;
+                // Delete unexpected rows and duplicate rows after the first per key.
+                if (!isset($expectedRows[$key]) || isset($keptKeys[$key])) {
+                    $rowIdsToDelete[] = $storedRow->id;
+                    continue;
+                }
+
+                $keptKeys[$key] = true;
+                $storedRow->fill($expectedRows[$key]);
+                if ($storedRow->isDirty()) {
+                    $storedRow->save();
+                    $hasChanges = true;
+                }
             }
 
-            PlayerStatRanking::where('user_id', $userId)
-                ->whereIn('kind', PlayerStatRankingKind::beatenCases())
-                ->delete();
+            if (!empty($rowIdsToDelete)) {
+                PlayerStatRanking::whereIn('id', $rowIdsToDelete)->delete();
+                $hasChanges = true;
+            }
 
-            if (!empty($expectedRows)) {
+            $rowsToInsert = array_diff_key($expectedRows, $keptKeys);
+            if (!empty($rowsToInsert)) {
                 $now = now();
                 PlayerStatRanking::insert(array_map(
                     fn (array $row) => $row + ['created_at' => $now],
-                    array_values($expectedRows),
+                    array_values($rowsToInsert),
                 ));
+                $hasChanges = true;
             }
 
-            return true;
+            return $hasChanges;
         }, attempts: 3);
     }
 
@@ -91,27 +117,6 @@ class SyncPlayerBeatenGamesRankingsAction
         }
 
         return $rows;
-    }
-
-    /**
-     * @param Collection<int, PlayerStatRanking> $storedRows
-     * @param array<string, array<string, mixed>> $expectedRows
-     */
-    private function matchesStoredRows(Collection $storedRows, array $expectedRows): bool
-    {
-        $keyedStoredRows = $storedRows->mapWithKeys(fn (PlayerStatRanking $row) => [
-            $this->rowKey($row->system_id, $row->kind->value) => [
-                'user_id' => $row->user_id,
-                'system_id' => $row->system_id,
-                'kind' => $row->kind->value,
-                'total' => $row->total,
-                'last_game_id' => $row->last_game_id,
-                'last_affected_at' => $row->last_affected_at?->toDateTimeString(),
-            ],
-        ])->all();
-
-        // Comparing counts detects duplicate stored rows that would otherwise collapse into a single key.
-        return $storedRows->count() === count($expectedRows) && $keyedStoredRows == $expectedRows;
     }
 
     private function rowKey(?int $systemId, string $kind): string

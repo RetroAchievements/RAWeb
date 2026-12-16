@@ -207,6 +207,8 @@ class UpdatePlayerBeatenGamesStatsAction
             }
 
             // Sync leaderboard rows in the same transaction to retry both writes together on deadlock.
+            // Do not run a non-locking read before the sync. The sync must take the ranking lock before
+            // starting its stats snapshot.
             app()->make(SyncPlayerBeatenGamesRankingsAction::class)->execute($user->id);
         }, attempts: 3);
 

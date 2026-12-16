@@ -80,6 +80,87 @@ it('given a player has no remaining beaten stats, deletes their stale ranking ro
     expect(PlayerStatRanking::where('user_id', $user->id)->exists())->toBeFalse();
 });
 
+it('given a player beats a game on a new system, updates changed rows in place and leaves unchanged rows untouched', function () {
+    // Arrange
+    $user = User::factory()->create();
+    $firstSystem = System::factory()->create();
+    $secondSystem = System::factory()->create();
+    $firstGame = Game::factory()->create(['system_id' => $firstSystem->id]);
+    $secondGame = Game::factory()->create(['system_id' => $secondSystem->id]);
+
+    $overallRetailStat = PlayerStat::factory()->create([
+        'user_id' => $user->id, 'system_id' => null, 'last_game_id' => $firstGame->id,
+        'type' => PlayerStatType::GamesBeatenHardcoreRetail, 'value' => 3, 'stat_updated_at' => Carbon::parse('2026-01-05 10:00:00'),
+    ]);
+    PlayerStat::factory()->create([
+        'user_id' => $user->id, 'system_id' => $firstSystem->id, 'last_game_id' => $firstGame->id,
+        'type' => PlayerStatType::GamesBeatenHardcoreRetail, 'value' => 3, 'stat_updated_at' => Carbon::parse('2026-01-05 10:00:00'),
+    ]);
+    (new SyncPlayerBeatenGamesRankingsAction())->execute($user->id);
+    $originalRowIdsByKey = PlayerStatRanking::where('user_id', $user->id)->get()
+        ->mapWithKeys(fn ($row) => [($row->system_id ?? 'overall') . ':' . $row->kind->value => $row->id]);
+
+    $overallRetailStat->update([
+        'value' => 4, 'last_game_id' => $secondGame->id, 'stat_updated_at' => Carbon::parse('2026-01-09 10:00:00'),
+    ]);
+    PlayerStat::factory()->create([
+        'user_id' => $user->id, 'system_id' => $secondSystem->id, 'last_game_id' => $secondGame->id,
+        'type' => PlayerStatType::GamesBeatenHardcoreRetail, 'value' => 1, 'stat_updated_at' => Carbon::parse('2026-01-09 10:00:00'),
+    ]);
+
+    // Act
+    $hasUpdatedRankings = (new SyncPlayerBeatenGamesRankingsAction())->execute($user->id);
+
+    // Assert
+    expect($hasUpdatedRankings)->toBeTrue();
+    expect(PlayerStatRanking::where('user_id', $user->id)->count())->toEqual(6);
+
+    $rows = PlayerStatRanking::where('user_id', $user->id)->get()
+        ->keyBy(fn ($row) => ($row->system_id ?? 'overall') . ':' . $row->kind->value);
+
+    foreach ($originalRowIdsByKey as $key => $originalRowId) {
+        expect($rows->get($key)->id)->toEqual($originalRowId);
+    }
+
+    $overallRetailBeaten = $rows->get('overall:' . PlayerStatRankingKind::RetailBeaten->value);
+    expect($overallRetailBeaten->total)->toEqual(4);
+    expect($overallRetailBeaten->last_game_id)->toEqual($secondGame->id);
+    expect($overallRetailBeaten->last_affected_at->toDateTimeString())->toEqual('2026-01-09 10:00:00');
+
+    $firstSystemRetailBeaten = $rows->get($firstSystem->id . ':' . PlayerStatRankingKind::RetailBeaten->value);
+    expect($firstSystemRetailBeaten->total)->toEqual(3);
+    expect($firstSystemRetailBeaten->last_game_id)->toEqual($firstGame->id);
+
+    expect($rows->get($secondSystem->id . ':' . PlayerStatRankingKind::RetailBeaten->value)->total)->toEqual(1);
+    expect($rows->get($secondSystem->id . ':' . PlayerStatRankingKind::AllBeaten->value)->total)->toEqual(1);
+});
+
+it('given duplicate stored rows for one leaderboard, keeps the oldest row and deletes any copies', function () {
+    // Arrange
+    $user = User::factory()->create();
+    $game = Game::factory()->create();
+    PlayerStat::factory()->create([
+        'user_id' => $user->id, 'system_id' => null, 'last_game_id' => $game->id,
+        'type' => PlayerStatType::GamesBeatenHardcoreRetail, 'value' => 3, 'stat_updated_at' => Carbon::parse('2026-01-05 10:00:00'),
+    ]);
+
+    $matchingRowValues = [
+        'user_id' => $user->id, 'system_id' => null, 'total' => 3,
+        'last_game_id' => $game->id, 'last_affected_at' => Carbon::parse('2026-01-05 10:00:00'),
+    ];
+    $originalRetailRow = PlayerStatRanking::factory()->create([...$matchingRowValues, 'kind' => PlayerStatRankingKind::RetailBeaten]);
+    $allBeatenRow = PlayerStatRanking::factory()->create([...$matchingRowValues, 'kind' => PlayerStatRankingKind::AllBeaten]);
+    PlayerStatRanking::factory()->count(2)->create([...$matchingRowValues, 'kind' => PlayerStatRankingKind::RetailBeaten]);
+
+    // Act
+    $hasUpdatedRankings = (new SyncPlayerBeatenGamesRankingsAction())->execute($user->id);
+
+    // Assert
+    expect($hasUpdatedRankings)->toBeTrue();
+    expect(PlayerStatRanking::where('user_id', $user->id)->pluck('id')->sort()->values()->all())
+        ->toEqual([$originalRetailRow->id, $allBeatenRow->id]);
+});
+
 it('given beaten awards on a homebrew system, omits the retail row and excludes retail from the all-beaten total', function () {
     // Arrange
     $user = User::factory()->create();
