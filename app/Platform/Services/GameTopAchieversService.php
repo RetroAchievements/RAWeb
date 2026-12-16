@@ -38,21 +38,6 @@ class GameTopAchieversService
             });
     }
 
-    public function numBeatenCasual(): int
-    {
-        return $this->baseQuery()
-            ->whereNotNull('beaten_at')
-            ->whereNull('beaten_hardcore_at')
-            ->count();
-    }
-
-    public function numBeaten(): int
-    {
-        return $this->baseQuery()
-            ->whereNotNull('beaten_hardcore_at')
-            ->count();
-    }
-
     public function numCompletions(): int
     {
         if ($this->masteryAchievements > 0) {
@@ -189,15 +174,11 @@ class GameTopAchieversService
 
         $numMasteries = $this->numMasteries();
         $numCompletions = $this->numCompletions();
-        $numBeaten = $this->numBeaten();
-        $numBeatenCasual = $this->numBeatenCasual();
         if ($numMasteries < 10) {
             return [
                 $numMasteries,
                 $this->convertPlayerGames($this->highestPointEarners()),
                 $numCompletions,
-                $numBeaten,
-                $numBeatenCasual,
             ];
         }
 
@@ -205,8 +186,6 @@ class GameTopAchieversService
             $numMasteries,
             $this->convertPlayerGames($this->recentMasteries()),
             $numCompletions,
-            $numBeaten,
-            $numBeatenCasual,
         ];
 
         // only cache the result if the masters list is full.
