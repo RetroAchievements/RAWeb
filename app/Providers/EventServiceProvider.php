@@ -8,6 +8,7 @@ use App\Events\UserDeleted;
 use App\Listeners\SendUserRegistrationNotification;
 use App\Models\AchievementComment;
 use App\Models\Comment;
+use App\Models\Event;
 use App\Models\EventAchievement;
 use App\Models\ForumTopicComment;
 use App\Models\Game;
@@ -23,6 +24,7 @@ use App\Models\UserComment;
 use App\Models\UserRelation;
 use App\Observers\CommentObserver;
 use App\Observers\EventAchievementObserver;
+use App\Observers\EventObserver;
 use App\Observers\ForumTopicCommentObserver;
 use App\Observers\GameAchievementSetObserver;
 use App\Observers\GameObserver;
@@ -98,6 +100,7 @@ class EventServiceProvider extends ServiceProvider
         }
         ForumTopicComment::observe(ForumTopicCommentObserver::class);
 
+        Event::observe(EventObserver::class);
         EventAchievement::observe(EventAchievementObserver::class);
 
         Game::observe(GameObserver::class);
