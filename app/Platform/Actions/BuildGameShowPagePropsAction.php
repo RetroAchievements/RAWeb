@@ -12,7 +12,6 @@ use App\Community\Enums\SubscriptionSubjectType;
 use App\Community\Enums\UserGameListType;
 use App\Community\Services\SubscriptionService;
 use App\Data\UserPermissionsData;
-use App\Models\Achievement;
 use App\Models\Event;
 use App\Models\EventAchievement;
 use App\Models\Game;
@@ -66,7 +65,7 @@ class BuildGameShowPagePropsAction
         protected LoadGameRecentPlayersAction $loadGameRecentPlayersAction,
         protected LoadGameTopAchieversAction $loadGameTopAchieversAction,
         protected ProcessGameReleasesForViewAction $processGameReleasesForViewAction,
-        protected ResolveBackingGameForAchievementSetAction $resolveBackingGameForAchievementSetAction,
+        protected ResolveBackingGameForGamePageAction $resolveBackingGameForGamePageAction,
         protected ResolveHashesForAchievementSetAction $resolveHashesForAchievementSetAction,
     ) {
     }
@@ -79,26 +78,16 @@ class BuildGameShowPagePropsAction
         GamePageListView $initialView = GamePageListView::Achievements,
         ?GamePageListSort $initialSort = null,
     ): GameShowPagePropsData {
-        // The backing game is the legacy game that backs the target achievement set.
-        // For core sets, this will be $game->id. For subsets, it'll be a different ID.
-        $backingGameId = $targetAchievementSet !== null
-            ? $this->resolveBackingGameForAchievementSetAction->execute($targetAchievementSet->achievement_set_id)
-            : null;
+        $backingGame = $this->resolveBackingGameForGamePageAction->execute($game, $targetAchievementSet);
 
-        if ($backingGameId && $backingGameId !== $game->id) {
-            $backingGame = Game::find($backingGameId);
-
-            // These relationships are already eager-loaded for $game but not for a different backing game.
+        // These relationships are already eager-loaded for $game but not for a different backing game.
+        if ($backingGame->isNot($game)) {
             $backingGame->load([
                 'achievementSetClaims' => function ($query) {
                     $query->whereIn('status', [ClaimStatus::Active, ClaimStatus::InReview])
                         ->with('user');
                 },
-                'leaderboards' => function ($query) {
-                    $query->where('order_column', '>=', 0)
-                        ->orderBy('order_column')
-                        ->with(['topEntry.user']);
-                },
+                'leaderboards' => fn ($query) => $query->forGamePage(),
                 'visibleComments' => function ($query) {
                     $query->latest('created_at')
                         ->limit(20)
@@ -107,8 +96,6 @@ class BuildGameShowPagePropsAction
                         }]);
                 },
             ]);
-        } else {
-            $backingGame = $game;
         }
 
         [$numMasters, $topAchievers, $numCompletions, $numBeaten, $numBeatenCasual] =
@@ -239,13 +226,20 @@ class BuildGameShowPagePropsAction
 
         // Pre-calculate once so both allLeaderboards and featuredLeaderboards share the same data.
         [$userLeaderboardEntries, $userLeaderboardRanks] = $this->gameLeaderboardService->getUserLeaderboardData($backingGame, $user);
+        $buildAllLeaderboards = fn () => $this->gameLeaderboardService->buildLeaderboards(
+            $backingGame,
+            $user,
+            $userLeaderboardEntries,
+            $userLeaderboardRanks,
+            showUnpublished: !$isPromoted,
+        );
 
         $propsData = new GameShowPagePropsData(
             achievementSetClaims: $achievementSetClaims,
 
             allLeaderboards: request()->inertia() || $initialView === GamePageListView::Leaderboards
-                ? $this->gameLeaderboardService->buildLeaderboards($backingGame, $user, $userLeaderboardEntries, $userLeaderboardRanks, showUnpublished: request()->boolean('unpublished'))
-                : Lazy::inertiaDeferred(fn () => $this->gameLeaderboardService->buildLeaderboards($backingGame, $user, $userLeaderboardEntries, $userLeaderboardRanks, showUnpublished: request()->boolean('unpublished'))),
+                ? $buildAllLeaderboards()
+                : Lazy::inertiaDeferred($buildAllLeaderboards),
 
             can: UserPermissionsData::fromUser($user, game: $backingGame, claim: $primaryClaim)->include(
                 'createAchievementSetClaims',
@@ -363,16 +357,14 @@ class BuildGameShowPagePropsAction
 
             activeEventAchievements: $this->buildActiveEventAchievements($backingGame, $user),
 
-            numScreenshots: $game->gameScreenshots()->approved()->count(),
-            screenshots: Lazy::inertiaDeferred(fn () => $game->gameScreenshots()
+            screenshots: $game->gameScreenshots()
                 ->approved()
                 ->with('media')
                 ->orderByType()
                 ->orderBy('order_column')
                 ->get()
                 ->map(GameScreenshotData::fromGameScreenshot(...))
-                ->values()
-            ),
+                ->values(),
 
             recentPlayers: $this->loadGameRecentPlayersAction->execute($backingGame),
             recentVisibleComments: Collection::make(array_reverse(CommentData::fromCollection($backingGame->visibleComments))),
