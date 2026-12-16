@@ -11,7 +11,7 @@ class EventObserver
     public function saved(Event $raEvent): void
     {
         if ($raEvent->wasChanged('active_until')) {
-            $raEvent->achievements()->where(function ($query) use($raEvent) {
+            $raEvent->achievements()->where(function ($query) use ($raEvent) {
                 $query->whereNull('active_until');
 
                 $oldDate = $raEvent->getOriginal('active_until');
@@ -23,7 +23,7 @@ class EventObserver
         }
 
         if ($raEvent->wasChanged('active_from')) {
-            $raEvent->achievements()->where(function ($query) use($raEvent) {
+            $raEvent->achievements()->where(function ($query) use ($raEvent) {
                 $query->whereNull('active_from');
 
                 $oldDate = $raEvent->getOriginal('active_from');

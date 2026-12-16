@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Platform\Commands;
 
 use App\Models\Event;
-use App\Models\EventAchievement;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 class BackfillActiveEventAchievementRanges extends Command
 {

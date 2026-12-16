@@ -58,7 +58,7 @@ it('when the event active ranges are set, achievement active ranges are updated'
     foreach ($raEvent->achievements as $achievement) {
         expect($achievement->active_from)->toBeNull();
         expect($achievement->active_until)->toBeNull();
-    };
+    }
 
     // Act
     $from = Carbon::parse('2025-06-11');
@@ -72,7 +72,7 @@ it('when the event active ranges are set, achievement active ranges are updated'
     foreach ($raEvent->achievements as $achievement) {
         expect($achievement->active_from)->toEqual($from);
         expect($achievement->active_until)->toEqual($until);
-    };
+    }
 });
 
 it('when the event active ranges are updated, achievement active ranges are updated', function () {
@@ -90,7 +90,7 @@ it('when the event active ranges are updated, achievement active ranges are upda
     foreach ($raEvent->achievements as $achievement) {
         expect($achievement->active_from)->toEqual($from);
         expect($achievement->active_until)->toEqual($until);
-    };
+    }
 
     // Arrange
     $from3 = $from->clone()->addDays(3);    // 06-14
@@ -126,5 +126,5 @@ it('when the event active ranges are updated, achievement active ranges are upda
             expect($achievement->active_from)->toEqual($newFrom);   // from unchanged, replace
             expect($achievement->active_until)->toEqual($newUntil); // until unchanged, replace
         }
-    };
+    }
 });
