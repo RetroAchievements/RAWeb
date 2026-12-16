@@ -83,6 +83,13 @@ export function useTicketSignalVerdictCopy(
       );
     }
 
+    if (kind === 'reporter-ticket-record') {
+      return t('reporterTicketsFixed', {
+        count: signals.reporterRecord!.fixedCount,
+        finished: signals.reporterRecord!.finishedCount,
+      });
+    }
+
     const duration = formatCoarseDuration(reportedAt, signals.reporterEarnedAt!);
 
     if (kind === 'earned-with-same-logic') {

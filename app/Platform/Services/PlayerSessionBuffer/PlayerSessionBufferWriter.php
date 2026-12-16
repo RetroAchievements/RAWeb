@@ -21,6 +21,12 @@ class PlayerSessionBufferWriter
     private const PRESENCE_CHUNK_SIZE = 100;
 
     /**
+     * Cap the number of (user_id, achievement_set_id) pairs per UPDATE statement.
+     * Each row evaluates the CASE and OR chains linearly, making unbatched queries O(n^2).
+     */
+    private const ACHIEVEMENT_SET_CHUNK_SIZE = 500;
+
+    /**
      * Writes one chunk of buffered sessions. Playtime goes to player_sessions, player_games,
      * and player_achievement_sets in a single MariaDB transaction.
      *
@@ -163,45 +169,66 @@ class PlayerSessionBufferWriter
      */
     private function updatePlayerAchievementSets(array $deltas, string $now): void
     {
-        if (empty($deltas)) {
-            return;
+        $this->incrementUnfinishedAchievementSetPlaytime('casual', $deltas, $now);
+        $this->incrementUnfinishedAchievementSetPlaytime('hardcore', $deltas, $now);
+    }
+
+    /**
+     * Increment playtime for unfinished sets in one mode.
+     *
+     * Matching exact (user_id, achievement_set_id) pairs avoids scanning the user x set
+     * cross product of two IN lists and lets the DB plan one range lookup per pair on
+     * the unique index. Filtering completed rows inside the UPDATE avoids a prior SELECT
+     * while the flush transaction holds locks.
+     *
+     * Under REPEATABLE READ, skipped completed rows and missing-row index gaps stay
+     * locked until commit. Other writers on player_achievement_sets run in autocommit
+     * and wait for the commit without deadlocking.
+     *
+     * @param 'casual'|'hardcore' $mode
+     * @param array<int, array<int, array{casual: int, hardcore: int}>> $deltas keyed by [userId][achievementSetId]
+     */
+    private function incrementUnfinishedAchievementSetPlaytime(string $mode, array $deltas, string $now): void
+    {
+        [$timeColumn, $completedAtColumn] = match ($mode) {
+            'casual' => ['time_taken', 'completed_at'],
+            'hardcore' => ['time_taken_hardcore', 'completed_hardcore_at'],
+        };
+
+        $pairDeltas = [];
+        foreach ($deltas as $userId => $deltaByAchievementSetId) {
+            foreach ($deltaByAchievementSetId as $achievementSetId => $delta) {
+                if ($delta[$mode] > 0) {
+                    $pairDeltas[] = [$userId, $achievementSetId, $delta[$mode]];
+                }
+            }
         }
 
-        $achievementSetIds = array_values(array_unique(array_merge(...array_map('array_keys', array_values($deltas)))));
+        foreach (array_chunk($pairDeltas, self::ACHIEVEMENT_SET_CHUNK_SIZE) as $chunk) {
+            $whereClauses = [];
+            $whereBindings = [];
+            $caseClauses = [];
+            $caseBindings = [];
 
-        $rows = DB::table('player_achievement_sets') // model is intentionally bypassed for performance
-            ->whereIn('user_id', array_keys($deltas))
-            ->whereIn('achievement_set_id', $achievementSetIds)
-            ->get(['id', 'user_id', 'achievement_set_id', 'completed_at', 'completed_hardcore_at']);
+            foreach ($chunk as [$userId, $achievementSetId, $deltaSeconds]) {
+                $whereClauses[] = '(user_id = ? AND achievement_set_id = ?)';
+                array_push($whereBindings, $userId, $achievementSetId);
 
-        $casualById = [];
-        $hardcoreById = [];
-        foreach ($rows as $row) {
-            $delta = $deltas[(int) $row->user_id][(int) $row->achievement_set_id] ?? null;
-            if ($delta === null) {
-                continue;
+                $caseClauses[] = 'WHEN user_id = ? AND achievement_set_id = ? THEN ?';
+                array_push($caseBindings, $userId, $achievementSetId, $deltaSeconds);
             }
 
-            if ($row->completed_at === null && $delta['casual'] > 0) {
-                $casualById[(int) $row->id] = $delta['casual'];
-            }
+            $caseSql = implode(' ', $caseClauses);
+            $whereSql = implode(' OR ', $whereClauses);
 
-            if ($row->completed_hardcore_at === null && $delta['hardcore'] > 0) {
-                $hardcoreById[(int) $row->id] = $delta['hardcore'];
-            }
+            DB::update(
+                "UPDATE player_achievement_sets
+                    SET {$timeColumn} = COALESCE({$timeColumn}, 0) + CASE {$caseSql} ELSE 0 END,
+                        updated_at = ?
+                    WHERE {$completedAtColumn} IS NULL AND ({$whereSql})",
+                [...$caseBindings, $now, ...$whereBindings],
+            );
         }
-
-        $ids = array_keys($casualById + $hardcoreById);
-        if (empty($ids)) {
-            return;
-        }
-
-        BulkUpdate::table('player_achievement_sets')
-            ->whereIds($ids)
-            ->incrementById('time_taken', $casualById)
-            ->incrementById('time_taken_hardcore', $hardcoreById)
-            ->touch($now)
-            ->execute();
     }
 
     /**

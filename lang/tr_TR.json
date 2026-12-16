@@ -1888,5 +1888,7 @@
     "playersUnlockedBeforeReport_one": "{{count, number}} players unlocked this achievement in the {{duration}} before the report.",
     "playersUnlockedBeforeReport_other": "{{count, number}} players unlocked this achievement in the {{duration}} before the report.",
     "playersUnlockedSinceLogicChange_one": "{{count, number}} players unlocked this achievement since its logic was last updated, {{duration}} before the report.",
-    "playersUnlockedSinceLogicChange_other": "{{count, number}} players unlocked this achievement since its logic was last updated, {{duration}} before the report."
+    "playersUnlockedSinceLogicChange_other": "{{count, number}} players unlocked this achievement since its logic was last updated, {{duration}} before the report.",
+    "reporterTicketsFixed_one": "{{count, number}} of this reporter's {{finished, number}} past tickets was fixed.",
+    "reporterTicketsFixed_other": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed."
 }
