@@ -123,7 +123,7 @@ _Replace `username@gmail.com` with your email address and `username` with your g
 
 ```
 $ sudo apt update
-$ sudo apt install git
+$ sudo apt install -y git
 $ git config --global credential.helper store
 $ git config --global user.email username@gmail.com
 $ git config --global user.name username
@@ -134,9 +134,8 @@ $ git config --global user.name username
 ```
 $ sudo groupadd docker
 $ sudo usermod -aG docker $(whoami)
-$ newgrp docker
 $ sudo apt-get update
-$ sudo apt-get install ca-certificates curl gnupg
+$ sudo apt-get install -y ca-certificates curl gnupg
 $ sudo install -m 0755 -d /etc/apt/keyrings
 $ curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 $ sudo chmod a+r /etc/apt/keyrings/docker.gpg
@@ -145,7 +144,7 @@ $ echo \
   "$(. /etc/os-release && echo "$VERSION_CODENAME")" stable" | \
   sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 $ sudo apt-get update
-$ sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+$ sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 $ sudo systemctl enable docker
 $ sudo systemctl status docker
 ```
@@ -184,6 +183,12 @@ $ git config --global --add safe.directory /home/username/source/RAWeb
 
 This prevents a "dubious ownership" warning after sail installs all its stuff
 
+```
+$ cp .env.example .env
+```
+
+This provides default values for the rest of the setup process.
+
 #### Define an alias for sail
 
 Open the `.bash_aliases` file:
@@ -205,11 +210,24 @@ Reload it to pick up the change.
 $ . ~/.bashrc
 ```
 
+#### Ensure the sail user is your local user
+
+```
+$ id -u
+$ id -g
+```
+
+If those values are anything other than 1000, add these two lines to the .env file (I typically put them in the APPLICATION section). The values come from the `id -u` and `id -g` commands.
+
+```
+WWWUSER=1000
+WWWGROUP=1000
+```
+
 #### Setup local installation
 
 ```
-$ cp .env.example .env
-$ sudo apt install npm
+$ sudo apt install -y npm
 $ sudo npm install -g pnpm
 $ sudo apt-get update
 $ sudo apt-get -y install lsb-release ca-certificates curl
@@ -218,27 +236,41 @@ $ sudo dpkg -i /tmp/debsuryorg-archive-keyring.deb
 $ sudo sh -c 'echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $(lsb_release -sc) main" > /etc/apt/sources.list.d/php.list'
 $ sudo apt-get update
 $ sudo apt dist-upgrade -y
-$ sudo apt install php8.5 php8.5-curl php8.5-dom php8.5-gmp php8.5-intl php8.5-zip php8.5-sqlite3 php8.5-mbstring php8.5-mysql php8.5-gd
+$ sudo apt install -y php8.5 php8.5-curl php8.5-dom php8.5-gmp php8.5-intl php8.5-zip php8.5-sqlite3 php8.5-mbstring php8.5-mysql php8.5-gd
 $ sudo update-alternatives --set php /usr/bin/php8.5
 $ curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 $ sudo apt-get install -y nodejs
 $ curl -sS https://getcomposer.org/installer -o /tmp/composer-setup.php
 $ sudo php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer
+$ composer require --dev predis/predis:^3.8
 $ composer update
 $ composer install
 $ composer setup
 $ sail up -d
 $ sail artisan ra:storage:link
 $ rm public/fi-build
+$ pnpm self-update 10
 $ pnpm install
 $ pnpm build
-$ sail artisan passport:keys --force
 ```
 
 #### Initialize the database
 
 ```
-$ sudo apt install mariadb-client-core
+$ nano ~/.my.cnf
+```
+
+Add the following lines:
+
+```
+[client]
+skip-ssl
+```
+
+Then run the following commands:
+
+```
+$ sudo apt install -y mariadb-client-core
 $ mysql --port=64010 --host=127.0.0.1 -uroot -pretroachievements
  > CREATE DATABASE `raweb-seeded`;
  > GRANT ALL PRIVILEGES ON `raweb-seeded`.* TO 'retroachievements'@'%';
@@ -274,19 +306,6 @@ $ sail artisan migrate:fresh --seed
 You should be able to access the site now via (http://localhost:64000)
 
 - If the port forwarding is set up correctly, you should also be able to access the site using the same URL from the host machine.
-
-#### Note about running tests
-
-Something about the way sail/docker manages the RAWeb instance causes the log files to be owned by sail and any tests that try to write to the log file will fail with a permissions error.
-A similar thing also happens with temporary image uploads.
-To fix permissions for the tests, run the following command:
-
-```
-sudo chmod 666 ~/source/RAWeb/storage/logs/*.log
-sudo chmod -R 775 ~/source/RAWeb/storage/media-library
-```
-
-This doesn't seem to impact the running docker instance, but frequently needs to be run when alternating back and forth between using the website and running the tests.
 
 ### Install VSCode
 
