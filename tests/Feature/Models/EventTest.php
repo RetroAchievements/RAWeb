@@ -137,19 +137,32 @@ it('when the event active ranges are updated, achievement eligibility is evaluat
     $until = Carbon::parse('2025-07-17');
     $raEvent = EventTestHelpers::createEvent($from, $until);
 
-    $player = User::factory()->create();
+    $player1 = User::factory()->create();
+    $player2 = User::factory()->create();
     $achievement3 = $raEvent->achievements->get(2);
     $achievement3->load(['sourceAchievement', 'achievement']);
 
     // Unlock occurred after old until, but will be before new until
     $unlockDate = Carbon::parse('2025-07-17 14:10:11');
-    $this->addHardcoreUnlock($player, $achievement3->sourceAchievement, $unlockDate);
-    $this->assertDoesNotHaveHardcoreUnlock($player, $achievement3->achievement);
+    $this->addHardcoreUnlock($player1, $achievement3->sourceAchievement, $unlockDate);
+    $this->assertDoesNotHaveHardcoreUnlock($player1, $achievement3->achievement);
+
+    // Unlock occurred after new until
+    $unlockDate = Carbon::parse('2025-07-18 08:55:34');
+    $this->addHardcoreUnlock($player2, $achievement3->sourceAchievement, $unlockDate);
+    $this->assertDoesNotHaveHardcoreUnlock($player2, $achievement3->achievement);
 
     // Act
     $until = Carbon::parse('2025-07-18');
     $raEvent->active_until = $until;
     $raEvent->save();
 
-    $this->assertHasHardcoreUnlock($player, $achievement3->achievement);
+    $this->assertHasHardcoreUnlock($player1, $achievement3->achievement);
+    $this->assertDoesNotHaveHardcoreUnlock($player2, $achievement3->achievement);
+
+    $raEvent->active_until = null;
+    $raEvent->save();
+
+    $this->assertHasHardcoreUnlock($player1, $achievement3->achievement);
+    $this->assertHasHardcoreUnlock($player2, $achievement3->achievement);
 });
