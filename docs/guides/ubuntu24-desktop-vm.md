@@ -242,7 +242,6 @@ $ curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 $ sudo apt-get install -y nodejs
 $ curl -sS https://getcomposer.org/installer -o /tmp/composer-setup.php
 $ sudo php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer
-$ composer require --dev predis/predis:^3.8
 $ composer update
 $ composer install
 $ composer setup
