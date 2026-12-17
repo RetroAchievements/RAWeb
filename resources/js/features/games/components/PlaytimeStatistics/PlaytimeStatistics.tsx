@@ -14,8 +14,6 @@ export const PlaytimeStatistics: FC = () => {
   const {
     backingGame,
     game,
-    numCompletions,
-    numMasters,
     targetAchievementSetPlayersHardcore,
     targetAchievementSetPlayersTotal,
   } = usePageProps<App.Platform.Data.GameShowPageProps>();
@@ -41,6 +39,8 @@ export const PlaytimeStatistics: FC = () => {
   const playersTotal = targetAchievementSetPlayersTotal ?? game.playersTotal!;
   const totalPlayers =
     currentMode === 'hardcore' ? playersHardcore : playersTotal - playersHardcore;
+  const timesCompleted =
+    currentMode === 'hardcore' ? achievementSet.timesCompletedHardcore : achievementSet.timesCompleted;
 
   const handleValueChange = (val?: PlayMode) => {
     if (!val) {
@@ -122,18 +122,14 @@ export const PlaytimeStatistics: FC = () => {
           iconContainerClassName={
             currentMode === 'hardcore' ? 'bg-amber-500/20' : 'bg-neutral-50/30 light:bg-neutral-300'
           }
-          rowPlayers={currentMode === 'hardcore' ? numMasters : numCompletions}
+          rowPlayers={timesCompleted}
           rowSeconds={
             currentMode === 'hardcore'
               ? achievementSet.medianTimeToCompleteHardcore
               : achievementSet.medianTimeToComplete
           }
           totalPlayers={totalPlayers}
-          totalSamples={
-            currentMode === 'hardcore'
-              ? achievementSet.timesCompletedHardcore
-              : achievementSet.timesCompleted
-          }
+          totalSamples={timesCompleted}
         />
 
         {achievementSet.achievementsFirstPublishedAt ? (

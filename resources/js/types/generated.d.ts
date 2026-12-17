@@ -931,7 +931,6 @@ featuredLeaderboards?: Array<App.Platform.Data.Leaderboard>;
 allLeaderboards?: Array<App.Platform.Data.Leaderboard>;
 numComments: number;
 numCompatibleHashes: number;
-numCompletions: number;
 numInterestedDevelopers: number | null;
 numLeaderboards: number;
 numMasters: number;
