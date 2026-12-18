@@ -123,36 +123,58 @@ describe('core set', function () {
         $this->assertEquals(2, $achievementSet->players_hardcore);
     });
 
-    test('can refresh achievement percentages from stored unlock counts without recounting player achievements', function () {
+    test('given stored counts changed after loading the game model, reconciles to the actual player counts', function () {
         $game = UpdateGamePlayerCountActionTestHelpers::createGame();
-        $achievement = Achievement::factory()->promoted()->create([
-            'game_id' => $game->id,
-            'points' => 5,
-            'unlocks_total' => 1,
-            'unlocks_hardcore' => 1,
-            'unlock_percentage' => 1.0,
-            'unlock_hardcore_percentage' => 1.0,
-        ]);
-
+        UpdateGamePlayerCountActionTestHelpers::addPlayers($game, 3, false);
         UpdateGamePlayerCountActionTestHelpers::addPlayers($game, 2, true);
+        $game->forceFill(['players_total' => 5, 'players_hardcore' => 2])->save();
+        DB::table('games')->where('id', $game->id)->update(['players_total' => 9, 'players_hardcore' => 4]);
 
-        $queries = [];
-        DB::listen(function (QueryExecuted $query) use (&$queries): void {
-            $queries[] = $query->sql;
-        });
+        $hasPlayerCountChanged = (new UpdateGamePlayerCountAction())->execute($game);
 
-        (new UpdateGamePlayerCountAction())->execute($game, shouldRecalculateAchievementUnlockCounts: false);
+        expect($hasPlayerCountChanged)->toBeTrue();
+        expect($game->players_total)->toEqual(5);
+        expect($game->players_hardcore)->toEqual(2);
 
-        $achievement->refresh();
-        $this->assertEquals(1, $achievement->unlocks_total);
-        $this->assertEquals(1, $achievement->unlocks_hardcore);
-        $this->assertEquals(0.5, $achievement->unlock_percentage);
-        $this->assertEquals(0.5, $achievement->unlock_hardcore_percentage);
+        $game->refresh();
+        expect($game->players_total)->toEqual(5);
+        expect($game->players_hardcore)->toEqual(2);
 
-        $wasPlayerAchievementsQueried = collect($queries)
-            ->contains(fn (string $sql): bool => str_contains($sql, 'player_achievements'));
+        $achievementSet = $game->gameAchievementSets()->core()->first()->achievementSet;
+        expect($achievementSet->players_total)->toEqual(5);
+        expect($achievementSet->players_hardcore)->toEqual(2);
+    });
 
-        $this->assertFalse($wasPlayerAchievementsQueried);
+    test('given accurate game counts and stale core set counts, syncs the base achievement set', function () {
+        $game = UpdateGamePlayerCountActionTestHelpers::createGame();
+        UpdateGamePlayerCountActionTestHelpers::addPlayers($game, 3, false);
+        UpdateGamePlayerCountActionTestHelpers::addPlayers($game, 2, true);
+        $game->forceFill(['players_total' => 5, 'players_hardcore' => 2])->save();
+
+        $hasPlayerCountChanged = (new UpdateGamePlayerCountAction())->execute($game);
+
+        expect($hasPlayerCountChanged)->toBeFalse();
+
+        $achievementSet = $game->gameAchievementSets()->core()->first()->achievementSet;
+        expect($achievementSet->players_total)->toEqual(5);
+        expect($achievementSet->players_hardcore)->toEqual(2);
+    });
+
+    test('given game and base set counts are already accurate, returns false without recalculating achievement metrics', function () {
+        $game = UpdateGamePlayerCountActionTestHelpers::createGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id, 'points' => 5]);
+        UpdateGamePlayerCountActionTestHelpers::addPlayers($game, 3, false);
+        UpdateGamePlayerCountActionTestHelpers::addPlayers($game, 2, true);
+        $game->forceFill(['players_total' => 5, 'players_hardcore' => 2])->save();
+        $game->gameAchievementSets()->core()->first()->achievementSet
+            ->forceFill(['players_total' => 5, 'players_hardcore' => 2])
+            ->save();
+        DB::table('achievements')->where('id', $achievement->id)->update(['unlock_percentage' => 0.25]);
+
+        $hasPlayerCountChanged = (new UpdateGamePlayerCountAction())->execute($game);
+
+        expect($hasPlayerCountChanged)->toBeFalse();
+        expect($achievement->fresh()->unlock_percentage)->toEqual(0.25);
     });
 
     test('does not overwrite fresher achievement metrics from a stale stored-count snapshot', function () {

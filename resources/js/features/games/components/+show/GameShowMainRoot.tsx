@@ -19,7 +19,6 @@ export const GameShowMainRoot: FC = () => {
     game,
     hasMatureContent,
     isViewingPublishedAchievements,
-    numScreenshots,
     playerGameProgressionAwards,
     playerAchievementSets,
     screenshots,
@@ -54,7 +53,6 @@ export const GameShowMainRoot: FC = () => {
         imageTitleDimensions={game.imageTitleDimensions}
         imageTitleUrl={game.imageTitleUrl!}
         isPixelated={!game.system!.supportsUpscaledScreenshots}
-        numScreenshots={numScreenshots}
         screenshots={screenshots}
       />
 

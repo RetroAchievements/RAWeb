@@ -13,8 +13,8 @@ use App\Models\PlayerGame;
 use App\Platform\Enums\AchievementSetType;
 use App\Platform\Enums\AchievementType;
 use App\Platform\Events\PlayerGameMetricsUpdated;
+use App\Platform\Jobs\UpdateGameAchievementsMetricsJob;
 use App\Platform\Jobs\UpdateGameBeatenMetricsJob;
-use App\Platform\Jobs\UpdateGamePlayerCountJob;
 use App\Platform\Services\PlayerGameActivityService;
 use App\Platform\Services\PlayerSessionBuffer\PlayerSessionBufferService;
 use ErrorException;
@@ -87,7 +87,6 @@ class UpdatePlayerGameMetricsAction
         $achievementsUnlockedHardcore = $achievementsUnlocked->filter(fn (Achievement $achievement) => $achievement->pivot->unlocked_hardcore_at !== null);
 
         // process each set
-        $possiblePlayerCountChangeGameIds = [];
         foreach ($gameAchievementSets as $gameAchievementSet) {
             $achievementSet = $gameAchievementSet->achievementSet;
             $setAchievementIds = $achievementSet->achievements->pluck('id');
@@ -122,16 +121,6 @@ class UpdatePlayerGameMetricsAction
             $playerAchievementSet->points = $setAchievementsUnlocked->sum('points');
             $playerAchievementSet->points_hardcore = $setAchievementsUnlockedHardcore->sum('points');
             $playerAchievementSet->points_weighted = $setAchievementsUnlockedHardcore->sum('points_weighted');
-
-            // if the player went from 0 unlocks to non-zero unlocks, they're considered a player for the set.
-            // similarly, if they went from non-zero unlocks to zero unlocks, they're no longer considered a
-            // player for the set. in both cases, we need to update the game player count
-            if (($playerAchievementSet->achievements_unlocked > 0 && $playerAchievementSet->getOriginal('achievements_unlocked') < 1)
-                || ($playerAchievementSet->achievements_unlocked_hardcore > 0 && $playerAchievementSet->getOriginal('achievements_unlocked_hardcore') < 1)
-                || ($playerAchievementSet->achievements_unlocked < 1 && $playerAchievementSet->getOriginal('achievements_unlocked') > 0)
-                || ($playerAchievementSet->achievements_unlocked_hardcore < 1 && $playerAchievementSet->getOriginal('achievements_unlocked_hardcore') > 0)) {
-                $possiblePlayerCountChangeGameIds[] = $gameAchievementSet->game_id;
-            }
 
             $summary = $activityService->getAchievementSetMetrics($achievementSet);
             $playerAchievementSet->time_taken = $summary['achievementPlaytimeCasual'] ?? 0;
@@ -197,6 +186,9 @@ class UpdatePlayerGameMetricsAction
         $playerGame->time_to_beat_hardcore = $beatSummary['beatPlaytimeHardcore'];
         $beatenChanged = $playerGame->isDirty(['time_to_beat', 'time_to_beat_hardcore']);
 
+        // persist unlock counts before saving the model to detect zero-crossings under a row lock
+        $hasPlayerCountChanged = app()->make(UpdatePlayerGameUnlockCountsAction::class)->execute($playerGame);
+
         $playerGame->save();
 
         if (!$silent) {
@@ -207,12 +199,14 @@ class UpdatePlayerGameMetricsAction
             dispatch(new UpdateGameBeatenMetricsJob($game->id))->onQueue('game-beaten-metrics');
         }
 
-        foreach ($possiblePlayerCountChangeGameIds as $gameId) {
-            dispatch(new UpdateGamePlayerCountJob(
-                $gameId,
+        if ($hasPlayerCountChanged) {
+            // delay to batch concurrent bursts and let the individual unlock metrics job run first
+            dispatch(new UpdateGameAchievementsMetricsJob(
+                $game->id,
                 shouldRecalculateAchievementUnlockCounts: $shouldRecalculateAchievementUnlockCounts
             ))
-                ->onQueue('game-player-count');
+                ->onQueue('game-player-count')
+                ->delay(now()->addSeconds(60));
         }
 
         app()->make(RevalidateAchievementSetBadgeEligibilityAction::class)->execute($playerGame);

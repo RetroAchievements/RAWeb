@@ -26,11 +26,11 @@ class FakeAttachmentStorage extends AttachmentStorage
     /**
      * Simulates a browser upload to a signed URL.
      */
-    public function putObject(string $key, int $sizeBytes): void
+    public function putObject(string $key, int $sizeBytes, ?string $contents = null): void
     {
         $this->objects[$key] = [
             'sizeBytes' => $sizeBytes,
-            'etag' => '"' . md5($key . $sizeBytes) . '"',
+            'etag' => '"' . md5($contents ?? ($key . $sizeBytes)) . '"',
             'fileName' => null,
         ];
     }

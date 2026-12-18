@@ -18,6 +18,7 @@ describe('Component: TicketShowRoot', () => {
         can: {},
         comments: [],
         changelog: [],
+        attachments: [],
         relatedTickets: [],
         achievement: createAchievement(),
         ticket: createTicketListEntry({ state: 'open', ticketableType: 'achievement' }),
@@ -36,6 +37,7 @@ describe('Component: TicketShowRoot', () => {
         can: {},
         comments: [],
         changelog: [],
+        attachments: [],
         relatedTickets: [],
         siblingResolvedTicketCount: 0,
         siblingUnresolvedTicketCount: 3,
@@ -66,6 +68,7 @@ describe('Component: TicketShowRoot', () => {
         can: {},
         comments: [],
         changelog: [],
+        attachments: [],
         relatedTickets: [],
         leaderboard: createLeaderboard({ format: 'SCORE', rankAsc: true }),
         ticket: createTicketListEntry({
