@@ -57,7 +57,6 @@ describe('Component: PlayableMainMedia', () => {
         imageIngameUrl="https://example.com/ingame.jpg"
         imageTitleDimensions={{ width: 256, height: 384 }}
         imageIngameDimensions={{ width: 256, height: 192 }}
-        numScreenshots={2}
         screenshots={[
           createGameScreenshot({ id: 1, type: 'title' }),
           createGameScreenshot({ id: 2, type: 'ingame' }),
@@ -84,7 +83,6 @@ describe('Component: PlayableMainMedia', () => {
         imageIngameUrl="https://example.com/ingame.jpg"
         imageTitleDimensions={null}
         imageIngameDimensions={null}
-        numScreenshots={2}
         screenshots={[
           createGameScreenshot({ id: 1, type: 'title' }),
           createGameScreenshot({ id: 2, type: 'ingame' }),
@@ -178,7 +176,7 @@ describe('Component: PlayableMainMedia', () => {
     expect(ingameImage).not.toHaveStyle({ aspectRatio: `${4 / 3}` });
   });
 
-  it('given numScreenshots is greater than zero, renders images as clickable buttons instead of zoomable images', () => {
+  it('given screenshots, renders images as clickable buttons instead of zoomable images', () => {
     // ARRANGE
     const screenshots = [
       createGameScreenshot({ id: 1, type: 'title' }),
@@ -189,7 +187,6 @@ describe('Component: PlayableMainMedia', () => {
       <PlayableMainMedia
         imageTitleUrl="https://example.com/title.jpg"
         imageIngameUrl="https://example.com/ingame.jpg"
-        numScreenshots={2}
         screenshots={screenshots}
       />,
     );
@@ -199,7 +196,7 @@ describe('Component: PlayableMainMedia', () => {
     expect(buttons).toHaveLength(2);
   });
 
-  it('given numScreenshots is greater than one, shows a count', () => {
+  it('given more than one screenshot, shows a count', () => {
     // ARRANGE
     const screenshots = [
       createGameScreenshot({ id: 1, type: 'title' }),
@@ -211,7 +208,6 @@ describe('Component: PlayableMainMedia', () => {
       <PlayableMainMedia
         imageTitleUrl="https://example.com/title.jpg"
         imageIngameUrl="https://example.com/ingame.jpg"
-        numScreenshots={3}
         screenshots={screenshots}
       />,
     );
@@ -220,36 +216,18 @@ describe('Component: PlayableMainMedia', () => {
     expect(screen.getByText('3')).toBeVisible();
   });
 
-  it('given numScreenshots is exactly one, does not show a count', () => {
+  it('given exactly one screenshot, does not show a count', () => {
     // ARRANGE
     render(
       <PlayableMainMedia
         imageTitleUrl="https://example.com/title.jpg"
         imageIngameUrl="https://example.com/ingame.jpg"
-        numScreenshots={1}
         screenshots={[createGameScreenshot({ id: 1, type: 'ingame' })]}
       />,
     );
 
     // ASSERT
     expect(screen.queryByText('1')).not.toBeInTheDocument();
-  });
-
-  it('given numScreenshots is greater than zero but screenshots have not loaded yet, disables the buttons', () => {
-    // ARRANGE
-    render(
-      <PlayableMainMedia
-        imageTitleUrl="https://example.com/title.jpg"
-        imageIngameUrl="https://example.com/ingame.jpg"
-        numScreenshots={2}
-        screenshots={undefined}
-      />,
-    );
-
-    // ASSERT
-    const buttons = screen.getAllByRole('button');
-    expect(buttons[0]).toBeDisabled();
-    expect(buttons[1]).toBeDisabled();
   });
 
   it('given screenshots do not include a matching type for the clicked image, still opens the gallery without crashing', async () => {
@@ -260,7 +238,6 @@ describe('Component: PlayableMainMedia', () => {
       <PlayableMainMedia
         imageTitleUrl="https://example.com/title.jpg"
         imageIngameUrl="https://example.com/ingame.jpg"
-        numScreenshots={1}
         screenshots={screenshots}
       />,
     );
@@ -285,7 +262,6 @@ describe('Component: PlayableMainMedia', () => {
       <PlayableMainMedia
         imageTitleUrl="https://example.com/title.jpg"
         imageIngameUrl="https://example.com/ingame.jpg"
-        numScreenshots={2}
         screenshots={screenshots}
       />,
     );
@@ -310,7 +286,6 @@ describe('Component: PlayableMainMedia', () => {
       <PlayableMainMedia
         imageTitleUrl="https://example.com/title.jpg"
         imageIngameUrl="https://example.com/ingame.jpg"
-        numScreenshots={2}
         screenshots={screenshots}
       />,
     );
@@ -335,7 +310,6 @@ describe('Component: PlayableMainMedia', () => {
       <PlayableMainMedia
         imageTitleUrl="https://example.com/title.jpg"
         imageIngameUrl="https://example.com/ingame.jpg"
-        numScreenshots={2}
         screenshots={screenshots}
       />,
     );

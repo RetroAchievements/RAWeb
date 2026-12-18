@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Models\UserGameListEntry;
 use App\Platform\Actions\BuildGameInterestedDevelopersDataAction;
 use App\Platform\Actions\BuildGameListAction;
+use App\Platform\Actions\BuildGamePageAllLeaderboardsPropAction;
 use App\Platform\Actions\BuildGameShowPagePropsAction;
 use App\Platform\Actions\GetRandomGameAction;
 use App\Platform\Actions\LoadGameWithRelationsAction;
@@ -37,9 +38,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
+use Inertia\Support\Header;
 
 class GameController extends Controller
 {
+    private const SHOW_PAGE_COMPONENT = 'game/[game]';
+
     public function index(GameListRequest $request): InertiaResponse
     {
         /** @var ?User $user */
@@ -95,6 +99,7 @@ class GameController extends Controller
         Game $game,
         LoadGameWithRelationsAction $loadGameWithRelationsAction,
         BuildGameShowPagePropsAction $buildGameShowPagePropsAction,
+        BuildGamePageAllLeaderboardsPropAction $buildGamePageAllLeaderboardsPropAction,
         ResolveSubsetGameRedirectAction $resolveSubsetRedirectAction,
     ): InertiaResponse|RedirectResponse {
         $this->authorize('view', $game);
@@ -164,6 +169,24 @@ class GameController extends Controller
             }
         }
 
+        // Full page loads defer allLeaderboards to a follow-up partial reload.
+        // Return only that prop instead of loading and building the full game page.
+        $requestedProps = array_values(array_filter(explode(',', (string) $request->header(Header::PARTIAL_ONLY))));
+        $isAllLeaderboardsPartialReload =
+            $request->header(Header::PARTIAL_COMPONENT) === self::SHOW_PAGE_COMPONENT
+            && $requestedProps === ['allLeaderboards'];
+
+        if ($isAllLeaderboardsPartialReload) {
+            return Inertia::render(self::SHOW_PAGE_COMPONENT, [
+                'allLeaderboards' => $buildGamePageAllLeaderboardsPropAction->execute(
+                    $game,
+                    $user,
+                    $targetAchievementSet,
+                    showUnpublished: !$isPromoted,
+                ),
+            ]);
+        }
+
         // Get the initial view from query params.
         $viewParam = $request->query('view');
         $initialView =
@@ -184,7 +207,7 @@ class GameController extends Controller
             $initialSort
         );
 
-        return Inertia::render('game/[game]', $props);
+        return Inertia::render(self::SHOW_PAGE_COMPONENT, $props);
     }
 
     public function destroy(Game $game): void
