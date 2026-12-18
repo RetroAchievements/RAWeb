@@ -201,6 +201,7 @@ class AppServiceProvider extends ServiceProvider
             $schedule->command(CheckForAchievementSetChanges::class)->daily();
             $schedule->command(CheckTicketNegligence::class)->daily();
             $schedule->command(UpdateMinimumEmulatorVersions::class)->daily();
+            $schedule->command(UpdateGamePlayerCount::class, ['--weekly-slice'])->dailyAt('11:00')->withoutOverlapping();
             $schedule->command(SyncPlayerBeatenGamesRankings::class, ['--weekly-slice'])->dailyAt('11:30')->withoutOverlapping();
 
             $schedule->command(DeleteStalePlayerPointsStatsEntries::class)->weekly();
