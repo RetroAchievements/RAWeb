@@ -56,7 +56,7 @@
  *  ?datetime  HighestAwardDate           an ISO8601 timestamp string, or null, for when the HighestAwardKind was granted. requires the 'a' query param to be 1.
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Models\Achievement;
 use App\Models\Game;
 use App\Models\PlayerBadge;
@@ -69,7 +69,7 @@ $input = Validator::validate(Arr::wrap(request()->query()), [
     'u' => ['required', new ValidUserIdentifier()],
 ]);
 
-$targetUser = (new FindUserByIdentifierAction())->execute($input['u']);
+$targetUser = TargetUser::fromRequest(request());
 if (!$targetUser) {
     return response()->json([]);
 }
