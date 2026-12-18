@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Platform\Actions;
 
 use App\Models\PlayerStat;
+use App\Models\PlayerStatRanking;
 use App\Models\System;
 use App\Models\User;
 use App\Platform\Actions\Concerns\CalculatesPlayerPointsStats;
@@ -56,6 +57,7 @@ class UpdatePlayerPointsStatsAction
     private function clearExistingUntrackedStats(User $user): void
     {
         PlayerStat::where('user_id', $user->id)->delete();
+        PlayerStatRanking::where('user_id', $user->id)->delete();
     }
 
     private function upsertAllPlayerPointsStats(

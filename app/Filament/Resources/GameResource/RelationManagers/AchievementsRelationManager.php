@@ -65,7 +65,7 @@ class AchievementsRelationManager extends RelationManager
 
         if ($ownerRecord instanceof Game) {
             // Playtest managers can access games but don't interact with achievements.
-            if ($user->hasRole(Role::PLAYTEST_MANAGER) && !$user->hasAnyRole([Role::DEVELOPER, Role::DEVELOPER_JUNIOR, Role::ARTIST])) {
+            if ($user->hasRole(Role::PLAYTEST_MANAGER) && !$user->hasAnyRole([Role::DEVELOPER, Role::DEVELOPER_JUNIOR, Role::ARTIST, Role::WRITER])) {
                 return false;
             }
 
