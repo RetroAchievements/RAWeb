@@ -127,7 +127,7 @@ From Windows: `\\wsl.localhost\` will take you to a container for each WSL insta
 
 WSL will continue to run in the background until you tell it to stop. 
 
-If you're using VSCode, just closing VSCode does not terminal WSL.
+If you're using VSCode, just closing VSCode does not terminate WSL.
 
 To stop it, in a standard terminal window:
 
