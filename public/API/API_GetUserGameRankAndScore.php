@@ -14,7 +14,7 @@
  *    string?    UserRank         position of user on the game's High Scores list
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Support\Rules\ValidUserIdentifier;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -26,7 +26,7 @@ $input = Validator::validate(Arr::wrap(request()->query()), [
 
 $gameId = (int) $input['g'];
 
-$user = (new FindUserByIdentifierAction())->execute($input['u']);
+$user = TargetUser::fromRequest(request());
 if (!$user) {
     return response()->json([]);
 }

@@ -303,7 +303,7 @@ class UserProfileMeta extends Component
         RankType $rankType = RankType::Hardcore,
         ?int $predefinedRank = null,
     ): array {
-        $rank = $predefinedRank ?? getUserRank($user->username, $rankType);
+        $rank = $predefinedRank ?? getUserRank($user, $rankType);
         $numRankedUsers = countRankedUsers($rankType);
 
         if ($rank === null || $numRankedUsers === 0) {

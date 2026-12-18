@@ -1,5 +1,6 @@
 <?php
 
+use App\Auth\CachedWebApiKeyUserProvider;
 use App\Enums\Permissions;
 use App\Models\PasswordResetToken;
 use App\Models\User;
@@ -81,8 +82,11 @@ function generateAPIKey(string $username): string
 
     $newKey = Str::random(32);
 
+    $oldKey = $user->web_api_key;
     $user->web_api_key = $newKey;
     $user->saveQuietly();
+
+    CachedWebApiKeyUserProvider::forget($oldKey);
 
     return $newKey;
 }

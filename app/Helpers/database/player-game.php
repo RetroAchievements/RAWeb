@@ -6,6 +6,7 @@ use App\Models\Game;
 use App\Models\PlayerGame;
 use App\Models\System;
 use App\Models\User;
+use App\Platform\Actions\CountPlayersAheadInGameAction;
 use App\Platform\Services\GameTopAchieversService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -16,40 +17,36 @@ function getGameRankAndScore(int $gameID, User $user): array
         return [];
     }
 
-    $dateClause = greatestStatement(['pg.last_unlock_hardcore_at', 'pg.last_unlock_at']);
+    $dateClause = greatestStatement(['last_unlock_hardcore_at', 'last_unlock_at']);
 
-    // Rank every tracked player for the game with a window function and then filter
-    // down to the requested user. Unranked users are excluded from the ranking set and
-    // surface a NULL rank instead.
-    $rankClause = "ROW_NUMBER() OVER (ORDER BY pg.points DESC, $dateClause ASC) AS UserRank";
-    $isUserUnranked = $user->unranked_at !== null;
-    if ($isUserUnranked) {
-        $rankClause = "NULL AS UserRank";
+    $playerGame = DB::table('player_games')
+        ->where('game_id', $gameID)
+        ->where('user_id', $user->id)
+        ->select(['points', 'achievements_unlocked', DB::raw("$dateClause AS last_award")])
+        ->first();
+
+    if (!$playerGame) {
+        return [];
     }
 
-    $rankedPlayers = DB::table('player_games as pg')
-        ->select([
-            'ua.username as User',
-            'ua.ulid as ULID',
-            DB::raw($rankClause),
-            'pg.points as TotalScore',
-            DB::raw("$dateClause AS LastAward"),
-        ])
-        ->join('users as ua', 'ua.id', '=', 'pg.user_id')
-        ->where('pg.game_id', $gameID)
-        ->when(!$isUserUnranked, function ($q) {
-            $q->whereNull('ua.unranked_at');
-        })
-        ->groupBy('ua.username')
-        ->orderByDesc('TotalScore')
-        ->orderBy('LastAward');
+    $rank = null;
+    if ($user->unranked_at === null) {
+        // Points are NULL until the player's metrics are first computed. Rank those players as 0 points.
+        $rank = (new CountPlayersAheadInGameAction())->execute(
+            $gameID,
+            (int) $playerGame->points,
+            (int) $playerGame->achievements_unlocked,
+            $playerGame->last_award,
+        ) + 1;
+    }
 
-    return DB::query()
-        ->fromSub($rankedPlayers, 'data')
-        ->where('User', $user->username)
-        ->get()
-        ->map(fn ($row) => (array) $row)
-        ->toArray();
+    return [[
+        'User' => $user->username,
+        'ULID' => $user->ulid,
+        'UserRank' => $rank,
+        'TotalScore' => $playerGame->points,
+        'LastAward' => $playerGame->last_award,
+    ]];
 }
 
 function getUserProgress(User $user, array $gameIDs, int $numRecentAchievements = -1, bool $withGameInfo = false): array

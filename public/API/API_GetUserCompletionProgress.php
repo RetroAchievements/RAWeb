@@ -25,7 +25,7 @@
  *    ?datetime   HighestAwardDate          an ISO8601 timestamp string, or null, for when the HighestAwardKind was granted
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Platform\Services\PlayerProgressionService;
 use App\Support\Rules\ValidUserIdentifier;
 use Illuminate\Support\Arr;
@@ -41,7 +41,7 @@ $input = Validator::validate(Arr::wrap(request()->query()), [
 $offset = $input['o'] ?? 0;
 $count = $input['c'] ?? 100;
 
-$userModel = (new FindUserByIdentifierAction())->execute($input['u']);
+$userModel = TargetUser::fromRequest(request());
 if (!$userModel) {
     return response()->json(['Count' => 0, 'Total' => 0, 'Results' => []]);
 }

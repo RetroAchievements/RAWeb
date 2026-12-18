@@ -46,10 +46,9 @@ function getTopUsersByScore(int $count): array
 /**
  * Gets the points or retro points rank of the user.
  */
-function getUserRank(string $username, RankType $type = RankType::Hardcore): ?int
+function getUserRank(User $user, RankType $type = RankType::Hardcore): ?int
 {
-    $user = User::whereName($username)->first(['id', 'unranked_at']);
-    if ($user === null || $user->unranked_at !== null) {
+    if ($user->unranked_at !== null) {
         return null;
     }
 

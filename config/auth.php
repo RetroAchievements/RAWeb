@@ -45,14 +45,14 @@ return [
 
         'api-token' => [
             'driver' => 'token', // 'sanctum', 'passport',
-            'provider' => 'users',
+            'provider' => 'web-api-key-users',
             'input_key' => 'y',
             'storage_key' => 'web_api_key',
         ],
 
         'api-token-header' => [
             'driver' => 'header-token',
-            'provider' => 'users',
+            'provider' => 'web-api-key-users',
             'input_key' => 'api_key',
             'storage_key' => 'web_api_key',
             'header_name' => 'X-API-Key',
@@ -92,6 +92,11 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
+            'model' => User::class,
+        ],
+
+        'web-api-key-users' => [
+            'driver' => 'cached-web-api-key',
             'model' => User::class,
         ],
     ],
