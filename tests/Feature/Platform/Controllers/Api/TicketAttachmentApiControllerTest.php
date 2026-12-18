@@ -10,12 +10,16 @@ use App\Models\EmulatorUserAgent;
 use App\Models\Game;
 use App\Models\PendingAttachment;
 use App\Models\PlayerSession;
+use App\Models\Role;
 use App\Models\System;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Support\Attachments\AttachmentStorage;
 use Carbon\CarbonInterface;
+use Database\Seeders\RolesTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
+use Spatie\Activitylog\Models\Activity;
 use Tests\Fixtures\FakeAttachmentStorage;
 
 uses(RefreshDatabase::class);
@@ -146,6 +150,41 @@ describe('requestUpload', function () {
         $otherUser = User::factory()->create(['points_hardcore' => 500]);
         Attachment::factory()->forTicket($ticket)->create(['user_id' => $otherUser->id]);
         $this->actingAs($otherUser);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(PendingAttachment::count())->toEqual(0);
+    });
+
+    it('given a non-reporter on a ticket at the attachment limit, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        Attachment::factory()->forTicket($ticket)->count(5)->create();
+        $otherUser = User::factory()->create(['points_hardcore' => 500]);
+        $this->actingAs($otherUser);
+
+        // ACT
+        $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
+            'fileName' => 'game.state',
+            'sizeBytes' => 2048,
+        ]);
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(PendingAttachment::count())->toEqual(0);
+    });
+
+    it('given the reporter on a ticket at the attachment limit, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        Attachment::factory()->forTicket($ticket)->count(5)->create();
+        $this->actingAs($ticket->reporter);
 
         // ACT
         $response = $this->postJson(route('api.ticket.attachment-upload.store', ['ticket' => $ticket]), [
@@ -700,5 +739,135 @@ describe('store', function () {
         $response->assertOk();
         expect($ticket->attachments()->count())->toEqual(1);
         expect($ticket->fresh()->state)->toEqual(TicketState::Resolved);
+    });
+});
+
+describe('destroy', function () {
+    it('deletes the attachment and its stored file in the bucket', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $attachment = Attachment::factory()->forTicket($ticket)->create(['storage_key' => 'attachments/wrong-file']);
+        fakeTicketAttachmentStorage()->putObject('attachments/wrong-file', 4096);
+
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertOk();
+        expect(Attachment::find($attachment->id))->toBeNull();
+        expect(fakeTicketAttachmentStorage()->has('attachments/wrong-file'))->toBeFalse();
+    });
+
+    it('given the stored file cannot be deleted for some reason, still deletes the attachment and reports the exception', function () {
+        // ARRANGE
+        Exceptions::fake();
+
+        app()->instance(AttachmentStorage::class, new class extends FakeAttachmentStorage {
+            public function delete(string $key): void
+            {
+                throw new RuntimeException("Could not delete {$key}.");
+            }
+        });
+
+        $ticket = createAttachableTicket();
+        $attachment = Attachment::factory()->forTicket($ticket)->create();
+
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertOk();
+        expect(Attachment::find($attachment->id))->toBeNull();
+        Exceptions::assertReported(RuntimeException::class);
+    });
+
+    it('given a delete attempt from a user who did not upload the file, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $attachment = Attachment::factory()->forTicket($ticket)->create(['user_id' => User::factory()->create()->id]);
+
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(Attachment::find($attachment->id))->not->toBeNull();
+    });
+
+    it('given a moderator or administrator deletes another users file on a resolved ticket, deletes it and logs who did it', function (string $role) {
+        // ARRANGE
+        $this->seed(RolesTableSeeder::class);
+        $staff = User::factory()->create();
+        $staff->assignRole($role);
+
+        $ticket = createAttachableTicket(['state' => TicketState::Resolved]);
+        $attachment = Attachment::factory()->forTicket($ticket)->create(['storage_key' => 'attachments/off-topic']);
+        fakeTicketAttachmentStorage()->putObject('attachments/off-topic', 4096);
+
+        $this->actingAs($staff);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertOk();
+        expect(Attachment::find($attachment->id))->toBeNull();
+        expect(fakeTicketAttachmentStorage()->has('attachments/off-topic'))->toBeFalse();
+        expect(Activity::where('event', 'deleted')->sole()->causer_id)->toEqual($staff->id);
+    })->with([Role::MODERATOR, Role::ADMINISTRATOR]);
+
+    it('given a delete attempt while the ticket is resolved, responds forbidden', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket(['state' => TicketState::Resolved]);
+        $attachment = Attachment::factory()->forTicket($ticket)->create();
+
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertForbidden();
+        expect(Attachment::find($attachment->id))->not->toBeNull();
+    });
+
+    it('given the attachment actually belongs to some other ticket, responds not found', function () {
+        // ARRANGE
+        $ticket = createAttachableTicket();
+        $otherTicket = createAttachableTicket(['reporter_id' => $ticket->reporter_id]);
+        $attachment = Attachment::factory()->forTicket($otherTicket)->create();
+
+        $this->actingAs($ticket->reporter);
+
+        // ACT
+        $response = $this->deleteJson(route('api.ticket.attachment.destroy', [
+            'ticket' => $ticket,
+            'attachment' => $attachment,
+        ]));
+
+        // ASSERT
+        $response->assertNotFound();
+        expect(Attachment::find($attachment->id))->not->toBeNull();
     });
 });

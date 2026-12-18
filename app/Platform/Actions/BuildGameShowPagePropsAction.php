@@ -98,7 +98,7 @@ class BuildGameShowPagePropsAction
             ]);
         }
 
-        [$numMasters, $topAchievers, $numCompletions, $numBeaten, $numBeatenCasual] =
+        [$numMasters, $topAchievers, $numCompletions] =
             $this->loadGameTopAchieversAction->execute($backingGame);
 
         $playerGame = $user
@@ -348,8 +348,6 @@ class BuildGameShowPagePropsAction
             numComments: $backingGame->visibleComments($user)->count(),
             numCompatibleHashes: $this->getCompatibleHashesCount($game, $targetAchievementSet),
             numCompletions: $numCompletions,
-            numBeaten: $numBeaten,
-            numBeatenCasual: $numBeatenCasual,
             numInterestedDevelopers: $this->getInterestedDevelopersCount($backingGame, $user),
             numLeaderboards: $this->gameLeaderboardService->getCount($backingGame, $isPromoted),
             numMasters: $numMasters,

@@ -330,6 +330,8 @@ class LeaderboardsRelationManager extends RelationManager
 
     public function startEditingDisplayOrders(): void
     {
+        abort_unless($this->canReorderLeaderboards(), 403);
+
         /** @var Game $game */
         $game = $this->getOwnerRecord();
 
@@ -347,6 +349,8 @@ class LeaderboardsRelationManager extends RelationManager
 
     public function saveDisplayOrders(): void
     {
+        abort_unless($this->canReorderLeaderboards(), 403);
+
         /** @var Game $game */
         $game = $this->getOwnerRecord();
 
