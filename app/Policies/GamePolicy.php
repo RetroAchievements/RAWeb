@@ -24,6 +24,7 @@ class GamePolicy
 
             Role::ARTIST,
             Role::MEDIA_EDITOR,
+            Role::WRITER,
 
             Role::EVENT_MANAGER,
             Role::PLAYTEST_MANAGER,
@@ -80,6 +81,7 @@ class GamePolicy
             Role::DEVELOPER_JUNIOR,
 
             Role::ARTIST,
+            Role::WRITER,
 
             Role::EVENT_MANAGER,
             Role::RELEASE_MANAGER,
