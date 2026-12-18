@@ -167,7 +167,8 @@ class EventAwardsRelationManager extends RelationManager
                                         ->select(['user_id'])
                                         ->pluck('user_id');
                                     foreach ($affectedUserIds as $userId) {
-                                        dispatch(new UpdatePlayerGameMetricsJob($userId, $event->legacy_game_id, shouldRecalculateAchievementUnlockCounts: false));
+                                        dispatch(new UpdatePlayerGameMetricsJob($userId, $event->legacy_game_id, shouldRecalculateAchievementUnlockCounts: false))
+                                            ->onQueue('player-game-metrics-batch');
                                     }
                                 }
                             }
