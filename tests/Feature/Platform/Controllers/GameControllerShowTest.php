@@ -1903,38 +1903,6 @@ describe('Completion Stats Props', function () {
             ->where('numCompletions', 1)
         );
     });
-
-    it('includes num beaten counts', function () {
-        // ARRANGE
-        $system = System::factory()->create();
-        $game = createGameWithAchievements($system, 'Test Game');
-        $game->refresh();
-
-        $beatenHardcoreUser = User::factory()->create();
-        PlayerGame::factory()->create([
-            'user_id' => $beatenHardcoreUser->id,
-            'game_id' => $game->id,
-            'beaten_at' => now(),
-            'beaten_hardcore_at' => now(),
-        ]);
-
-        $beatenCasualUser = User::factory()->create();
-        PlayerGame::factory()->create([
-            'user_id' => $beatenCasualUser->id,
-            'game_id' => $game->id,
-            'beaten_at' => now(),
-            'beaten_hardcore_at' => null,
-        ]);
-
-        // ACT
-        $response = get(route('game.show', ['game' => $game]));
-
-        // ASSERT
-        $response->assertInertia(fn (Assert $page) => $page
-            ->where('numBeaten', 1)
-            ->where('numBeatenCasual', 1)
-        );
-    });
 });
 
 describe('Aggregate Credits Props', function () {

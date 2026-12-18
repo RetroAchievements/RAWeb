@@ -6,6 +6,7 @@ namespace App\Platform\Actions;
 
 use App\Models\PlayerAchievement;
 use App\Models\PlayerStat;
+use App\Models\PlayerStatRanking;
 use App\Models\System;
 use App\Models\User;
 use App\Platform\Actions\Concerns\CalculatesPlayerPointsStats;
@@ -35,6 +36,7 @@ class UpdatePlayerPointsStatsBatchAction
         $untrackedUserIds = $users->whereNotNull('unranked_at')->pluck('id')->toArray();
         if (!empty($untrackedUserIds)) {
             PlayerStat::whereIn('user_id', $untrackedUserIds)->delete();
+            PlayerStatRanking::whereIn('user_id', $untrackedUserIds)->delete();
         }
 
         // Process tracked users.

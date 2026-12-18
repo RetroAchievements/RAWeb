@@ -1888,5 +1888,7 @@
     "playersUnlockedBeforeReport_one": "{{count, number}} Spieler hat diese Errungenschaft im {{duration}} vor dem Bericht freigeschaltet.",
     "playersUnlockedBeforeReport_other": "{{count, number}} Spieler haben diese Errungenschaft im {{duration}} vor dem Bericht freigeschaltet.",
     "playersUnlockedSinceLogicChange_one": "{{count, number}} Spieler hat diese Errungenschaft freigeschaltet, seit dessen Logik {{duration}} bevor der Meldung aktualisiert wurde.",
-    "playersUnlockedSinceLogicChange_other": "{{count, number}} Spieler haben diese Errungenschaft freigeschaltet, seit dessen Logik {{duration}} bevor der Meldung aktualisiert wurde."
+    "playersUnlockedSinceLogicChange_other": "{{count, number}} Spieler haben diese Errungenschaft freigeschaltet, seit dessen Logik {{duration}} bevor der Meldung aktualisiert wurde.",
+    "reporterTicketsFixed_one": "Von {{count, number}} vergangenen Ticket dieses Melders wurden {{finished, number}} behoben.",
+    "reporterTicketsFixed_other": "Von {{count, number}} vergangenen Tickets dieses Melders wurden {{finished, number}} behoben."
 }
