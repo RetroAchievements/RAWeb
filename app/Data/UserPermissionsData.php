@@ -37,6 +37,7 @@ class UserPermissionsData extends Data
         public Lazy|bool $createModerationReports,
         public Lazy|bool $createOAuthClients,
         public Lazy|bool $createTicket,
+        public Lazy|bool $createTicketAttachments,
         public Lazy|bool $createTicketComments,
         public Lazy|bool $createUserBetaFeedbackSubmission,
         public Lazy|bool $createUsernameChangeRequest,
@@ -121,6 +122,7 @@ class UserPermissionsData extends Data
                 ? $user->can('createFor', [Ticket::class, $triggerable])
                 : $user?->can('create', Ticket::class) ?? false
             ),
+            createTicketAttachments: Lazy::create(fn () => $user && $ticket ? $user->can('createAttachments', $ticket) : false),
             createTicketComments: Lazy::create(fn () => $user && $ticket
                 ? $user->can('create', [TicketComment::class, $ticket])
                 : false
