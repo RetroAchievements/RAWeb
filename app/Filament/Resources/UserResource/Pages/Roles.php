@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\UserResource\Pages;
 
 use App\Community\Actions\ProcessDeveloperRoleChangeAction;
+use App\Community\Actions\SyncUserDiscordDeveloperRoleAction;
 use App\Enums\Permissions;
 use App\Filament\Resources\UserResource;
 use App\Models\Role;
@@ -29,6 +30,24 @@ class Roles extends ManageRelatedRecords
     protected static string $relationship = 'roles';
 
     protected static string|BackedEnum|null $navigationIcon = 'fas-lock';
+
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    public static function canAccess(array $parameters = []): bool
+    {
+        $user = Auth::user();
+        $record = $parameters['record'] ?? null;
+
+        if (!$user instanceof User || !$record instanceof User) {
+            return false;
+        }
+
+        return
+            $user->is($record)
+            || $user->can('manage', User::class)
+            || $user->can('updateRoles', $record);
+    }
 
     public function table(Table $table): Table
     {
@@ -154,6 +173,8 @@ class Roles extends ManageRelatedRecords
                             $attachedRole->name,
                             Auth::user(),
                         );
+
+                        (new SyncUserDiscordDeveloperRoleAction())->execute($targetUser, $attachedRole->name);
                     }),
             ])
             ->paginated(false)
@@ -186,6 +207,8 @@ class Roles extends ManageRelatedRecords
                         }
 
                         (new ProcessDeveloperRoleChangeAction())->execute($targetUser, $record->name, null, Auth::user());
+
+                        (new SyncUserDiscordDeveloperRoleAction())->execute($targetUser, null);
                     }),
             ])
             ->toolbarActions([

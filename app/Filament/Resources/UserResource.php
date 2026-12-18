@@ -35,6 +35,24 @@ class UserResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    /**
+     * Code reviewers can't manage users, but they need the user list
+     * to reach the Roles page and manage developer roles.
+     */
+    public static function canViewAny(): bool
+    {
+        return static::can('manage') || static::can('manageDeveloperRoles');
+    }
+
+    public static function authorizeViewAny(): void
+    {
+        if (static::can('manageDeveloperRoles')) {
+            return;
+        }
+
+        static::authorize('manage');
+    }
+
     protected static ?string $recordTitleAttribute = 'display_name';
 
     protected static int $globalSearchResultsLimit = 5;
@@ -397,10 +415,12 @@ class UserResource extends Resource
 
                     Actions\Action::make('roles')
                         ->url(fn ($record) => UserResource::getUrl('roles', ['record' => $record]))
+                        ->visible(fn ($record) => Pages\Roles::canAccess(['record' => $record]))
                         ->icon('fas-lock'),
 
                     Actions\Action::make('audit-log')
                         ->url(fn ($record) => UserResource::getUrl('audit-log', ['record' => $record]))
+                        ->visible(fn () => static::can('manage'))
                         ->icon('fas-clock-rotate-left'),
                 ]),
             ])

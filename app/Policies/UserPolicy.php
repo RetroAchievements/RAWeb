@@ -26,6 +26,16 @@ class UserPolicy
         return true;
     }
 
+    /**
+     * Code reviewers may promote, demote, and remove developers and junior
+     * developers without needing to ping a moderator. This only grants access to
+     * the user list and the roles page in the management app - nothing else.
+     */
+    public function manageDeveloperRoles(User $user): bool
+    {
+        return $user->hasRole(Role::CODE_REVIEWER);
+    }
+
     public function view(?User $user, User $model): bool
     {
         /*
@@ -159,16 +169,23 @@ class UserPolicy
             return true;
         }
 
+        if ($this->canManageDeveloperRolesOf($user, $model)) {
+            return true;
+        }
+
         return $this->requireAdministrativePrivileges($user, $model);
     }
 
     public function attachRole(User $user, User $model, SpatieRole $role): bool
     {
-        if (!$this->requireAdministrativePrivileges($user, $model)) {
+        if (
+            !$this->requireAdministrativePrivileges($user, $model)
+            && !$this->canManageDeveloperRolesOf($user, $model)
+        ) {
             return false;
         }
 
-        return $this->assignableRoles->contains($role->name);
+        return $user->assignableRoles->contains($role->name);
     }
 
     public function detachRole(User $user, User $model, SpatieRole $role): bool
@@ -186,7 +203,10 @@ class UserPolicy
             return $user->assignableRoles->contains($role->name);
         }
 
-        if (!$this->requireAdministrativePrivileges($user, $model)) {
+        if (
+            !$this->requireAdministrativePrivileges($user, $model)
+            && !$this->canManageDeveloperRolesOf($user, $model)
+        ) {
             return false;
         }
 
@@ -390,6 +410,31 @@ class UserPolicy
             Role::EVENT_MANAGER,
             Role::GAME_EDITOR,
             Role::CHEAT_INVESTIGATOR,
+        ]);
+    }
+
+    /**
+     * Code reviewers may only touch the developer roles of regular team members.
+     * Changing someone's developer role also strips their staff developer roles
+     * (code reviewer, QA, dev compliance), so other staff and admins are off-limits.
+     */
+    private function canManageDeveloperRolesOf(User $user, User $model): bool
+    {
+        if ($user->is($model)) {
+            return false;
+        }
+
+        if (!$this->manageDeveloperRoles($user)) {
+            return false;
+        }
+
+        return !$model->hasAnyRole([
+            Role::ROOT,
+            Role::ADMINISTRATOR,
+            Role::MODERATOR,
+            Role::CODE_REVIEWER,
+            Role::QUALITY_ASSURANCE,
+            Role::DEV_COMPLIANCE,
         ]);
     }
 
