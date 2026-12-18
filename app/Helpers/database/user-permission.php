@@ -165,7 +165,7 @@ function banAccountByUsername(string $username, int $permissions): void
 
     $user->save();
 
-    CachedWebApiKeyUserProvider::forget($oldWebApiKey);
+    CachedWebApiKeyUserProvider::revoke($oldWebApiKey);
 
     $userComments = Comment::where('user_id', $user->id)->get();
     $userComments->unsearchable();

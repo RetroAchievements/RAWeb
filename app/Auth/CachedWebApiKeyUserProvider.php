@@ -19,6 +19,8 @@ class CachedWebApiKeyUserProvider extends EloquentUserProvider
 {
     private const CACHE_TTL_SECONDS = 60;
 
+    private const REVOKED_MARKER = 'revoked';
+
     private const UNCACHED_ATTRIBUTES = [
         'password',
         'legacy_salted_password',
@@ -26,10 +28,10 @@ class CachedWebApiKeyUserProvider extends EloquentUserProvider
         'remember_token',
     ];
 
-    public static function forget(#[SensitiveParameter] ?string $webApiKey): void
+    public static function revoke(#[SensitiveParameter] ?string $webApiKey): void
     {
         if ($webApiKey) {
-            Cache::forget(CacheKey::buildWebApiKeyUserCacheKey($webApiKey));
+            Cache::put(CacheKey::buildWebApiKeyUserCacheKey($webApiKey), self::REVOKED_MARKER, self::CACHE_TTL_SECONDS);
         }
     }
 
@@ -40,19 +42,18 @@ class CachedWebApiKeyUserProvider extends EloquentUserProvider
             return parent::retrieveByCredentials($credentials);
         }
 
-        // An unknown key stores null, which always reads back as a miss.
-        $attributes = Cache::remember(
-            CacheKey::buildWebApiKeyUserCacheKey($webApiKey),
-            self::CACHE_TTL_SECONDS,
-            function () use ($credentials): ?array {
-                $user = parent::retrieveByCredentials($credentials);
+        $cacheKey = CacheKey::buildWebApiKeyUserCacheKey($webApiKey);
 
-                return $user ? Arr::except($user->getAttributes(), self::UNCACHED_ATTRIBUTES) : null;
-            },
-        );
+        $attributes = Cache::get($cacheKey);
+        if (!is_array($attributes)) {
+            $user = parent::retrieveByCredentials($credentials);
+            if (!$user) {
+                return null;
+            }
 
-        if (!$attributes) {
-            return null;
+            $attributes = Arr::except($user->getAttributes(), self::UNCACHED_ATTRIBUTES);
+
+            Cache::add($cacheKey, $attributes, self::CACHE_TTL_SECONDS);
         }
 
         $model = $this->createModel();

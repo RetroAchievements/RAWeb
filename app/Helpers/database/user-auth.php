@@ -86,7 +86,7 @@ function generateAPIKey(string $username): string
     $user->web_api_key = $newKey;
     $user->saveQuietly();
 
-    CachedWebApiKeyUserProvider::forget($oldKey);
+    CachedWebApiKeyUserProvider::revoke($oldKey);
 
     return $newKey;
 }

@@ -19,34 +19,36 @@ function getGameRankAndScore(int $gameID, User $user): array
 
     $dateClause = greatestStatement(['last_unlock_hardcore_at', 'last_unlock_at']);
 
-    $playerGame = DB::table('player_games')
-        ->where('game_id', $gameID)
-        ->where('user_id', $user->id)
-        ->select(['points', 'achievements_unlocked', DB::raw("$dateClause AS last_award")])
-        ->first();
+    return DB::transaction(function () use ($gameID, $user, $dateClause): array {
+        $playerGame = DB::table('player_games')
+            ->where('game_id', $gameID)
+            ->where('user_id', $user->id)
+            ->select(['points', 'achievements_unlocked', DB::raw("$dateClause AS last_award")])
+            ->first();
 
-    if (!$playerGame) {
-        return [];
-    }
+        if (!$playerGame) {
+            return [];
+        }
 
-    $rank = null;
-    if ($user->unranked_at === null) {
-        // Points are NULL until the player's metrics are first computed. Rank those players as 0 points.
-        $rank = (new CountPlayersAheadInGameAction())->execute(
-            $gameID,
-            (int) $playerGame->points,
-            (int) $playerGame->achievements_unlocked,
-            $playerGame->last_award,
-        ) + 1;
-    }
+        $rank = null;
+        if ($user->unranked_at === null) {
+            // Points are NULL until the player's metrics are first computed. Rank those players as 0 points.
+            $rank = (new CountPlayersAheadInGameAction())->execute(
+                $gameID,
+                (int) $playerGame->points,
+                (int) $playerGame->achievements_unlocked,
+                $playerGame->last_award,
+            ) + 1;
+        }
 
-    return [[
-        'User' => $user->username,
-        'ULID' => $user->ulid,
-        'UserRank' => $rank,
-        'TotalScore' => $playerGame->points,
-        'LastAward' => $playerGame->last_award,
-    ]];
+        return [[
+            'User' => $user->username,
+            'ULID' => $user->ulid,
+            'UserRank' => $rank,
+            'TotalScore' => $playerGame->points,
+            'LastAward' => $playerGame->last_award,
+        ]];
+    });
 }
 
 function getUserProgress(User $user, array $gameIDs, int $numRecentAchievements = -1, bool $withGameInfo = false): array

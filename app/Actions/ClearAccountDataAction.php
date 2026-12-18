@@ -29,7 +29,7 @@ class ClearAccountDataAction
             WHERE id = :userId", ['userId' => $user->id]
         );
 
-        CachedWebApiKeyUserProvider::forget($user->web_api_key);
+        CachedWebApiKeyUserProvider::revoke($user->web_api_key);
 
         // TODO $user->activities()->delete();
         $user->emailConfirmations()->delete();
