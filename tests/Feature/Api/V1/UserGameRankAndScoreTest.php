@@ -6,12 +6,10 @@ namespace Tests\Feature\Api\V1;
 
 use App\Models\Achievement;
 use App\Models\Game;
-use App\Models\PlayerGame;
 use App\Models\System;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\Feature\Platform\Concerns\TestsPlayerAchievements;
 use Tests\TestCase;
 
