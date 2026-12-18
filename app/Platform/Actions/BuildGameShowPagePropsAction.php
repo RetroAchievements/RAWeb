@@ -111,7 +111,7 @@ class BuildGameShowPagePropsAction
             $backingGame = $game;
         }
 
-        [$numMasters, $topAchievers, $numCompletions] =
+        [$numMasters, $topAchievers] =
             $this->loadGameTopAchieversAction->execute($backingGame);
 
         $playerGame = $user
@@ -353,7 +353,6 @@ class BuildGameShowPagePropsAction
 
             numComments: $backingGame->visibleComments($user)->count(),
             numCompatibleHashes: $this->getCompatibleHashesCount($game, $targetAchievementSet),
-            numCompletions: $numCompletions,
             numInterestedDevelopers: $this->getInterestedDevelopersCount($backingGame, $user),
             numLeaderboards: $this->gameLeaderboardService->getCount($backingGame, $isPromoted),
             numMasters: $numMasters,

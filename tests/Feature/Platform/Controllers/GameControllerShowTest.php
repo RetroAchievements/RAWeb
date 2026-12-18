@@ -1857,50 +1857,21 @@ describe('Open Tickets Props', function () {
 });
 
 describe('Completion Stats Props', function () {
-    it('includes num masters count', function () {
+    it('given the core set has a stored mastery count, includes that count as num masters', function () {
         // ARRANGE
         $system = System::factory()->create();
         $game = createGameWithAchievements($system, 'Test Game');
-        $game->refresh();
 
-        $masteredUser = User::factory()->create();
-        PlayerGame::factory()->create([
-            'user_id' => $masteredUser->id,
-            'game_id' => $game->id,
-            'achievements_unlocked' => 6,
-            'achievements_unlocked_hardcore' => 6,
-            'points_hardcore' => 100,
-        ]);
+        $coreSet = $game->achievementSets()->first();
+        $coreSet->times_completed_hardcore = 7;
+        $coreSet->save();
 
         // ACT
         $response = get(route('game.show', ['game' => $game]));
 
         // ASSERT
         $response->assertInertia(fn (Assert $page) => $page
-            ->where('numMasters', 1)
-        );
-    });
-
-    it('includes num completions count for softcore only players', function () {
-        // ARRANGE
-        $system = System::factory()->create();
-        $game = createGameWithAchievements($system, 'Test Game');
-        $game->refresh();
-
-        $casualUser = User::factory()->create();
-        PlayerGame::factory()->create([
-            'user_id' => $casualUser->id,
-            'game_id' => $game->id,
-            'achievements_unlocked' => 6,
-            'achievements_unlocked_hardcore' => 0,
-        ]);
-
-        // ACT
-        $response = get(route('game.show', ['game' => $game]));
-
-        // ASSERT
-        $response->assertInertia(fn (Assert $page) => $page
-            ->where('numCompletions', 1)
+            ->where('numMasters', 7)
         );
     });
 });
