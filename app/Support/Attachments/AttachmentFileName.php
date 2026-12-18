@@ -29,6 +29,8 @@ class AttachmentFileName
         '\.co[sr]$', // WinArcadia save states (.cos) and recordings (.cor)
     ];
 
+    private const SAV_PATTERN = '\.sav$';
+
     /**
      * @var list<string>
      */
@@ -36,7 +38,6 @@ class AttachmentFileName
         '\.srm$', // RetroArch and RASnes9x
         '\.sram$', // RALibretro
         '\.saveram$', // BizHawk
-        '\.sav$', // RANes, RAVBA, RAMeka, and DuckStation save states (SLUS-00594_1.sav)
         '\.(mcd|mcr)$', // PlayStation memory cards: DuckStation, PCSX ReARMed core (.mcd), Beetle PSX core (Game.1.mcr)
         '\.ps2$', // PCSX2 memory cards
         '\.(gci|raw)$', // Dolphin GameCube saves (.gci) and memory card images (.raw)
@@ -62,9 +63,30 @@ class AttachmentFileName
     {
         return [
             ...self::SAVE_STATE_PATTERNS,
+            self::SAV_PATTERN,
             ...self::BATTERY_SAVE_PATTERNS,
             ...self::ARCHIVE_PATTERNS,
         ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function batterySavePatterns(bool $shouldTreatSavAsSaveState = false): array
+    {
+        if ($shouldTreatSavAsSaveState) {
+            return self::BATTERY_SAVE_PATTERNS;
+        }
+
+        return [self::SAV_PATTERN, ...self::BATTERY_SAVE_PATTERNS];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function archivePatterns(): array
+    {
+        return self::ARCHIVE_PATTERNS;
     }
 
     public static function isAllowed(string $fileName): bool

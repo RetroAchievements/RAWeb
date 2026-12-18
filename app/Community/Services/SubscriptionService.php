@@ -86,8 +86,10 @@ class SubscriptionService
 
         // get implicit subscriptions
         $handler = $this->getHandler($subjectType);
-        $implicitSubscriptionsQuery = $handler->getImplicitSubscriptionQuery($subjectId, null, null, $explicitSubscriberIds);
-        $implicitSubscriberIds = $implicitSubscriptionsQuery->get()->pluck('user_id')->toArray();
+        $implicitSubscriberIds = $handler->getImplicitSubscriptionQuery($subjectId, null, null, $explicitSubscriberIds)
+            ?->get()
+            ->pluck('user_id')
+            ->toArray() ?? [];
 
         // discard explicitly unsubscribed
         $explicitSubscriberIds = $subscribers->filter(fn ($s) => $s->state === true)->pluck('user_id')->toArray();
@@ -113,7 +115,7 @@ class SubscriptionService
 
         $handler = $this->getHandler($subjectType);
 
-        return $handler->getImplicitSubscriptionQuery($subjectId, $user->id, null, null)->exists();
+        return $handler->getImplicitSubscriptionQuery($subjectId, $user->id, null, null)?->exists() ?? false;
     }
 
     /**
@@ -248,9 +250,9 @@ class SubscriptionService
             $allSubscriptionIds = $subscriptions->pluck('subject_id')->toArray();
 
             $implicitSubscriptionIds = $handler->getImplicitSubscriptionQuery(null, $user->id, $allSubscriptionIds, null)
-                ->get()
+                ?->get()
                 ->pluck('subject_id')
-                ->toArray();
+                ->toArray() ?? [];
 
             return array_merge($explicitSubscriptionIds, $implicitSubscriptionIds);
        });
@@ -291,14 +293,11 @@ abstract class BaseSubscriptionHandler
      * @param  ?int $forUserId            if not null, we're trying to decide if the specified user has an implicit subscription
      * @param  ?array $ignoreSubjectIds   if not null, we don't want implicit subscription information for the specified subjects
      * @param  ?array $ignoreUserIds      if not null, we don't want implicit subscription information for the specified users
-     * @return Builder<Model>
+     * @return ?Builder<Model>            null if the subject type has no implicit subscriptions
      */
-    public function getImplicitSubscriptionQuery(?int $subjectId, ?int $forUserId, ?array $ignoreSubjectIds, ?array $ignoreUserIds): Builder
+    public function getImplicitSubscriptionQuery(?int $subjectId, ?int $forUserId, ?array $ignoreSubjectIds, ?array $ignoreUserIds): ?Builder
     {
-        /** @var Builder<Model> $query */
-        $query = Subscription::whereRaw('1 = 0');
-
-        return $query;
+        return null;
     }
 
     /**

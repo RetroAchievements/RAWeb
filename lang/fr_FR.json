@@ -1888,5 +1888,7 @@
     "playersUnlockedBeforeReport_one": "{{count, number}} joueur a débloqué ce succès dans les {{duration}} avant le rapport.",
     "playersUnlockedBeforeReport_other": "{{count, number}} joueurs ont débloqué ce succès dans les {{duration}} avant le rapport.",
     "playersUnlockedSinceLogicChange_one": "{{count, number}} joueur a débloqué ce succès depuis que sa logique a été mise à jour pour la dernière fois, {{duration}} avant le rapport.",
-    "playersUnlockedSinceLogicChange_other": "{{count, number}} joueurs ont débloqué ce succès depuis que sa logique a été mise à jour pour la dernière fois, {{duration}} avant le rapport."
+    "playersUnlockedSinceLogicChange_other": "{{count, number}} joueurs ont débloqué ce succès depuis que sa logique a été mise à jour pour la dernière fois, {{duration}} avant le rapport.",
+    "reporterTicketsFixed_one": "{{count, number}} of this reporter's {{finished, number}} past tickets was fixed.",
+    "reporterTicketsFixed_other": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed."
 }

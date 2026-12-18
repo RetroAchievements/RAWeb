@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\Attachment;
+use App\Models\Role;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
@@ -28,6 +29,25 @@ class AttachmentPolicy
 
         if ($attachable instanceof Ticket) {
             return $user->can('downloadAttachments', $attachable);
+        }
+
+        return false;
+    }
+
+    public function delete(User $user, Attachment $attachment): bool
+    {
+        if ($user->hasAnyRole([Role::ADMINISTRATOR, Role::MODERATOR])) {
+            return true;
+        }
+
+        if ($attachment->user_id !== $user->id) {
+            return false;
+        }
+
+        $attachable = $attachment->attachable;
+
+        if ($attachable instanceof Ticket) {
+            return $attachable->state->isOpen();
         }
 
         return false;

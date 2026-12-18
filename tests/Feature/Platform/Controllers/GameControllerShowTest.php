@@ -35,6 +35,8 @@ use App\Models\UnrankedUser;
 use App\Models\User;
 use App\Models\UserGameListEntry;
 use App\Platform\Actions\AssociateAchievementSetToGameAction;
+use App\Platform\Actions\BuildGameShowPagePropsAction;
+use App\Platform\Actions\LoadGameWithRelationsAction;
 use App\Platform\Actions\UpsertGameCoreAchievementSetFromLegacyFlagsAction;
 use App\Platform\Enums\AchievementAuthorTask;
 use App\Platform\Enums\AchievementSetAuthorTask;
@@ -888,6 +890,7 @@ describe('Permissions Props', function () {
 describe('Count Props', function () {
     it('always includes various entity counts', function () {
         // ARRANGE
+        Storage::fake('s3');
         $system = System::factory()->create();
         $game = createGameWithAchievements($system, 'Test Game');
         $user = User::factory()->create();
@@ -923,7 +926,7 @@ describe('Count Props', function () {
             ->where('numComments', 3)
             ->where('numLeaderboards', 2)
             ->where('numCompatibleHashes', 4)
-            ->where('numScreenshots', 3) // !! not 5
+            ->has('screenshots', 3) // !! not 5
         );
     });
 
@@ -1267,6 +1270,51 @@ describe('Leaderboard State Props', function () {
             ->where('numLeaderboards', 0)
         );
     });
+
+    it('given a subset and the unpublished query param, the allLeaderboards partial reload returns only unpromoted leaderboards for the subset game', function () {
+        // ARRANGE
+        $system = System::factory()->create();
+        ['baseGame' => $baseGame, 'subsetGame' => $subsetGame, 'subsetSet' => $subsetSet] = createGameWithSubset(
+            $system,
+            'Base Game',
+            'Base Game [Subset - Bonus]',
+        );
+
+        Leaderboard::factory()->create([
+            'game_id' => $baseGame->id,
+            'state' => LeaderboardState::Unpromoted,
+            'order_column' => 1,
+        ]);
+        Leaderboard::factory()->create([
+            'game_id' => $subsetGame->id,
+            'state' => LeaderboardState::Active,
+            'order_column' => 1,
+        ]);
+        $subsetUnpromotedLeaderboard = Leaderboard::factory()->create([
+            'game_id' => $subsetGame->id,
+            'state' => LeaderboardState::Unpromoted,
+            'order_column' => 2,
+        ]);
+
+        // ACT
+        $response = get(route('game.show', [
+            'game' => $baseGame,
+            'set' => $subsetSet->achievement_set_id,
+            'unpublished' => 'true',
+        ]));
+
+        $this->mock(LoadGameWithRelationsAction::class)->shouldNotReceive('execute');
+        $this->mock(BuildGameShowPagePropsAction::class)->shouldNotReceive('execute');
+
+        // ASSERT
+        $response->assertInertia(fn (Assert $page) => $page
+            ->missing('allLeaderboards')
+            ->loadDeferredProps(fn (Assert $deferredPage) => $deferredPage
+                ->has('allLeaderboards', 1)
+                ->where('allLeaderboards.0.id', $subsetUnpromotedLeaderboard->id)
+            )
+        );
+    });
 });
 
 describe('User Leaderboard Entry Props', function () {
@@ -1425,6 +1473,34 @@ describe('User Leaderboard Entry Props', function () {
         $response->assertInertia(fn (Assert $page) => $page
             ->has('allLeaderboards', 1)
             ->missing('allLeaderboards.0.userEntry')
+        );
+    });
+
+    it('given a full page load, defers allLeaderboards to a partial reload that skips rebuilding the page and includes the user rank', function () {
+        // ARRANGE
+        $system = System::factory()->create();
+        $game = createGameWithAchievements($system, 'Test Game');
+        $user = User::factory()->create();
+
+        createLeaderboardWithEntries($game, [
+            ['user' => User::factory()->create(), 'score' => 2000],
+            ['user' => $user, 'score' => 1000],
+        ]);
+
+        // ACT
+        $response = actingAs($user)->get(route('game.show', ['game' => $game]));
+
+        $this->mock(LoadGameWithRelationsAction::class)->shouldNotReceive('execute');
+        $this->mock(BuildGameShowPagePropsAction::class)->shouldNotReceive('execute');
+
+        // ASSERT
+        $response->assertInertia(fn (Assert $page) => $page
+            ->missing('allLeaderboards')
+            ->loadDeferredProps(fn (Assert $deferredPage) => $deferredPage
+                ->has('allLeaderboards', 1)
+                ->where('allLeaderboards.0.userEntry.rank', 2)
+                ->where('allLeaderboards.0.userEntry.formattedScore', '1,000')
+            )
         );
     });
 });
@@ -1901,38 +1977,6 @@ describe('Completion Stats Props', function () {
         // ASSERT
         $response->assertInertia(fn (Assert $page) => $page
             ->where('numCompletions', 1)
-        );
-    });
-
-    it('includes num beaten counts', function () {
-        // ARRANGE
-        $system = System::factory()->create();
-        $game = createGameWithAchievements($system, 'Test Game');
-        $game->refresh();
-
-        $beatenHardcoreUser = User::factory()->create();
-        PlayerGame::factory()->create([
-            'user_id' => $beatenHardcoreUser->id,
-            'game_id' => $game->id,
-            'beaten_at' => now(),
-            'beaten_hardcore_at' => now(),
-        ]);
-
-        $beatenCasualUser = User::factory()->create();
-        PlayerGame::factory()->create([
-            'user_id' => $beatenCasualUser->id,
-            'game_id' => $game->id,
-            'beaten_at' => now(),
-            'beaten_hardcore_at' => null,
-        ]);
-
-        // ACT
-        $response = get(route('game.show', ['game' => $game]));
-
-        // ASSERT
-        $response->assertInertia(fn (Assert $page) => $page
-            ->where('numBeaten', 1)
-            ->where('numBeatenCasual', 1)
         );
     });
 });

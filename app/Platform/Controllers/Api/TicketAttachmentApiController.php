@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Platform\Controllers\Api;
 
 use App\Http\Controller;
+use App\Models\Attachment;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Platform\Actions\RegisterAttachmentUploadAction;
@@ -14,8 +15,11 @@ use App\Platform\Actions\ResolveTicketAttachmentEmulatorAction;
 use App\Platform\Enums\AttachmentKind;
 use App\Platform\Requests\RegisterAttachmentUploadRequest;
 use App\Platform\Requests\RequestAttachmentUploadRequest;
+use App\Support\Attachments\AttachmentStorage;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class TicketAttachmentApiController extends Controller
 {
@@ -78,6 +82,37 @@ class TicketAttachmentApiController extends Controller
 
         // Uploading an attachment counts as a reporter reply when the ticket is awaiting feedback.
         $reopenTicket->execute($ticket->refresh(), $user);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function destroy(
+        Request $request,
+        Ticket $ticket,
+        Attachment $attachment,
+        AttachmentStorage $storage,
+    ): JsonResponse {
+        $this->authorize('delete', $attachment);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        // We intentionally drop the row before removing the file from the bucket.
+        // We don't want orphaned download links in our database.
+        $attachment->delete();
+
+        try {
+            $storage->delete($attachment->storage_key);
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        activity()
+            ->causedBy($user)
+            ->performedOn($attachment)
+            ->withProperties($attachment->only(['attachable_type', 'attachable_id', 'file_name', 'size_bytes']))
+            ->event('deleted')
+            ->log('deleted');
 
         return response()->json(['success' => true]);
     }

@@ -6,6 +6,7 @@ namespace Tests\Feature\Platform\Actions;
 
 use App\Models\Game;
 use App\Models\PlayerStat;
+use App\Models\PlayerStatRanking;
 use App\Models\System;
 use App\Models\User;
 use App\Platform\Actions\UpdatePlayerBeatenGamesStatsAction;
@@ -158,7 +159,8 @@ class UpdatePlayerBeatenGamesStatsActionTest extends TestCase
         // Arrange
         $user = User::factory()->create(); // Initially tracked
         $system = System::factory()->create();
-        Game::factory()->create(['system_id' => $system->id]);
+        $game = Game::factory()->create(['system_id' => $system->id]);
+        $this->addGameBeatenAward($user, $game, UnlockMode::Hardcore);
 
         (new UpdatePlayerBeatenGamesStatsAction())->execute($user);
 
@@ -171,6 +173,7 @@ class UpdatePlayerBeatenGamesStatsActionTest extends TestCase
         // Assert
         $userStats = PlayerStat::where('user_id', $user->id)->get();
         $this->assertCount(0, $userStats);
+        $this->assertFalse(PlayerStatRanking::where('user_id', $user->id)->exists());
     }
 
     public function testItHandlesHomebrewSystems(): void
