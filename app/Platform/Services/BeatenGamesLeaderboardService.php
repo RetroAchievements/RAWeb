@@ -9,6 +9,7 @@ use App\Models\PlayerStatRanking;
 use App\Models\System;
 use App\Models\User;
 use App\Platform\Enums\PlayerStatRankingKind;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -176,7 +177,21 @@ class BeatenGamesLeaderboardService
     }
 
     /**
-     * Fetch the paginated leaderboard data from the pre-computed rankings table.
+     * @return Builder<PlayerStatRanking>
+     */
+    private function buildLeaderboardQuery(string $leaderboardKind, ?int $targetSystemId): Builder
+    {
+        return PlayerStatRanking::query()
+            ->where('kind', $this->mapFilterKindToDbKind($leaderboardKind))
+            ->when(
+                $targetSystemId === 0 || $targetSystemId === null,
+                fn (Builder $query) => $query->whereNull('system_id'),
+                fn (Builder $query) => $query->where('system_id', $targetSystemId),
+            );
+    }
+
+    /**
+     * Fetch paginated leaderboard rows sorted by highest total, then earliest last_affected_at, then lowest user ID.
      */
     private function getLeaderboardData(
         Request $request,
@@ -184,73 +199,80 @@ class BeatenGamesLeaderboardService
         string $leaderboardKind,
         ?int $targetSystemId = null,
     ): mixed {
-        $dbKind = $this->mapFilterKindToDbKind($leaderboardKind);
+        $leaderboardQuery = $this->buildLeaderboardQuery($leaderboardKind, $targetSystemId);
 
-        $query = PlayerStatRanking::query()->where('kind', $dbKind);
-
-        // Handle system filtering. A targetSystemId of 0 means all systems.
-        if ($targetSystemId === 0 || $targetSystemId === null) {
-            $query->whereNull('system_id');
-        } else {
-            $query->where('system_id', $targetSystemId);
-        }
-
-        $paginator = $query
-            ->orderBy('row_number')
+        $paginator = (clone $leaderboardQuery)
+            ->orderByDesc('total')
+            ->orderBy('last_affected_at')
+            ->orderBy('user_id')
             ->paginate($this->pageSize, ['*'], 'page[number]', $currentPage);
 
-        // Fetch extraneous metadata without doing joins.
-        // Joins are expensive - doing this as separate queries
-        // shaves a significant amount of time from page load.
-        $items = $paginator->getCollection();
-        $this->attachRankingRowsMetadata($items);
+        // Compute rank once for the first row on the page. Subsequent rows either inherit
+        // a tied rank or take their 1-based list position when the total drops.
+        $firstRowPosition = ($paginator->currentPage() - 1) * $this->pageSize + 1;
+        $previousRow = null;
+        foreach ($paginator->getCollection()->values() as $index => $row) {
+            if ($previousRow === null) {
+                $row->rank_number = $this->calculateRank($leaderboardQuery, $row->total);
+            } elseif ($row->total === $previousRow->total) {
+                $row->rank_number = $previousRow->rank_number;
+            } else {
+                $row->rank_number = $firstRowPosition + $index;
+            }
 
-        // Set the path and query parameters for pagination links.
-        $paginator->withPath($request->url());
-        $paginator->appends($request->query());
+            $previousRow = $row;
+        }
+
+        $this->attachRankingRowsMetadata($paginator->getCollection());
+
+        $paginator->withPath($request->url())->appends($request->query());
 
         return $paginator;
     }
 
     /**
-     * Looks up the user's ranking from the pre-computed rankings table.
+     * Fetch a user's ranking row, computed rank, and leaderboard page number.
      */
     private function getUserRankingData(
         int $userId,
         string $leaderboardKind,
         ?int $targetSystemId = null,
     ): ?array {
-        $dbKind = $this->mapFilterKindToDbKind($leaderboardKind);
+        $leaderboardQuery = $this->buildLeaderboardQuery($leaderboardKind, $targetSystemId);
 
-        $query = PlayerStatRanking::query()
-            ->where('user_id', $userId)
-            ->where('kind', $dbKind);
-
-        // Handle system filtering. A targetSystemId of 0 means all systems.
-        if ($targetSystemId === 0 || $targetSystemId === null) {
-            $query->whereNull('system_id');
-        } else {
-            $query->where('system_id', $targetSystemId);
-        }
-
-        $userData = $query->first();
-
+        $userData = (clone $leaderboardQuery)->where('user_id', $userId)->first();
         if (!$userData) {
             return null;
         }
 
-        // Attach metadata.
-        $userDataWithMetadata = collect([$userData]);
-        $this->attachRankingRowsMetadata($userDataWithMetadata);
-        $userDataWithMetadata = $userDataWithMetadata->first();
+        $userData->rank_number = $this->calculateRank($leaderboardQuery, $userData->total);
 
-        // Calculate the user's page number based on row number.
-        $userPageNumber = (int) ceil($userData->row_number / $this->pageSize);
+        // Count tied players listed ahead of this user (earlier last_affected_at, then lower user ID) to find their page.
+        $tiedRowsAhead = (clone $leaderboardQuery)
+            ->where('total', $userData->total)
+            ->where(fn (Builder $query) => $query
+                ->where('last_affected_at', '<', $userData->last_affected_at)
+                ->orWhere(fn (Builder $query) => $query
+                    ->where('last_affected_at', $userData->last_affected_at)
+                    ->where('user_id', '<', $userId)
+                )
+            )
+            ->count();
+
+        $this->attachRankingRowsMetadata(collect([$userData]));
 
         return [
-            'userRankingData' => $userDataWithMetadata,
+            'userRankingData' => $userData,
             'userRank' => $userData->rank_number,
-            'userPageNumber' => $userPageNumber,
+            'userPageNumber' => (int) ceil(($userData->rank_number + $tiedRowsAhead) / $this->pageSize),
         ];
+    }
+
+    /**
+     * @param Builder<PlayerStatRanking> $leaderboardQuery
+     */
+    private function calculateRank(Builder $leaderboardQuery, int $total): int
+    {
+        return (clone $leaderboardQuery)->where('total', '>', $total)->count() + 1;
     }
 }
