@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures;
 
 use App\Support\Attachments\AttachmentStorage;
+use Closure;
 use RuntimeException;
 
 /**
@@ -18,13 +19,18 @@ class FakeAttachmentStorage extends AttachmentStorage
     public array $objects = [];
 
     /**
+     * Simulates work happening while a copy is in progress.
+     */
+    public ?Closure $duringCopy = null;
+
+    /**
      * Simulates a browser upload to a signed URL.
      */
-    public function putObject(string $key, int $sizeBytes): void
+    public function putObject(string $key, int $sizeBytes, ?string $contents = null): void
     {
         $this->objects[$key] = [
             'sizeBytes' => $sizeBytes,
-            'etag' => '"' . md5($key . $sizeBytes) . '"',
+            'etag' => '"' . md5($contents ?? ($key . $sizeBytes)) . '"',
             'fileName' => null,
         ];
     }
@@ -55,6 +61,10 @@ class FakeAttachmentStorage extends AttachmentStorage
     {
         if (!$this->has($pendingKey) || $this->objects[$pendingKey]['etag'] !== $etag) {
             throw new RuntimeException("Precondition failed copying {$pendingKey}.");
+        }
+
+        if ($this->duringCopy) {
+            ($this->duringCopy)();
         }
 
         $this->objects[$finalKey] = [...$this->objects[$pendingKey], 'fileName' => $fileName];

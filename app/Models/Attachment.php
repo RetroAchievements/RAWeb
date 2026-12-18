@@ -27,6 +27,7 @@ class Attachment extends BaseModel
         'storage_key',
         'file_name',
         'size_bytes',
+        'etag',
         'emulator_id',
         'emulator_version',
         'emulator_core',

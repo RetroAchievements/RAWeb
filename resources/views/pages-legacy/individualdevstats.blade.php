@@ -693,10 +693,11 @@ $totalTicketPlusMinus = ($totalTicketPlusMinus > 0) ? '+' . $totalTicketPlusMinu
         }
         echo '</td>';
 
-        $assignedTicketCount = array_sum(app(UserTicketCountService::class)->countOpenForAssignee($devUser));
+        $userTicketCountService = app(UserTicketCountService::class);
+        $assignedTicketCount = array_sum($userTicketCountService->countOpenForAssignee($devUser));
         if ($assignedTicketCount > 0) {
             echo "<tr><td width='50%'>Assigned Tickets:</td><td>";
-            echo "<a href=\"" . route('developer.tickets', ['user' => $dev]) . "\">" . localized_number($assignedTicketCount) . "</a>";
+            echo "<a href=\"" . route('developer.tickets', ['user' => $dev]) . "\">" . $userTicketCountService->formatOpenForAssignee($devUser) . "</a>";
             echo '</td></tr>';
         }
 

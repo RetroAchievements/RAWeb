@@ -9,6 +9,7 @@ use App\Community\Enums\TicketState;
 use App\Exceptions\BannedUserException;
 use App\Models\Achievement;
 use App\Models\Leaderboard;
+use App\Models\PendingAttachment;
 use App\Models\Role;
 use App\Models\Ticket;
 use App\Models\User;
@@ -124,6 +125,55 @@ class TicketPolicy
         return $this->createAchievementTicket($user, $triggerable);
     }
 
+    public function createAttachments(User $user, Ticket $ticket): bool
+    {
+        if (
+            !config('feature.ticket_attachments')
+            || $user->isMuted()
+            || $user->isBanned()
+            || !$user->hasVerifiedEmail()
+            || $user->isFreshAccount()
+            || !$ticket->state->isOpen()
+        ) {
+            return false;
+        }
+
+        // If devs can't debug triggers, it's pointless to allow uploads.
+        if ($ticket->emulator?->can_debug_triggers !== true) {
+            return false;
+        }
+
+        if ($ticket->attachments()->count() >= (int) config('attachments.max_files_per_attachable')) {
+            return false;
+        }
+
+        if ($ticket->reporter_id === $user->id) {
+            return true;
+        }
+
+        // Non-reporters are limited to one attachment per ticket so they cannot
+        // exhaust the attachment slots reserved for the reporter.
+        return !$this->hasUserUploadedToTicket($user, $ticket);
+    }
+
+    /**
+     * Downloads stay available even when the upload feature flag is turned off.
+     */
+    public function downloadAttachments(User $user, Ticket $ticket): bool
+    {
+        // Intentionally excludes helpers. This policy is meant to answer
+        // "can this user download every attachment on this ticket?"
+        if ($user->id === $ticket->reporter_id || $user->id === $ticket->assignee_id) {
+            return true;
+        }
+
+        return $user->hasAnyRole([
+            Role::DEVELOPER,
+            Role::DEVELOPER_JUNIOR,
+            Role::TICKET_MANAGER,
+        ]);
+    }
+
     public function update(User $user, Ticket $ticket): bool
     {
         return false;
@@ -236,5 +286,17 @@ class TicketPolicy
             $ticket->assignee_id === $user->id
             && $ticket->state->isOpen()
             && $ticket->isClaimed();
+    }
+
+    private function hasUserUploadedToTicket(User $user, Ticket $ticket): bool
+    {
+        $urlLifetimeMinutes = (int) config('attachments.upload_url_lifetime_minutes');
+
+        return
+            $ticket->attachments()->where('user_id', $user->id)->exists()
+            || PendingAttachment::whereMorphedTo('attachable', $ticket)
+                ->where('user_id', $user->id)
+                ->where('created_at', '>', now()->subMinutes($urlLifetimeMinutes))
+                ->exists();
     }
 }
