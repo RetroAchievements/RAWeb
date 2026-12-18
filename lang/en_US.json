@@ -1712,6 +1712,7 @@
     "<1>{{user}}</1> approved this ticket.": "<1>{{user}}</1> approved this ticket.",
     "<1>{{user}}</1> reopened this ticket.": "<1>{{user}}</1> reopened this ticket.",
     "We reminded the reporter to reply.": "We reminded the reporter to reply.",
+    "We asked the reporter whether this ticket is still needed.": "We asked the reporter whether this ticket is still needed.",
     "This ticket was resolved as fixed.": "This ticket was resolved as fixed.",
     "The reporter was asked for more information.": "The reporter was asked for more information.",
     "This ticket was moved from Request back to Open.": "This ticket was moved from Request back to Open.",
