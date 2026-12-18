@@ -16,6 +16,7 @@ use App\Models\PlayerGame;
 use App\Models\PlayerGlobalRanking;
 use App\Models\PlayerSession;
 use App\Models\PlayerStat;
+use App\Models\PlayerStatRanking;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Models\UserGameBadgePreference;
@@ -201,6 +202,14 @@ trait ActsAsPlayer
     public function playerStats(): HasMany
     {
         return $this->hasMany(PlayerStat::class, 'user_id', 'id');
+    }
+
+    /**
+     * @return HasMany<PlayerStatRanking, $this>
+     */
+    public function playerStatRankings(): HasMany
+    {
+        return $this->hasMany(PlayerStatRanking::class, 'user_id', 'id');
     }
 
     /**

@@ -1888,5 +1888,7 @@
     "playersUnlockedBeforeReport_one": "{{count, number}} spelare låste upp den här prestationen under {{duration}} före anmälan.",
     "playersUnlockedBeforeReport_other": "{{count, number}} spelare låste upp den här prestationen under {{duration}} före anmälan.",
     "playersUnlockedSinceLogicChange_one": "{{count, number}} spelare låste upp den här prestationen sedan dess logik senast uppdaterades, {{duration}} före anmälan.",
-    "playersUnlockedSinceLogicChange_other": "{{count, number}} spelare låste upp den här prestationen sedan dess logik senast uppdaterades, {{duration}} före anmälan."
+    "playersUnlockedSinceLogicChange_other": "{{count, number}} spelare låste upp den här prestationen sedan dess logik senast uppdaterades, {{duration}} före anmälan.",
+    "reporterTicketsFixed_one": "{{count, number}} of this reporter's {{finished, number}} past tickets was fixed.",
+    "reporterTicketsFixed_other": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed."
 }

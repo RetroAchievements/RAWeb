@@ -36,11 +36,6 @@ class CacheKey
         return self::buildNormalizedCacheKey("home-page", "claims", $claimStatus, [$count]);
     }
 
-    public static function buildBeatenGamesLeaderboardStaleCacheKey(?int $systemId): string
-    {
-        return self::buildNormalizedCacheKey("system", $systemId ?? "overall", "beaten-games-leaderboard-stale");
-    }
-
     public static function buildUserLastLoginCacheKey(string $username): string
     {
         return self::buildNormalizedUserCacheKey($username, "last-login");

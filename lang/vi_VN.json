@@ -1756,11 +1756,11 @@
     "Search by title, number, or reporter": "Tìm theo tiêu đề, số, hoặc người báo cáo",
     "Loading other reporters' tickets…": "Đang tải phiếu của những người báo cáo khác…",
     "View this ticket": "Xem phiếu này",
-    "Your Setup": "Your Setup",
-    "None of these. I'll enter the details myself.": "None of these. I'll enter the details myself.",
-    "Unlocked here": "Unlocked here",
-    "Unrecognized emulator": "Unrecognized emulator",
-    "Last played {{timeAgo}}": "Last played {{timeAgo}}",
+    "Your Setup": "Setup của bạn",
+    "None of these. I'll enter the details myself.": "Không thuộc cái nào cả. Tôi sẽ tự mình điền chi tiết.",
+    "Unlocked here": "Đã mở khoá ở đây",
+    "Unrecognized emulator": "Trình giả lập không nhận diện được",
+    "Last played {{timeAgo}}": "Lần cuối chơi {{timeAgo}}",
     "openTicketCount_other": "{{val, number}} phiếu",
     "supportedGameFilesCountLabel_other": "Hiện chỉ có <1>{{count, number}}</1> file game chứa mã hash được hỗ trợ đã đăng ký cho bộ thành tựu này.",
     "userCount_other": "<1>{{userCount, number}}</1> người dùng đang trực tuyến.",
@@ -1824,5 +1824,6 @@
     "{{val, number}} earlier sessions_other": "{{val, number}} phiên trước đó",
     "{{val, number}} later sessions_other": "{{val, number}} phiên sau đó",
     "playersUnlockedBeforeReport_other": "{{count, number}} người chơi đã mở khoá thành tựu này trong {{duration}} trước khi nhận được báo cáo.",
-    "playersUnlockedSinceLogicChange_other": "{{count, number}} người chơi đã mở khoá thành tựu này kể từ khi thay đổi về logic, trong {{duration}} trước khi nhận được báo cáo."
+    "playersUnlockedSinceLogicChange_other": "{{count, number}} người chơi đã mở khoá thành tựu này kể từ khi thay đổi về logic, trong {{duration}} trước khi nhận được báo cáo.",
+    "reporterTicketsFixed_other": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed."
 }

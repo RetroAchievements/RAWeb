@@ -77,6 +77,7 @@ class AchievementPolicy
             Role::DEVELOPER,
             Role::DEVELOPER_JUNIOR,
             Role::MANUAL_UNLOCKER,
+            Role::WRITER,
         ]);
     }
 

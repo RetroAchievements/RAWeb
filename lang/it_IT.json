@@ -1888,5 +1888,7 @@
     "playersUnlockedBeforeReport_one": "{{count, number}} giocatori hanno sbloccato questo obiettivo nei {{duration}} precedenti la segnalazione.",
     "playersUnlockedBeforeReport_other": "{{count, number}} giocatori hanno sbloccato questo obiettivo nei {{duration}} precedenti la segnalazione.",
     "playersUnlockedSinceLogicChange_one": "{{count, number}} giocatori hanno sbloccato questo obiettivo dall'ultimo aggiornamento della sua logica, {{duration}} prima della segnalazione.",
-    "playersUnlockedSinceLogicChange_other": "{{count, number}} giocatori hanno sbloccato questo obiettivo dall'ultimo aggiornamento della sua logica, {{duration}} prima della segnalazione."
+    "playersUnlockedSinceLogicChange_other": "{{count, number}} giocatori hanno sbloccato questo obiettivo dall'ultimo aggiornamento della sua logica, {{duration}} prima della segnalazione.",
+    "reporterTicketsFixed_one": "{{count, number}} of this reporter's {{finished, number}} past tickets was fixed.",
+    "reporterTicketsFixed_other": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed."
 }
