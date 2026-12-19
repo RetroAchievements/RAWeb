@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Concerns;
 
+use App\Models\ConnectOfflineSubmissionClient;
 use App\Models\Emulator;
 use App\Models\EmulatorUserAgent;
 
@@ -14,6 +15,8 @@ trait TestsEmulatorUserAgent
     protected string $userAgentBlocked = "MyClient/1.0";
     protected string $userAgentUnknown = "OtherClient/1.0";
     protected string $userAgentUnsupported = "TheirClient/1.0";
+    protected string $userAgentCasualOnly = "ClientProxy/1.0";
+    protected string $userAgentOfflineSubmission = "MyClient/1.5 ClientProxy/1.0";
 
     protected function seedEmulatorUserAgents(): void
     {
@@ -30,5 +33,14 @@ trait TestsEmulatorUserAgent
             'minimum_allowed_version' => null,
             'minimum_hardcore_version' => null,
         ]);
+
+        EmulatorUserAgent::create([
+            'emulator_id' => Emulator::create(['name' => 'Client Proxy', 'softcore_only' => true])->id,
+            'client' => 'ClientProxy',
+            'minimum_allowed_version' => null,
+            'minimum_hardcore_version' => null,
+        ]);
+
+        ConnectOfflineSubmissionClient::create(['client' => 'ClientProxy']);
     }
 }
