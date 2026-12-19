@@ -83,6 +83,7 @@ return tap(
             Illuminate\Session\Middleware\StartSession::class,
             Illuminate\View\Middleware\ShareErrorsFromSession::class,
             Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            App\Connect\Middleware\AllowFirstPartyOrigins::class,
             Illuminate\Routing\Middleware\ThrottleRequests::class,
             Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
             Illuminate\Contracts\Session\Middleware\AuthenticatesSessions::class,

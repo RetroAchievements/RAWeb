@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connect;
 
+use App\Connect\Middleware\AllowFirstPartyOrigins;
 use App\Http\Concerns\HandlesPublicFileRequests;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
@@ -79,7 +80,7 @@ class RouteServiceProvider extends ServiceProvider
          */
         Route::middleware(['connect'])->group(function () {
             Route::any('dorequest.php', fn () => $this->handleRequest('dorequest'))
-                ->middleware('throttle:connect-dorequest');
+                ->middleware([AllowFirstPartyOrigins::class, 'throttle:connect-dorequest']);
             Route::any('doupload.php', fn () => $this->handleRequest('doupload'));
         });
     }
