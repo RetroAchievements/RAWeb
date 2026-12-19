@@ -164,6 +164,11 @@ class UserPolicy
             return true;
         }
 
+        // code reviewers may not change their own developer role
+        if ($model->is($user) && $this->isOnlyCodeReviewer($user)) {
+            return false;
+        }
+
         // users may attach any role to themselves
         if ($model->is($user)) {
             return true;
@@ -190,6 +195,15 @@ class UserPolicy
 
     public function detachRole(User $user, User $model, SpatieRole $role): bool
     {
+        // code reviewers may not remove their own developer role
+        if (
+            $model->is($user)
+            && $this->isOnlyCodeReviewer($user)
+            && in_array($role->name, [Role::DEVELOPER, Role::DEVELOPER_JUNIOR], true)
+        ) {
+            return false;
+        }
+
         // users may detach any role from themselves
         if ($model->is($user)) {
             return true;
@@ -436,6 +450,11 @@ class UserPolicy
             Role::QUALITY_ASSURANCE,
             Role::DEV_COMPLIANCE,
         ]);
+    }
+
+    private function isOnlyCodeReviewer(User $user): bool
+    {
+        return $this->manageDeveloperRoles($user) && !$this->requireAdministrativePrivileges($user);
     }
 
     private function requireAdministrativePrivileges(User $user, ?User $model = null): bool

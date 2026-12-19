@@ -182,6 +182,30 @@ it('does not let code reviewers change roles of other staff or admins', function
     Role::ROOT,
 ]);
 
+it('does not let code reviewers change their own developer role', function () {
+    // ARRANGE
+    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
+    $developerRole = findRoleForDevRoleTest(Role::DEVELOPER);
+    $juniorDeveloperRole = findRoleForDevRoleTest(Role::DEVELOPER_JUNIOR);
+
+    // ASSERT
+    expect($codeReviewer->can('updateRoles', $codeReviewer))->toBeFalse();
+    expect($codeReviewer->can('detachRole', [$codeReviewer, $developerRole]))->toBeFalse();
+    expect($codeReviewer->can('detachRole', [$codeReviewer, $juniorDeveloperRole]))->toBeFalse();
+});
+
+it('still lets code reviewers open their own roles page', function () {
+    // ARRANGE
+    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
+
+    // ACT
+    $response = $this->actingAs($codeReviewer)
+        ->get(UserResource::getUrl('roles', ['record' => $codeReviewer]));
+
+    // ASSERT
+    $response->assertOk();
+});
+
 it('does not give regular developers any role management powers', function () {
     // ARRANGE
     $developer = createUserWithRolesForDevRoleTest(Role::DEVELOPER);
