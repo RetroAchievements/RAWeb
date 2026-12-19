@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   upload-fixes:
-    if: ${{ !github.event.deleted }}
+    if: ${{ github.repository == 'RetroAchievements/RAWeb' && !github.event.deleted }}
     runs-on: ubuntu-latest
 
     steps:
