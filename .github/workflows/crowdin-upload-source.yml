@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   upload-source:
+    if: ${{ github.repository == 'RetroAchievements/RAWeb' }}
     runs-on: ubuntu-latest
 
     steps:
