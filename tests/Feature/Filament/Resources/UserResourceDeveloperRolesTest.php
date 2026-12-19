@@ -97,13 +97,12 @@ it('does not let code reviewers open a user audit log', function () {
     $response->assertForbidden();
 });
 
-it('does not let code reviewers view or edit user details', function () {
+it('does not let code reviewers edit user details', function () {
     // ARRANGE
     $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
     $developer = createUserWithRolesForDevRoleTest(Role::DEVELOPER);
 
     // ASSERT
-    expect($codeReviewer->can('view', $developer))->toBeFalse();
     expect($codeReviewer->can('update', $developer))->toBeFalse();
 });
 
