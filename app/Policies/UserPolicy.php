@@ -27,9 +27,7 @@ class UserPolicy
     }
 
     /**
-     * Code reviewers may promote, demote, and remove developers and junior
-     * developers without needing to ping a moderator. This only grants access to
-     * the user list and the roles page in the management app - nothing else.
+     * Let code reviewers manage developer roles.
      */
     public function manageDeveloperRoles(User $user): bool
     {
@@ -428,9 +426,7 @@ class UserPolicy
     }
 
     /**
-     * Code reviewers may only touch the developer roles of regular team members.
-     * Changing someone's developer role also strips their staff developer roles
-     * (code reviewer, QA, dev compliance), so other staff and admins are off-limits.
+     * Staff are off-limits: changing their developer role would strip their staff roles.
      */
     private function canManageDeveloperRolesOf(User $user, User $model): bool
     {

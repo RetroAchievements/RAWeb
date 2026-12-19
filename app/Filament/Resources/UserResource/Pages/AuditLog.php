@@ -12,8 +12,7 @@ class AuditLog extends ResourceAuditLog
     protected static string $resource = UserResource::class;
 
     /**
-     * Code reviewers can open the user list to manage developer roles,
-     * but a user's audit log is for moderators and admins only.
+     * Moderators and admins only.
      *
      * @param array<string, mixed> $parameters
      */

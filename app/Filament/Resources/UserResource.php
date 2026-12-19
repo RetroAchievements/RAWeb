@@ -36,8 +36,7 @@ class UserResource extends Resource
     protected static ?int $navigationSort = 1;
 
     /**
-     * Code reviewers can't manage users, but they need the user list
-     * to reach the Roles page and manage developer roles.
+     * Let code reviewers access the user list.
      */
     public static function canViewAny(): bool
     {
