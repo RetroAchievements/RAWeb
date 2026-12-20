@@ -13,6 +13,7 @@ use App\Models\Leaderboard;
 use App\Models\Role;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Platform\Enums\AttachmentKind;
 use App\Platform\Enums\LeaderboardState;
 use App\Platform\Enums\TicketableType;
 use App\Platform\Enums\TicketListFilterKind;
@@ -35,7 +36,7 @@ class TicketListService
     private ?array $emulatorNamesById = null;
 
     /**
-     * @return array{status: string, type: int, publishedStatus: string, mode: string, developerType: string, developer: string, reporter: string, emulator: string, core: string, system: string, resolution: string, signal: string}
+     * @return array{status: string, type: int, publishedStatus: string, mode: string, developerType: string, developer: string, reporter: string, emulator: string, core: string, system: string, resolution: string, signal: string, attachment: string}
      */
     public function getFilterOptions(Request $request, TicketListStatusFilter $defaultStatus = TicketListStatusFilter::Unresolved): array
     {
@@ -60,6 +61,7 @@ class TicketListService
             'system' => $validatedData['filter']['system'] ?? 'all',
             'resolution' => $validatedData['filter']['resolution'] ?? 'all',
             'signal' => $validatedData['filter']['signal'] ?? 'all',
+            'attachment' => $validatedData['filter']['attachment'] ?? 'all',
         ];
 
         foreach (TicketListFilterKind::cases() as $kind) {
@@ -196,6 +198,14 @@ class TicketListService
             $tickets->where('tickets.current_signal_verdict', $signalFilter);
         }
 
+        $attachmentFilter = $filterOptions['attachment'];
+        if ($attachmentFilter === 'none') {
+            $tickets->whereDoesntHave('attachments');
+        } elseif ($attachmentFilter !== 'all') {
+            $tickets->whereHas('attachments', fn (Builder $attachments) => $attachments
+                ->where('kind', $attachmentFilter));
+        }
+
         return $tickets;
     }
 
@@ -284,6 +294,7 @@ class TicketListService
                     'tickets.current_signal_verdict',
                     fn (?string $storedVerdict): string => $storedVerdict ?? 'none',
                 ),
+                TicketListFilterKind::Attachment => $this->countAttachmentFacet($query),
             };
         }
 
@@ -342,6 +353,46 @@ class TicketListService
             $counts[$kind->noFilterValue()] += (int) $row->aggregate;
             if ($row->published !== null) {
                 $counts[$row->published ? 'published' : 'unpublished'] += (int) $row->aggregate;
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
+     * @param Builder<Ticket> $query
+     * @return array<string, int>
+     */
+    private function countAttachmentFacet(Builder $query): array
+    {
+        $kind = TicketListFilterKind::Attachment;
+        $existsColumns = [];
+        $groupColumns = [];
+        foreach (AttachmentKind::cases() as $attachmentKind) {
+            $column = "has_{$attachmentKind->value}";
+            $existsColumns["attachments as {$column}"] = fn (Builder $attachments) => $attachments
+                ->where('kind', $attachmentKind);
+            $groupColumns[] = $column;
+        }
+
+        $rows = $query->selectRaw('count(*) as aggregate')
+            ->withExists($existsColumns)
+            ->groupBy($groupColumns)->toBase()->get();
+
+        $counts = array_fill_keys($kind->values(), 0);
+        foreach ($rows as $row) {
+            $count = (int) $row->aggregate;
+            $counts[$kind->noFilterValue()] += $count;
+
+            $hasAnyAttachment = false;
+            foreach (AttachmentKind::cases() as $attachmentKind) {
+                if ($row->{"has_{$attachmentKind->value}"}) {
+                    $counts[$attachmentKind->value] += $count;
+                    $hasAnyAttachment = true;
+                }
+            }
+            if (!$hasAnyAttachment) {
+                $counts['none'] += $count;
             }
         }
 

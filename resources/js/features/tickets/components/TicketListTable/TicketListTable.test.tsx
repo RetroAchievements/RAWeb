@@ -29,6 +29,7 @@ const noneVisible = Object.fromEntries(
 interface TestHarnessProps {
   columnVisibility?: VisibilityState;
   emptyStateNode?: React.ReactNode;
+  hasAttachmentSlot?: boolean;
   hasVerdictSlot?: boolean;
   grouping?: App.Platform.Data.TicketListGrouping | null;
   groupLinkFilterParams?: Record<string, string>;
@@ -47,6 +48,7 @@ const TestHarness: FC<TestHarnessProps> = ({
   isFetching,
   paginatorNode,
   columnVisibility = { ...noneVisible, id: true, ticketable: true, age: true },
+  hasAttachmentSlot = false,
   hasVerdictSlot = false,
   lastPage = 1,
   shouldShowGameTitle = true,
@@ -67,6 +69,7 @@ const TestHarness: FC<TestHarnessProps> = ({
     <TicketListTable
       columnDefinitions={columnDefinitions}
       columnVisibility={columnVisibility}
+      hasAttachmentSlot={hasAttachmentSlot}
       hasVerdictSlot={hasVerdictSlot}
       emptyStateNode={emptyStateNode}
       grouping={grouping}
@@ -918,5 +921,32 @@ describe('Component: TicketListTable', () => {
 
     // ASSERT
     expect(screen.queryByRole('button', { name: /probably/i })).not.toBeInTheDocument();
+  });
+
+  it('given an attachment slot and a row with attachments, shows a paperclip with the count for each attachment kind', () => {
+    // ARRANGE
+    const ticket = createTicketListEntry({
+      id: 8107,
+      attachmentKinds: ['archive', 'save_state', 'battery_save', 'save_state'],
+    });
+
+    render(<TestHarness tickets={[ticket]} hasAttachmentSlot={true} />);
+
+    // ASSERT
+    expect(
+      screen.getAllByRole('img', {
+        name: 'Attached: 2 save states, 1 battery save, 1 archive',
+      })[0],
+    ).toBeVisible();
+  });
+
+  it('given no attachment slot, does not show a paperclip even when the row has attachments', () => {
+    // ARRANGE
+    const ticket = createTicketListEntry({ id: 8108, attachmentKinds: ['save_state'] });
+
+    render(<TestHarness tickets={[ticket]} hasAttachmentSlot={false} />);
+
+    // ASSERT
+    expect(screen.queryByRole('img', { name: /attached/i })).not.toBeInTheDocument();
   });
 });

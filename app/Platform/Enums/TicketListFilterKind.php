@@ -9,6 +9,8 @@ use App\Community\Enums\TicketSignalVerdict;
 use App\Community\Enums\TicketType;
 use App\Models\Emulator;
 use App\Models\System;
+use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,6 +26,7 @@ enum TicketListFilterKind: string
     case Reporter = 'reporter';
     case Resolution = 'resolution';
     case Signal = 'signal';
+    case Attachment = 'attachment';
     case System = 'system';
     case Emulator = 'emulator';
     case Core = 'core';
@@ -47,9 +50,22 @@ enum TicketListFilterKind: string
             self::Developer, self::Reporter => ['all', 'self', 'others'],
             self::Resolution => ['all', ...array_map(fn (TicketResolution $resolution): string => $resolution->value, TicketResolution::cases())],
             self::Signal => ['all', ...array_map(fn (TicketSignalVerdict $signalVerdict): string => $signalVerdict->value, TicketSignalVerdict::cases()), 'none'],
+            self::Attachment => ['all', ...array_map(fn (AttachmentKind $attachmentKind): string => $attachmentKind->value, AttachmentKind::cases()), 'none'],
             self::Emulator => ['all', ...self::emulatorNames($systemId), 'unknown'],
             self::Core => [''],
             self::System => ['all', ...array_map('strval', array_keys(self::systemNamesById()))],
+        };
+    }
+
+    /**
+     * Some filters reveal data that only certain viewers may see.
+     */
+    public function isVisibleTo(?User $viewer): bool
+    {
+        return match ($this) {
+            self::Signal => $viewer?->can('viewTriageSignals', Ticket::class) ?? false,
+            self::Attachment => $viewer?->can('viewAnyAttachments', Ticket::class) ?? false,
+            default => true,
         };
     }
 
