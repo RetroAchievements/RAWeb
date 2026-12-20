@@ -58,7 +58,7 @@ class Roles extends ManageRelatedRecords
         // see https://github.com/filamentphp/filament/issues/9492
         // return RoleResource::table($table)
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->whereNotIn('roles.name', UserResource::hiddenRoleNames()))
+            ->modifyQueryUsing(fn (Builder $query) => $query->whereNotIn($query->qualifyColumn('name'), UserResource::hiddenRoleNames()))
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->badge()
