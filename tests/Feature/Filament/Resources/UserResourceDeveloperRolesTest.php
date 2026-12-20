@@ -58,7 +58,7 @@ it('does not let regular developers open the user list', function () {
     $response->assertForbidden();
 });
 
-it('lets code reviewers open the roles page of a developer', function () {
+it('lets code reviewers open the roles page of a junior developer', function () {
     // ARRANGE
     $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
     $juniorDeveloper = createUserWithRolesForDevRoleTest(Role::DEVELOPER_JUNIOR);
@@ -212,6 +212,19 @@ it('does not let code reviewers change roles of other staff or admins', function
     Role::ADMINISTRATOR,
     Role::ROOT,
 ]);
+
+it('lets code reviewers change the developer role of a cheat investigator like any other developer', function () {
+    // ARRANGE
+    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
+    $cheatInvestigator = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CHEAT_INVESTIGATOR);
+    $developerRole = findRoleForDevRoleTest(Role::DEVELOPER);
+    $juniorDeveloperRole = findRoleForDevRoleTest(Role::DEVELOPER_JUNIOR);
+
+    // ASSERT
+    expect($codeReviewer->can('updateRoles', $cheatInvestigator))->toBeTrue();
+    expect($codeReviewer->can('attachRole', [$cheatInvestigator, $juniorDeveloperRole]))->toBeTrue();
+    expect($codeReviewer->can('detachRole', [$cheatInvestigator, $developerRole]))->toBeTrue();
+});
 
 it('does not let code reviewers manage their own roles', function () {
     // ARRANGE
