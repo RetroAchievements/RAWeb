@@ -949,4 +949,21 @@ describe('Component: TicketListTable', () => {
     // ASSERT
     expect(screen.queryByRole('img', { name: /attached/i })).not.toBeInTheDocument();
   });
+
+  it('given an attachment slot, shows a paperclip only on rows with attachments', () => {
+    // ARRANGE
+    const ticketWithFiles = createTicketListEntry({ id: 8109, attachmentKinds: ['battery_save'] });
+    const ticketWithoutFiles = createTicketListEntry({ id: 8110 });
+
+    render(
+      <TestHarness tickets={[ticketWithFiles, ticketWithoutFiles]} hasAttachmentSlot={true} />,
+    );
+
+    // ASSERT
+    const paperclips = screen.getAllByRole('img', { name: /attached/i });
+    expect(paperclips).toHaveLength(2);
+    for (const paperclip of paperclips) {
+      expect(paperclip).toHaveAccessibleName('Attached: 1 battery save');
+    }
+  });
 });
