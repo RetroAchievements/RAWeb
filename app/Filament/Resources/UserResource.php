@@ -56,6 +56,28 @@ class UserResource extends Resource
         static::authorize('manage');
     }
 
+    /**
+     * Roles the current user may not see. Code reviewers must not learn who is a cheat investigator.
+     *
+     * @return string[]
+     */
+    public static function hiddenRoleNames(): array
+    {
+        return static::can('manage') ? [] : [Role::CHEAT_INVESTIGATOR];
+    }
+
+    /**
+     * @return string[]
+     */
+    public static function visibleRoleNames(User $record): array
+    {
+        return $record->roles
+            ->pluck('name')
+            ->diff(static::hiddenRoleNames())
+            ->values()
+            ->all();
+    }
+
     public static function resolveRecordRouteBinding(int|string $key, ?Closure $modifyQuery = null): ?Model
     {
         $query = User::whereName($key);
@@ -113,11 +135,12 @@ class UserResource extends Resource
 
                         Infolists\Components\TextEntry::make('roles.name')
                             ->label('Roles')
+                            ->getStateUsing(fn (User $record): array => static::visibleRoleNames($record))
                             ->badge()
                             ->wrap()
                             ->formatStateUsing(fn (string $state): string => __('permission.role.' . $state))
                             ->color(fn (string $state): string => Role::toFilamentColor($state))
-                            ->hidden(fn ($record) => $record->roles->isEmpty()),
+                            ->hidden(fn (User $record) => static::visibleRoleNames($record) === []),
 
                         Infolists\Components\TextEntry::make('Permissions')
                             ->label('Permissions (legacy)')
@@ -308,6 +331,7 @@ class UserResource extends Resource
                 //     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('roles.name')
+                    ->getStateUsing(fn (User $record): array => static::visibleRoleNames($record))
                     ->badge()
                     ->wrap()
                     ->formatStateUsing(fn (string $state): string => __('permission.role.' . $state))

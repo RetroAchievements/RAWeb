@@ -117,6 +117,37 @@ it('still lets moderators open the user list, roles page, and audit log', functi
     $this->actingAs($moderator)->get(UserResource::getUrl('audit-log', ['record' => $developer]))->assertOk();
 });
 
+// == hidden roles
+
+it('hides the cheat investigator role from code reviewers', function (string $page) {
+    // ARRANGE
+    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
+    $cheatInvestigator = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CHEAT_INVESTIGATOR);
+
+    // ACT
+    $response = $this->actingAs($codeReviewer)
+        ->get(UserResource::getUrl($page, $page === 'index' ? [] : ['record' => $cheatInvestigator]));
+
+    // ASSERT
+    $response->assertOk();
+    $response->assertSee($cheatInvestigator->display_name);
+    $response->assertDontSee('Cheat Investigator');
+})->with(['index', 'view', 'roles']);
+
+it('still shows the cheat investigator role to moderators', function (string $page) {
+    // ARRANGE
+    $moderator = createUserWithRolesForDevRoleTest(Role::MODERATOR);
+    $cheatInvestigator = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CHEAT_INVESTIGATOR);
+
+    // ACT
+    $response = $this->actingAs($moderator)
+        ->get(UserResource::getUrl($page, $page === 'index' ? [] : ['record' => $cheatInvestigator]));
+
+    // ASSERT
+    $response->assertOk();
+    $response->assertSee('Cheat Investigator');
+})->with(['index', 'view', 'roles']);
+
 // == role policies
 
 it('only lets code reviewers assign developer roles', function () {
