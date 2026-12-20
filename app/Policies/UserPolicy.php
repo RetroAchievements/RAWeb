@@ -426,7 +426,8 @@ class UserPolicy
     }
 
     /**
-     * Staff are off-limits: changing their developer role would strip their staff roles.
+     * Staff (roles marked 'staff' in config/roles.php) are off-limits.
+     * Cheat investigators are the exception: refusing them would reveal who they are.
      */
     private function canManageDeveloperRolesOf(User $user, User $model): bool
     {
@@ -438,14 +439,12 @@ class UserPolicy
             return false;
         }
 
-        return !$model->hasAnyRole([
-            Role::ROOT,
-            Role::ADMINISTRATOR,
-            Role::MODERATOR,
-            Role::CODE_REVIEWER,
-            Role::QUALITY_ASSURANCE,
-            Role::DEV_COMPLIANCE,
-        ]);
+        $protectedRoles = collect(config('roles'))
+            ->filter(fn (array $role) => ($role['staff'] ?? false) && $role['name'] !== Role::CHEAT_INVESTIGATOR)
+            ->pluck('name')
+            ->all();
+
+        return !$model->hasAnyRole($protectedRoles);
     }
 
     private function isOnlyCodeReviewer(User $user): bool

@@ -237,7 +237,21 @@ it('does not let code reviewers change roles of other staff or admins', function
     Role::MODERATOR,
     Role::ADMINISTRATOR,
     Role::ROOT,
+    Role::ENGINEER,
+    Role::RELEASE_MANAGER,
+    Role::TICKET_MANAGER,
 ]);
+
+it('still lets code reviewers change the developer role of a developer with a non-staff role', function () {
+    // ARRANGE
+    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
+    $artist = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::ARTIST);
+    $developerRole = findRoleForDevRoleTest(Role::DEVELOPER);
+
+    // ASSERT
+    expect($codeReviewer->can('updateRoles', $artist))->toBeTrue();
+    expect($codeReviewer->can('detachRole', [$artist, $developerRole]))->toBeTrue();
+});
 
 it('lets code reviewers change the developer role of a cheat investigator like any other developer', function () {
     // ARRANGE
