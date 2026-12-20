@@ -182,7 +182,7 @@ it('does not let code reviewers change roles of other staff or admins', function
     Role::ROOT,
 ]);
 
-it('does not let code reviewers change their own developer role', function () {
+it('does not let code reviewers manage their own roles', function () {
     // ARRANGE
     $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
     $developerRole = findRoleForDevRoleTest(Role::DEVELOPER);
@@ -221,7 +221,7 @@ it('does not give regular developers any role management powers', function () {
 
 it('lets moderators attach roles they are allowed to assign', function () {
     // ARRANGE
-    // This used to crash: attachRole() read $this->assignableRoles off the policy instead of the user.
+    // regression: attachRole() used to read assignableRoles off the policy
     $moderator = createUserWithRolesForDevRoleTest(Role::MODERATOR);
     $target = createUserWithRolesForDevRoleTest();
     $developerRole = findRoleForDevRoleTest(Role::DEVELOPER);

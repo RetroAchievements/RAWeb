@@ -162,7 +162,7 @@ class UserPolicy
             return true;
         }
 
-        // code reviewers may not change their own developer role
+        // code reviewers may not manage their own roles
         if ($model->is($user) && $this->isOnlyCodeReviewer($user)) {
             return false;
         }
