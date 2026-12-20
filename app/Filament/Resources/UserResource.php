@@ -35,6 +35,10 @@ class UserResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    protected static ?string $recordTitleAttribute = 'display_name';
+
+    protected static int $globalSearchResultsLimit = 5;
+
     /**
      * Let code reviewers access the user list.
      */
@@ -51,10 +55,6 @@ class UserResource extends Resource
 
         static::authorize('manage');
     }
-
-    protected static ?string $recordTitleAttribute = 'display_name';
-
-    protected static int $globalSearchResultsLimit = 5;
 
     public static function resolveRecordRouteBinding(int|string $key, ?Closure $modifyQuery = null): ?Model
     {
