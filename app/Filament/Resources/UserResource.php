@@ -22,6 +22,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Filters;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -54,6 +55,18 @@ class UserResource extends Resource
         }
 
         static::authorize('manage');
+    }
+
+    /**
+     * Only moderators and admins may open user details. Code reviewers get the list and the Roles page.
+     */
+    public static function getViewAuthorizationResponse(Model $record): Response
+    {
+        if (!static::can('manage')) {
+            return Response::deny();
+        }
+
+        return parent::getViewAuthorizationResponse($record);
     }
 
     /**

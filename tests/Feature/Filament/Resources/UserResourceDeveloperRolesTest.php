@@ -106,6 +106,32 @@ it('does not let code reviewers edit user details', function () {
     expect($codeReviewer->can('update', $developer))->toBeFalse();
 });
 
+it('does not let code reviewers open user details', function () {
+    // ARRANGE
+    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
+    $developer = createUserWithRolesForDevRoleTest(Role::DEVELOPER);
+
+    // ACT
+    $response = $this->actingAs($codeReviewer)
+        ->get(UserResource::getUrl('view', ['record' => $developer]));
+
+    // ASSERT
+    $response->assertForbidden();
+});
+
+it('lets code reviewers open the user list when a banned user is on it', function () {
+    // ARRANGE
+    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
+    $bannedUser = User::factory()->create(['banned_at' => now()]);
+
+    // ACT
+    $response = $this->actingAs($codeReviewer)->get(UserResource::getUrl('index'));
+
+    // ASSERT
+    $response->assertOk();
+    $response->assertSee($bannedUser->display_name);
+});
+
 it('still lets moderators open the user list, roles page, and audit log', function () {
     // ARRANGE
     $moderator = createUserWithRolesForDevRoleTest(Role::MODERATOR);
@@ -132,7 +158,7 @@ it('hides the cheat investigator role from code reviewers', function (string $pa
     $response->assertOk();
     $response->assertSee($cheatInvestigator->display_name);
     $response->assertDontSee('Cheat Investigator');
-})->with(['index', 'view', 'roles']);
+})->with(['index', 'roles']);
 
 it('still shows the cheat investigator role to moderators', function (string $page) {
     // ARRANGE
