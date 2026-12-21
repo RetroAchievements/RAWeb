@@ -70,6 +70,18 @@ class UserResource extends Resource
     }
 
     /**
+     * Only moderators and admins may edit users. Without this, code reviewers could edit themselves, including their own mute.
+     */
+    public static function getEditAuthorizationResponse(Model $record): Response
+    {
+        if (!static::can('manage')) {
+            return Response::deny();
+        }
+
+        return parent::getEditAuthorizationResponse($record);
+    }
+
+    /**
      * Roles the current user may not see. Code reviewers must not learn who is a cheat investigator.
      *
      * @return string[]

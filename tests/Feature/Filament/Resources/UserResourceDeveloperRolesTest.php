@@ -123,6 +123,18 @@ it('does not let code reviewers open user details', function () {
     $response->assertForbidden();
 });
 
+it('does not let code reviewers open their own edit page', function () {
+    // ARRANGE
+    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
+
+    // ACT
+    $response = $this->actingAs($codeReviewer)
+        ->get(UserResource::getUrl('edit', ['record' => $codeReviewer]));
+
+    // ASSERT
+    $response->assertForbidden();
+});
+
 it('lets code reviewers open the user list when a banned user is on it', function () {
     // ARRANGE
     $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
