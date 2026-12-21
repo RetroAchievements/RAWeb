@@ -77,6 +77,7 @@ export function useTicketListFilterLabels() {
     },
     attachment: {
       all: t('All'),
+      any: t('Any'),
       save_state: t('Save state'),
       battery_save: t('Battery save'),
       archive: t('Archive'),

@@ -50,7 +50,7 @@ enum TicketListFilterKind: string
             self::Developer, self::Reporter => ['all', 'self', 'others'],
             self::Resolution => ['all', ...array_map(fn (TicketResolution $resolution): string => $resolution->value, TicketResolution::cases())],
             self::Signal => ['all', ...array_map(fn (TicketSignalVerdict $signalVerdict): string => $signalVerdict->value, TicketSignalVerdict::cases()), 'none'],
-            self::Attachment => ['all', ...array_map(fn (AttachmentKind $attachmentKind): string => $attachmentKind->value, AttachmentKind::cases()), 'none'],
+            self::Attachment => ['all', 'any', ...array_map(fn (AttachmentKind $attachmentKind): string => $attachmentKind->value, AttachmentKind::cases()), 'none'],
             self::Emulator => ['all', ...self::emulatorNames($systemId), 'unknown'],
             self::Core => [''],
             self::System => ['all', ...array_map('strval', array_keys(self::systemNamesById()))],

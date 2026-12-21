@@ -201,6 +201,8 @@ class TicketListService
         $attachmentFilter = $filterOptions['attachment'];
         if ($attachmentFilter === 'none') {
             $tickets->whereDoesntHave('attachments');
+        } elseif ($attachmentFilter === 'any') {
+            $tickets->whereHas('attachments');
         } elseif ($attachmentFilter !== 'all') {
             $tickets->whereHas('attachments', fn (Builder $attachments) => $attachments
                 ->where('kind', $attachmentFilter));
@@ -391,9 +393,7 @@ class TicketListService
                     $hasAnyAttachment = true;
                 }
             }
-            if (!$hasAnyAttachment) {
-                $counts['none'] += $count;
-            }
+            $counts[$hasAnyAttachment ? 'any' : 'none'] += $count;
         }
 
         return $counts;

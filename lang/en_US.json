@@ -1904,6 +1904,7 @@
     "Each file can be up to {{size}}.": "Each file can be up to {{size}}.",
     "Choose save files": "Choose save files",
     "Attachments": "Attachments",
+    "Any": "Any",
     "Attached: {{fileCounts}}": "Attached: {{fileCounts}}",
     "saveStateCount_one": "{{count, number}} save state",
     "saveStateCount_other": "{{count, number}} save states",

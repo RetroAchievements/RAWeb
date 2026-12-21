@@ -377,7 +377,7 @@ it('given tickets with and without attachments, the attachment facet counts matc
     $counts = $service->getFacetCounts($options, Ticket::query(), [TicketListFilterKind::Attachment]);
 
     // ASSERT
-    expect($counts['attachment'])->toEqual(['all' => 5, 'save_state' => 2, 'battery_save' => 1, 'archive' => 1, 'none' => 2]);
+    expect($counts['attachment'])->toEqual(['all' => 5, 'any' => 3, 'save_state' => 2, 'battery_save' => 1, 'archive' => 1, 'none' => 2]);
     foreach (TicketListFilterKind::Attachment->values() as $value) {
         $filteredCount = $service->applyFilters(Ticket::query(), array_merge($options, ['attachment' => $value]))->count();
         expect($counts['attachment'][$value])->toEqual($filteredCount);
