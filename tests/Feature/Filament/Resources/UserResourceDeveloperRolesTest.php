@@ -3,9 +3,13 @@
 declare(strict_types=1);
 
 use App\Filament\Resources\UserResource;
+use App\Filament\Resources\UserResource\Pages\Roles;
 use App\Models\Role;
 use App\Models\User;
+use Filament\Actions\AttachAction;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
@@ -219,6 +223,21 @@ it('does not let code reviewers give or take any other role', function (string $
     Role::MODERATOR,
     Role::ADMINISTRATOR,
 ]);
+
+it('does not let code reviewers attach a role that is not in the role list', function () {
+    // ARRANGE
+    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
+    $user = createUserWithRolesForDevRoleTest();
+    $moderatorRole = findRoleForDevRoleTest(Role::MODERATOR);
+
+    // ACT
+    $this->actingAs($codeReviewer);
+    Livewire::test(Roles::class, ['record' => $user->username])
+        ->callAction(TestAction::make(AttachAction::class)->table(), ['recordId' => $moderatorRole->id]);
+
+    // ASSERT
+    expect($user->fresh()->hasRole(Role::MODERATOR))->toBeFalse();
+});
 
 it('does not let code reviewers change roles of other staff or admins', function (string $protectedRole) {
     // ARRANGE
