@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources;
 
+use App\Community\Actions\GrantDeveloperRoleAction;
 use App\Enums\Permissions;
 use App\Filament\Extensions\Resources\Resource;
 use App\Filament\Resources\UserResource\MuteForm;
@@ -15,6 +16,7 @@ use Closure;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Infolists;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas;
 use Filament\Schemas\Components\Utilities\Get;
@@ -27,6 +29,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Facades\Auth;
 
 class UserResource extends Resource
 {
@@ -40,9 +43,6 @@ class UserResource extends Resource
 
     protected static int $globalSearchResultsLimit = 5;
 
-    /**
-     * Let code reviewers access the user list.
-     */
     public static function canViewAny(): bool
     {
         return static::can('manage') || static::can('manageDeveloperRoles');
@@ -57,23 +57,19 @@ class UserResource extends Resource
         static::authorize('manage');
     }
 
-    /**
-     * Only moderators and admins may open user details. Code reviewers get the list and the Roles page.
-     */
     public static function getViewAuthorizationResponse(Model $record): Response
     {
-        if (!static::can('manage')) {
+        // UserPolicy::view throws for banned users, which breaks the whole user list.
+        if (!static::can('manage') && $record instanceof User && $record->isBanned()) {
             return Response::deny();
         }
 
         return parent::getViewAuthorizationResponse($record);
     }
 
-    /**
-     * Only moderators and admins may edit users. Without this, code reviewers could edit themselves, including their own mute.
-     */
     public static function getEditAuthorizationResponse(Model $record): Response
     {
+        // Without this, code reviewers could edit themselves, including their own mute.
         if (!static::can('manage')) {
             return Response::deny();
         }
@@ -82,7 +78,7 @@ class UserResource extends Resource
     }
 
     /**
-     * Roles the current user may not see. Code reviewers must not learn who is a cheat investigator.
+     * Code reviewers must not learn who is a cheat investigator.
      *
      * @return string[]
      */
@@ -101,6 +97,25 @@ class UserResource extends Resource
             ->diff(static::hiddenRoleNames())
             ->values()
             ->all();
+    }
+
+    private static function grantDeveloperRoleAction(string $name, string $developerRole, string $ability): Actions\Action
+    {
+        return Actions\Action::make($name)
+            ->authorize(fn (User $record): bool => static::can($ability, $record))
+            ->requiresConfirmation()
+            ->modalDescription(fn (User $record): string => "Give {$record->display_name} the " . __('permission.role.' . $developerRole) . ' role? Code reviewers cannot undo this. If needed, contact a moderator.')
+            ->action(function (User $record) use ($developerRole): void {
+                /** @var User $actingUser */
+                $actingUser = Auth::user();
+
+                (new GrantDeveloperRoleAction())->execute($record, $developerRole, $actingUser);
+
+                Notification::make()
+                    ->success()
+                    ->title("{$record->display_name} is now a " . __('permission.role.' . $developerRole) . '.')
+                    ->send();
+            });
     }
 
     public static function resolveRecordRouteBinding(int|string $key, ?Closure $modifyQuery = null): ?Model
@@ -149,8 +164,18 @@ class UserResource extends Resource
             ->columns(1)
             ->components([
                 Schemas\Components\Section::make('Primary Details')
+                    ->key('primary-details')
                     ->icon('heroicon-m-key')
                     ->columns(['md' => 2, 'xl' => 3, '2xl' => 4])
+                    ->headerActions([
+                        self::grantDeveloperRoleAction('grant-junior-developer', Role::DEVELOPER_JUNIOR, 'grantJuniorDeveloper')
+                            ->label('Make Junior Developer')
+                            ->icon('heroicon-m-user-plus'),
+
+                        self::grantDeveloperRoleAction('promote-to-developer', Role::DEVELOPER, 'promoteToDeveloper')
+                            ->label('Promote to Developer')
+                            ->icon('heroicon-m-arrow-up-circle'),
+                    ])
                     ->schema([
                         Infolists\Components\ImageEntry::make('avatar_url')
                             ->label('Avatar')

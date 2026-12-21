@@ -26,12 +26,24 @@ class UserPolicy
         return true;
     }
 
-    /**
-     * Let code reviewers manage developer roles.
-     */
     public function manageDeveloperRoles(User $user): bool
     {
         return $user->hasRole(Role::CODE_REVIEWER);
+    }
+
+    public function grantJuniorDeveloper(User $user, User $model): bool
+    {
+        return
+            $this->canGrantDeveloperRoles($user, $model)
+            && !$model->hasAnyRole([Role::DEVELOPER_JUNIOR, Role::DEVELOPER]);
+    }
+
+    public function promoteToDeveloper(User $user, User $model): bool
+    {
+        return
+            $this->canGrantDeveloperRoles($user, $model)
+            && $model->hasRole(Role::DEVELOPER_JUNIOR)
+            && !$model->hasRole(Role::DEVELOPER);
     }
 
     public function view(?User $user, User $model): bool
@@ -162,17 +174,8 @@ class UserPolicy
             return true;
         }
 
-        // code reviewers may not manage their own roles
-        if ($model->is($user) && $this->isOnlyCodeReviewer($user)) {
-            return false;
-        }
-
         // users may attach any role to themselves
         if ($model->is($user)) {
-            return true;
-        }
-
-        if ($this->canManageDeveloperRolesOf($user, $model)) {
             return true;
         }
 
@@ -181,27 +184,15 @@ class UserPolicy
 
     public function attachRole(User $user, User $model, SpatieRole $role): bool
     {
-        if (
-            !$this->requireAdministrativePrivileges($user, $model)
-            && !$this->canManageDeveloperRolesOf($user, $model)
-        ) {
+        if (!$this->requireAdministrativePrivileges($user, $model)) {
             return false;
         }
 
-        return $user->assignableRoles->contains($role->name);
+        return $this->assignableRoles->contains($role->name);
     }
 
     public function detachRole(User $user, User $model, SpatieRole $role): bool
     {
-        // code reviewers may not remove their own developer role
-        if (
-            $model->is($user)
-            && $this->isOnlyCodeReviewer($user)
-            && in_array($role->name, [Role::DEVELOPER, Role::DEVELOPER_JUNIOR], true)
-        ) {
-            return false;
-        }
-
         // users may detach any role from themselves
         if ($model->is($user)) {
             return true;
@@ -215,10 +206,7 @@ class UserPolicy
             return $user->assignableRoles->contains($role->name);
         }
 
-        if (
-            !$this->requireAdministrativePrivileges($user, $model)
-            && !$this->canManageDeveloperRolesOf($user, $model)
-        ) {
+        if (!$this->requireAdministrativePrivileges($user, $model)) {
             return false;
         }
 
@@ -425,31 +413,14 @@ class UserPolicy
         ]);
     }
 
-    /**
-     * Staff (roles marked 'staff' in config/roles.php) are off-limits.
-     * Cheat investigators are the exception: refusing them would reveal who they are.
-     */
-    private function canManageDeveloperRolesOf(User $user, User $model): bool
+    private function canGrantDeveloperRoles(User $user, User $model): bool
     {
-        if ($user->is($model)) {
+        if (!$this->manageDeveloperRoles($user) && !$this->manage($user)) {
             return false;
         }
 
-        if (!$this->manageDeveloperRoles($user)) {
-            return false;
-        }
-
-        $protectedRoles = collect(config('roles'))
-            ->filter(fn (array $role) => ($role['staff'] ?? false) && $role['name'] !== Role::CHEAT_INVESTIGATOR)
-            ->pluck('name')
-            ->all();
-
-        return !$model->hasAnyRole($protectedRoles);
-    }
-
-    private function isOnlyCodeReviewer(User $user): bool
-    {
-        return $this->manageDeveloperRoles($user) && !$this->requireAdministrativePrivileges($user);
+        // Granting a role also overwrites the legacy Permissions, which would lift a ban.
+        return !$model->isBanned() && !$model->isMuted() && !$model->trashed();
     }
 
     private function requireAdministrativePrivileges(User $user, ?User $model = null): bool

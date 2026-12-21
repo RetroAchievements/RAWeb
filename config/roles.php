@@ -36,11 +36,6 @@ $adminAssignable = [
     Role::WRITER,
 ];
 
-$codeReviewerAssignable = [
-    Role::DEVELOPER_JUNIOR,
-    Role::DEVELOPER,
-];
-
 $modAssignable = [
     Role::ARTIST,
     Role::CHEAT_INVESTIGATOR,
@@ -110,7 +105,6 @@ return [
     [
         'name' => Role::CODE_REVIEWER,
         'display' => 4,
-        'assign' => $codeReviewerAssignable,
         'staff' => true,
         'legacy_role' => Permissions::Developer,
     ],

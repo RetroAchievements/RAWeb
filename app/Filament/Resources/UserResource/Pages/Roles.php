@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Filament\Resources\UserResource\Pages;
 
 use App\Community\Actions\ProcessDeveloperRoleChangeAction;
-use App\Community\Actions\SyncUserDiscordDeveloperRoleAction;
 use App\Enums\Permissions;
 use App\Filament\Resources\UserResource;
 use App\Models\Role;
@@ -36,17 +35,8 @@ class Roles extends ManageRelatedRecords
      */
     public static function canAccess(array $parameters = []): bool
     {
-        $user = Auth::user();
-        $record = $parameters['record'] ?? null;
-
-        if (!$user instanceof User || !$record instanceof User) {
-            return false;
-        }
-
-        return
-            $user->is($record)
-            || $user->can('manage', User::class)
-            || $user->can('updateRoles', $record);
+        // Code reviewers can open this resource, but this page would show them who is a cheat investigator.
+        return Auth::user()?->can('manage', User::class) ?? false;
     }
 
     public function table(Table $table): Table
@@ -58,7 +48,6 @@ class Roles extends ManageRelatedRecords
         // see https://github.com/filamentphp/filament/issues/9492
         // return RoleResource::table($table)
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->whereNotIn($query->qualifyColumn('name'), UserResource::hiddenRoleNames()))
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->badge()
@@ -174,8 +163,6 @@ class Roles extends ManageRelatedRecords
                             $attachedRole->name,
                             Auth::user(),
                         );
-
-                        (new SyncUserDiscordDeveloperRoleAction())->execute($targetUser, $attachedRole->name);
                     }),
             ])
             ->paginated(false)
@@ -208,8 +195,6 @@ class Roles extends ManageRelatedRecords
                         }
 
                         (new ProcessDeveloperRoleChangeAction())->execute($targetUser, $record->name, null, Auth::user());
-
-                        (new SyncUserDiscordDeveloperRoleAction())->execute($targetUser, null);
                     }),
             ])
             ->toolbarActions([
