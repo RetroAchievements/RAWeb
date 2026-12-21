@@ -67,6 +67,7 @@ export const CreateAchievementTicketForm: FC = () => {
   const { hasPendingUploads, rules, shouldAskForRapFile, shouldShowSaveStatesField, uploadQueue } =
     useSaveStateUploads({ createdTicket: mutation.data?.data, emulatorName });
 
+  const isTicketLocked = mutation.isPending || mutation.isSuccess;
   const isTicketSubmissionComplete = mutation.isSuccess && !hasPendingUploads;
   const shouldOfferManualUnlock =
     mutation.isSuccess && shouldTicketTypeOfferManualUnlock(mutation.variables.payload.issue);
@@ -110,18 +111,18 @@ export const CreateAchievementTicketForm: FC = () => {
             )}
           </p>
 
-          <fieldset disabled={mutation.isSuccess} className="flex flex-col gap-7 md:gap-4">
-            <IssueSelectField />
+          <fieldset disabled={isTicketLocked} className="flex flex-col gap-7 md:gap-4">
+            <IssueSelectField isDisabled={isTicketLocked} />
 
             {sessions.length ? <PlayerSessionField /> : null}
 
-            {shouldShowEmulatorFields ? <EmulatorSelectField /> : null}
+            {shouldShowEmulatorFields ? <EmulatorSelectField isDisabled={isTicketLocked} /> : null}
             {shouldShowEmulatorVersionField ? <EmulatorVersionField /> : null}
             {shouldShowEmulatorFields ? <EmulatorCoreField /> : null}
 
             {shouldShowModeField ? <SessionModeToggleGroup /> : null}
 
-            {shouldShowGameHashField ? <GameHashSelectField /> : null}
+            {shouldShowGameHashField ? <GameHashSelectField isDisabled={isTicketLocked} /> : null}
 
             <DescriptionField />
           </fieldset>
@@ -138,9 +139,7 @@ export const CreateAchievementTicketForm: FC = () => {
         <div className="mt-4 flex w-full justify-end">
           <BaseButton
             type="submit"
-            disabled={
-              !description || issue === 'NetworkIssue' || mutation.isPending || mutation.isSuccess
-            }
+            disabled={!description || issue === 'NetworkIssue' || isTicketLocked}
           >
             {t('Submit')}
           </BaseButton>

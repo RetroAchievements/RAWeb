@@ -21,7 +21,11 @@ import { usePageProps } from '@/common/hooks/usePageProps';
 
 import type { CreateAchievementTicketFormValues } from './useCreateAchievementTicketForm';
 
-export const GameHashSelectField: FC = () => {
+interface GameHashSelectFieldProps {
+  isDisabled?: boolean;
+}
+
+export const GameHashSelectField: FC<GameHashSelectFieldProps> = ({ isDisabled }) => {
   const { gameHashes } = usePageProps<App.Platform.Data.CreateAchievementTicketPageProps>();
 
   const { t } = useTranslation();
@@ -51,7 +55,11 @@ export const GameHashSelectField: FC = () => {
 
           <div className="flex w-full flex-col gap-1">
             <BaseFormControl>
-              <BaseSelect onValueChange={field.onChange} value={field.value ?? ''}>
+              <BaseSelect
+                disabled={isDisabled}
+                onValueChange={field.onChange}
+                value={field.value ?? ''}
+              >
                 <BaseSelectTrigger id="hash-select">
                   <BaseSelectValue placeholder={t('Select a hash')} />
                 </BaseSelectTrigger>

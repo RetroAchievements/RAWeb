@@ -21,7 +21,11 @@ import { LogicChangedNotice } from './LogicChangedNotice';
 import { RequestManualUnlockLink } from './RequestManualUnlockLink';
 import type { CreateAchievementTicketFormValues } from './useCreateAchievementTicketForm';
 
-export const IssueSelectField: FC = () => {
+interface IssueSelectFieldProps {
+  isDisabled?: boolean;
+}
+
+export const IssueSelectField: FC<IssueSelectFieldProps> = ({ isDisabled }) => {
   const { t } = useTranslation();
 
   const form = useFormContext<CreateAchievementTicketFormValues>();
@@ -41,7 +45,11 @@ export const IssueSelectField: FC = () => {
 
           <div className="flex w-full flex-col gap-1">
             <BaseFormControl>
-              <BaseSelect onValueChange={field.onChange} defaultValue={field.value ?? undefined}>
+              <BaseSelect
+                disabled={isDisabled}
+                onValueChange={field.onChange}
+                defaultValue={field.value ?? undefined}
+              >
                 <BaseSelectTrigger id="issue-select" className="sm:w-full md:w-96">
                   <BaseSelectValue placeholder={t('Select an issue')} />
                 </BaseSelectTrigger>

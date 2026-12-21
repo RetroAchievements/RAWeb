@@ -20,7 +20,11 @@ import { usePageProps } from '@/common/hooks/usePageProps';
 
 import type { CreateAchievementTicketFormValues } from './useCreateAchievementTicketForm';
 
-export const EmulatorSelectField: FC = () => {
+interface EmulatorSelectFieldProps {
+  isDisabled?: boolean;
+}
+
+export const EmulatorSelectField: FC<EmulatorSelectFieldProps> = ({ isDisabled }) => {
   const { emulators } = usePageProps<App.Platform.Data.CreateAchievementTicketPageProps>();
 
   const { t } = useTranslation();
@@ -49,7 +53,11 @@ export const EmulatorSelectField: FC = () => {
 
           <div className="flex w-full flex-col gap-1">
             <BaseFormControl>
-              <BaseSelect onValueChange={field.onChange} value={field.value ?? ''}>
+              <BaseSelect
+                disabled={isDisabled}
+                onValueChange={field.onChange}
+                value={field.value ?? ''}
+              >
                 <BaseSelectTrigger id="emulator-select" className="sm:w-full md:w-96">
                   <BaseSelectValue placeholder={t('Select an emulator')} />
                 </BaseSelectTrigger>

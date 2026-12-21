@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import { usePageProps } from '@/common/hooks/usePageProps';
 import { useTicketAttachmentUploadQueue } from '@/common/hooks/useTicketAttachmentUploadQueue';
@@ -28,12 +28,15 @@ export function useSaveStateUploads({ createdTicket, emulatorName }: UseSaveStat
     !!pickedEmulator && savSaveStateEmulatorIds.includes(pickedEmulator.id);
   const rules = isSavSaveStateEmulator ? savSaveStateAttachmentRules : attachmentRules;
 
+  const [uploadedFileCount, setUploadedFileCount] = useState(0);
+
   // Hold picked files until the ticket exists. Every attachment must belong to a ticket.
   const canCreatedTicketAcceptAttachments = !!createdTicket?.canCreateAttachments;
   const uploadQueue = useTicketAttachmentUploadQueue({
-    existingFileCount: 0,
+    existingFileCount: uploadedFileCount,
     rules,
     ticketId: canCreatedTicketAcceptAttachments ? createdTicket?.ticketId : undefined,
+    onRegistered: async () => setUploadedFileCount((count) => count + 1),
   });
 
   // File rules depend on the selected emulator.

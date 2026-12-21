@@ -1941,6 +1941,96 @@ Ticket: [ticket=456]`,
     });
   });
 
+  it('given the ticket is still being submitted, does not let the user change the emulator value', async () => {
+    // ARRANGE
+    vi.spyOn(axios, 'post').mockReturnValueOnce(new Promise(() => {}));
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [
+            createEmulator({ name: 'RetroArch', canDebugTriggers: true }),
+            createEmulator({ name: 'BizHawk', canDebugTriggers: true }),
+          ],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    await fillOutAndSubmitTicketForm(/triggered at the wrong time/i, undefined, [
+      new File(['state'], 'Sonic 2.state3'),
+    ]);
+
+    await waitFor(() => {
+      expect(screen.getByRole('combobox', { name: /emulator/i })).toBeDisabled();
+    });
+
+    // ACT
+    await userEvent.click(screen.getByRole('combobox', { name: /emulator/i }));
+
+    // ASSERT
+    expect(screen.queryByRole('option', { name: /bizhawk/i })).not.toBeInTheDocument();
+    expect(screen.getByText('Sonic 2.state3')).toBeVisible();
+  });
+
+  it('given one save state uploaded and another failed, still counts the uploaded file toward the file limit', async () => {
+    // ARRANGE
+    vi.spyOn(axios, 'post')
+      .mockResolvedValueOnce({ data: { ticketId: 816, canCreateAttachments: true } })
+      .mockResolvedValueOnce({ data: { uploadId: 34, uploadUrl: 'https://uploads.test/first' } })
+      .mockResolvedValueOnce({ data: {} })
+      .mockResolvedValueOnce({ data: { uploadId: 35, uploadUrl: 'https://uploads.test/second' } });
+    vi.spyOn(axios, 'put')
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(new Error('Network Error'));
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [createEmulator({ name: 'RetroArch', canDebugTriggers: true })],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules({ maxFiles: 2 }),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    await fillOutAndSubmitTicketForm(/triggered at the wrong time/i, undefined, [
+      new File(['first'], 'Sonic 2.state1'),
+      new File(['second'], 'Sonic 2.state2'),
+    ]);
+
+    expect(await screen.findByRole('button', { name: /retry/i })).toBeVisible();
+
+    // ACT
+    await userEvent.upload(
+      screen.getByLabelText(/choose save files/i),
+      new File(['third'], 'Sonic 2.state3'),
+    );
+
+    // ASSERT
+    expect(await screen.findByText(/you can only attach up to 2 files/i)).toBeVisible();
+    expect(screen.queryByText('Sonic 2.state3')).not.toBeInTheDocument();
+  });
+
   it('given the new ticket cannot accept save files, visits the ticket page without uploading', async () => {
     // ARRANGE
     const postSpy = vi
