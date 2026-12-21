@@ -689,8 +689,13 @@ newValue: string | null;
 };
 export type CreateAchievementTicketPageProps = {
 achievement: App.Platform.Data.Achievement;
+can: App.Data.UserPermissions;
 emulators: Array<App.Platform.Data.Emulator>;
 gameHashes: Array<App.Platform.Data.GameHash>;
+attachmentRules: App.Platform.Data.AttachmentRules;
+savSaveStateAttachmentRules: App.Platform.Data.AttachmentRules;
+savSaveStateEmulatorIds: Array<number>;
+rapFileEmulatorIds: Array<number>;
 sessions: Array<App.Platform.Data.TicketCreationSession>;
 selectedMode: number | null;
 didLogicChangeSinceLastPlayed: boolean;

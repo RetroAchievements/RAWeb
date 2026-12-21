@@ -7,6 +7,7 @@ import { createAuthenticatedUser } from '@/common/models';
 import { render, screen, waitFor } from '@/test';
 import {
   createAchievement,
+  createAttachmentRules,
   createEmulator,
   createGame,
   createGameHash,
@@ -23,6 +24,7 @@ console.error = vi.fn();
 async function fillOutAndSubmitTicketForm(
   issueTypeOptionPattern: RegExp,
   description = 'I met the requirement, but it never unlocked.',
+  filesToAttach: File[] = [],
 ) {
   await userEvent.click(screen.getByRole('combobox', { name: /issue/i }));
   await userEvent.click(screen.getByRole('option', { name: issueTypeOptionPattern }));
@@ -39,6 +41,10 @@ async function fillOutAndSubmitTicketForm(
 
   await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
   await userEvent.paste(description);
+
+  if (filesToAttach.length) {
+    await userEvent.upload(screen.getByLabelText(/choose save files/i), filesToAttach);
+  }
 
   await userEvent.click(screen.getByRole('button', { name: /submit/i }));
 }
@@ -65,6 +71,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -85,6 +96,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -109,6 +125,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -133,6 +154,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -156,6 +182,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: { type: 'triggered_at_wrong_time' } }),
         },
       },
@@ -180,6 +211,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: { type: 'did_not_trigger' } }),
         },
       },
@@ -210,6 +246,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser() },
           gameHashes: [createGameHash()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -239,6 +280,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes,
           sessions: [session],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -271,6 +317,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes: [createGameHash()],
           sessions: [session],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -308,6 +359,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes,
           sessions: [fullSession, multiDiscSession],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -344,6 +400,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes: [createGameHash()],
           sessions: [casualSession, noModeSession],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -375,6 +436,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes,
           sessions: [session],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -407,6 +473,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes: [createGameHash()],
           sessions: [newerSession, unlockSession],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -439,6 +510,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes: [createGameHash()],
           sessions: [knownSession, unknownSession],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -468,6 +544,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes: [createGameHash()],
           sessions: [session],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -490,6 +571,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -511,6 +597,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -533,6 +624,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -554,6 +650,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -574,6 +675,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -594,6 +700,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -616,6 +727,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 1000 }) },
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -641,6 +757,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 1000 }) },
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -666,6 +787,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ points: 0, pointsSoftcore: 1000 }) },
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -705,6 +831,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes,
           sessions: [latestSession, earlierSession],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -754,6 +885,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           emulators: [createEmulator({ name: 'RetroArch' })],
           gameHashes: [gameHash],
           sessions: [session],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -791,6 +927,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           emulators: [createEmulator({ name: 'RetroArch' })],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -827,6 +968,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           emulators: [createEmulator({ name: 'RetroArch' })],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -867,6 +1013,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -913,6 +1064,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -959,6 +1115,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1006,6 +1167,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [],
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1065,6 +1231,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({
             query: {
               // !!!!!
@@ -1135,6 +1306,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -1156,6 +1332,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: { type: 'did_not_trigger' } }),
         },
       },
@@ -1180,6 +1361,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: { type: 'did_not_trigger' } }),
         },
       },
@@ -1204,6 +1390,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: { type: 'did_not_trigger' } }),
         },
       },
@@ -1228,6 +1419,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: { type: 'triggered_at_wrong_time' } }), // !!
         },
       },
@@ -1261,6 +1457,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1311,6 +1512,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1348,6 +1554,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1383,6 +1594,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1417,6 +1633,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes,
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1461,6 +1682,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash()],
           emulators: [createEmulator()],
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps(),
         },
       },
@@ -1495,6 +1721,11 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
           gameHashes: [createGameHash({ name: 'Hash A' })],
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1543,6 +1774,11 @@ Ticket: [ticket=456]`,
           gameHashes: [createGameHash({ name: 'Hash A' })],
           auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
           sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
           ziggy: createZiggyProps({ query: {} }),
         },
       },
@@ -1558,5 +1794,356 @@ Ticket: [ticket=456]`,
 
     expect(screen.queryByRole('heading', { name: /ticket submitted/i })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /submit/i })).toBeVisible();
+  });
+
+  it('given the user attaches a save state, uploads the file to the new ticket after submitting and then visits the new ticket page', async () => {
+    // ARRANGE
+    const postSpy = vi
+      .spyOn(axios, 'post')
+      .mockResolvedValueOnce({ data: { ticketId: 812, canCreateAttachments: true } })
+      .mockResolvedValueOnce({ data: { uploadId: 31, uploadUrl: 'https://uploads.test/state' } })
+      .mockResolvedValueOnce({ data: { success: true } });
+    const { promise: putPromise, resolve: resolvePut } = Promise.withResolvers<object>();
+    const putSpy = vi.spyOn(axios, 'put').mockReturnValueOnce(putPromise);
+    const visitSpy = vi.spyOn(router, 'visit').mockImplementation(vi.fn());
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [createEmulator({ name: 'RetroArch', canDebugTriggers: true })],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    // ACT
+    await fillOutAndSubmitTicketForm(/triggered at the wrong time/i, undefined, [
+      new File(['state'], 'Sonic 2.state3'),
+    ]);
+
+    // ASSERT
+    await waitFor(() => {
+      expect(putSpy).toHaveBeenCalled();
+    });
+    expect(visitSpy).not.toHaveBeenCalled();
+
+    resolvePut({});
+
+    await waitFor(() => {
+      expect(visitSpy).toHaveBeenCalledWith(['ticket.show', { ticket: 812 }]);
+    });
+
+    expect(postSpy).toHaveBeenNthCalledWith(
+      2,
+      ['api.ticket.attachment-upload.store', { ticket: 812 }],
+      { fileName: 'Sonic 2.state3', sizeBytes: 5 },
+    );
+    expect(putSpy).toHaveBeenCalledWith(
+      'https://uploads.test/state',
+      expect.any(File),
+      expect.anything(),
+    );
+    expect(postSpy).toHaveBeenNthCalledWith(3, ['api.ticket.attachment.store', { ticket: 812 }], {
+      uploadId: 31,
+      kind: 'save_state',
+    });
+  });
+
+  it('given the user attaches a save state to a "did not trigger" ticket, shows the confirmation panel once the upload finishes', async () => {
+    // ARRANGE
+    vi.spyOn(axios, 'post')
+      .mockResolvedValueOnce({ data: { ticketId: 813, canCreateAttachments: true } })
+      .mockResolvedValueOnce({ data: { uploadId: 32, uploadUrl: 'https://uploads.test/state' } })
+      .mockResolvedValueOnce({ data: { success: true } });
+    vi.spyOn(axios, 'put').mockResolvedValueOnce({});
+    const visitSpy = vi.spyOn(router, 'visit').mockImplementation(vi.fn());
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [createEmulator({ name: 'RetroArch', canDebugTriggers: true })],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    // ACT
+    await fillOutAndSubmitTicketForm(/did not trigger/i, undefined, [
+      new File(['state'], 'Sonic 2.state3'),
+    ]);
+
+    // ASSERT
+    expect(await screen.findByRole('heading', { name: /ticket submitted/i })).toBeVisible();
+    expect(visitSpy).not.toHaveBeenCalled();
+  });
+
+  it('given the save state upload fails after submitting, stays on the form until the user removes the file', async () => {
+    // ARRANGE
+    vi.spyOn(axios, 'post')
+      .mockResolvedValueOnce({ data: { ticketId: 814, canCreateAttachments: true } })
+      .mockResolvedValueOnce({ data: { uploadId: 33, uploadUrl: 'https://uploads.test/state' } });
+    vi.spyOn(axios, 'put').mockRejectedValueOnce(new Error('Network Error'));
+    const visitSpy = vi.spyOn(router, 'visit').mockImplementation(vi.fn());
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [createEmulator({ name: 'RetroArch', canDebugTriggers: true })],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    await fillOutAndSubmitTicketForm(/triggered at the wrong time/i, undefined, [
+      new File(['state'], 'Sonic 2.state3'),
+    ]);
+
+    expect(await screen.findByRole('button', { name: /retry/i })).toBeVisible();
+    expect(visitSpy).not.toHaveBeenCalled();
+    expect(screen.getByRole('combobox', { name: /emulator/i })).toBeDisabled();
+
+    // ACT
+    await userEvent.click(screen.getByRole('button', { name: /remove sonic 2\.state3/i }));
+
+    // ASSERT
+    await waitFor(() => {
+      expect(visitSpy).toHaveBeenCalledWith(['ticket.show', { ticket: 814 }]);
+    });
+  });
+
+  it('given the new ticket cannot accept save files, visits the ticket page without uploading', async () => {
+    // ARRANGE
+    const postSpy = vi
+      .spyOn(axios, 'post')
+      .mockResolvedValueOnce({ data: { ticketId: 815, canCreateAttachments: false } });
+    const putSpy = vi.spyOn(axios, 'put');
+    const visitSpy = vi.spyOn(router, 'visit').mockImplementation(vi.fn());
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [createEmulator({ name: 'RetroArch', canDebugTriggers: true })],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    // ACT
+    await fillOutAndSubmitTicketForm(/triggered at the wrong time/i, undefined, [
+      new File(['state'], 'Sonic 2.state3'),
+    ]);
+
+    // ASSERT
+    await waitFor(() => {
+      expect(visitSpy).toHaveBeenCalledWith(['ticket.show', { ticket: 815 }]);
+    });
+    expect(postSpy).toHaveBeenCalledOnce();
+    expect(putSpy).not.toHaveBeenCalled();
+  });
+
+  it('given the user cannot attach files, does not show the save states field', async () => {
+    // ARRANGE
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [createEmulator({ name: 'RetroArch', canDebugTriggers: true })],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: { createTicketAttachments: false },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    // ACT
+    await userEvent.click(screen.getByRole('combobox', { name: /emulator/i }));
+    await userEvent.click(screen.getByRole('option', { name: /retroarch/i }));
+
+    // ASSERT
+    expect(screen.queryByRole('group', { name: /save states/i })).not.toBeInTheDocument();
+  });
+
+  it('given the selected emulator cannot debug triggers, does not show the save states field', async () => {
+    // ARRANGE
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [createEmulator({ name: 'RetroArch', canDebugTriggers: false })],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    // ACT
+    await userEvent.click(screen.getByRole('combobox', { name: /emulator/i }));
+    await userEvent.click(screen.getByRole('option', { name: /retroarch/i }));
+
+    // ASSERT
+    expect(screen.queryByRole('group', { name: /save states/i })).not.toBeInTheDocument();
+  });
+
+  it('given the selected emulator writes save states as .sav files, labels a .sav file as a save state', async () => {
+    // ARRANGE
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [createEmulator({ id: 18, name: 'Dolphin', canDebugTriggers: true })],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules({
+            fileNamePatterns: ['\\.sav$'],
+            batterySaveFileNamePatterns: ['\\.sav$'],
+          }),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules({
+            fileNamePatterns: ['\\.sav$'],
+            batterySaveFileNamePatterns: [],
+          }),
+          savSaveStateEmulatorIds: [18],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    await userEvent.click(screen.getByRole('combobox', { name: /emulator/i }));
+    await userEvent.click(screen.getByRole('option', { name: /dolphin/i }));
+
+    // ACT
+    await userEvent.upload(
+      screen.getByLabelText(/choose save files/i),
+      new File(['state'], 'Metroid Prime.sav'),
+    );
+
+    // ASSERT
+    expect(screen.getByText('Metroid Prime.sav').parentElement).toHaveTextContent(/save state ·/i);
+  });
+
+  it('given the user changes the emulator after picking files, clears any queued files', async () => {
+    // ARRANGE
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [
+            createEmulator({ id: 12, name: 'RetroArch', canDebugTriggers: true }),
+            createEmulator({ id: 14, name: 'BizHawk', canDebugTriggers: true }),
+          ],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules({ fileNamePatterns: ['\\.state\\d*$'] }),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    await userEvent.click(screen.getByRole('combobox', { name: /emulator/i }));
+    await userEvent.click(screen.getByRole('option', { name: /retroarch/i }));
+    await userEvent.upload(
+      screen.getByLabelText(/choose save files/i),
+      new File(['state'], 'Super Metroid.state1'),
+    );
+
+    // ACT
+    await userEvent.click(screen.getByRole('combobox', { name: /emulator/i }));
+    await userEvent.click(screen.getByRole('option', { name: /bizhawk/i }));
+
+    // ASSERT
+    expect(screen.queryByText('Super Metroid.state1')).not.toBeInTheDocument();
+  });
+
+  it('given the selected emulator uses .rap files, asks the user to zip the save state with its .rap file', async () => {
+    // ARRANGE
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [createEmulator({ id: 3, name: 'RAVBA', canDebugTriggers: true })],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [3],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    // ACT
+    await userEvent.click(screen.getByRole('combobox', { name: /emulator/i }));
+    await userEvent.click(screen.getByRole('option', { name: /ravba/i }));
+
+    // ASSERT
+    expect(screen.getByText(/zip the save state with its \.rap file/i)).toBeVisible();
   });
 });

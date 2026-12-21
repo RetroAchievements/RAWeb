@@ -122,7 +122,7 @@ class UserPermissionsData extends Data
                 ? $user->can('createFor', [Ticket::class, $triggerable])
                 : $user?->can('create', Ticket::class) ?? false
             ),
-            createTicketAttachments: Lazy::create(fn () => $user && $ticket ? $user->can('createAttachments', $ticket) : false),
+            createTicketAttachments: Lazy::create(fn () => $user ? $user->can('createAttachments', $ticket ?? Ticket::class) : false),
             createTicketComments: Lazy::create(fn () => $user && $ticket
                 ? $user->can('create', [TicketComment::class, $ticket])
                 : false

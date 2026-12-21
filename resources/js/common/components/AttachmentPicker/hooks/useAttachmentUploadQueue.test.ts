@@ -40,6 +40,42 @@ describe('Hook: useAttachmentUploadQueue', () => {
     expect(result.current.items.map((item) => item.file.name)).toEqual(['Sonic.state2']);
   });
 
+  it('given uploads are paused, keeps added files queued until uploads are enabled', async () => {
+    // ARRANGE
+    const requestUpload = vi.fn(() => new Promise<never>(() => {}));
+    const { result, rerender } = renderHook(
+      ({ shouldStartUploads }) =>
+        useAttachmentUploadQueue({
+          existingFileCount: 0,
+          register: vi.fn(),
+          requestUpload,
+          rules: {
+            maxFileSizeBytes: 157286400,
+            maxFiles: 5,
+            uploadUrlLifetimeMinutes: 15,
+            fileNamePatterns: ['\\.state\\d*$'],
+            batterySaveFileNamePatterns: ['\\.srm$'],
+            archiveFileNamePatterns: ['\\.zip$'],
+          },
+          shouldStartUploads,
+        }),
+      { initialProps: { shouldStartUploads: false } },
+    );
+
+    act(() => result.current.addFiles([new File(['a'], 'Sonic.state1')]));
+    expect(result.current.items[0].status).toEqual('queued');
+    expect(requestUpload).not.toHaveBeenCalled();
+
+    // ACT
+    rerender({ shouldStartUploads: true });
+
+    // ASSERT
+    await waitFor(() => {
+      expect(requestUpload).toHaveBeenCalledOnce();
+    });
+    expect(result.current.items[0].status).toEqual('uploading');
+  });
+
   it('given an empty file, rejects it with file_empty', () => {
     // ARRANGE
     const { result } = renderHook(() =>

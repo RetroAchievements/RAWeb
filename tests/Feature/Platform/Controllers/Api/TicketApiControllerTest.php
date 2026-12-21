@@ -150,6 +150,85 @@ it('given a valid submission, it creates the ticket', function () {
     ]);
 });
 
+it('given a newly created open ticket from an emulator that can debug triggers, reports that the ticket accepts attachments', function () {
+    // Arrange
+    config(['feature.ticket_attachments' => true]);
+
+    $system = System::factory()->create(['name' => 'Nintendo 64', 'active' => true]);
+    $game = Game::factory()->create(['title' => 'StarCraft 64', 'system_id' => $system->id]);
+    $gameHash = GameHash::factory()->create(['game_id' => $game->id]);
+    $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+    Emulator::factory()->create(['name' => 'RetroArch', 'can_debug_triggers' => true]);
+
+    /** @var User $user */
+    $user = User::factory()->create([
+        'email_verified_at' => Carbon::parse('2013-01-01'),
+        'created_at' => Carbon::now()->subWeeks(2),
+    ]);
+    $this->actingAs($user);
+
+    PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $game->id]);
+
+    // Act
+    $response = $this->postJson(route('api.ticket.store'), [
+        'ticketableModel' => 'achievement',
+        'ticketableId' => $achievement->id,
+        'mode' => 'hardcore',
+        'issue' => TicketType::DidNotTrigger->value,
+        'description' => 'Test description',
+        'emulator' => 'RetroArch',
+        'emulatorVersion' => '1.16.0',
+        'core' => 'mupen64plus',
+        'gameHashId' => $gameHash->id,
+    ]);
+
+    // Assert
+    $response->assertOk();
+    $response->assertJsonPath('canCreateAttachments', true);
+});
+
+it('given a ticket quarantined on creation, reports that the ticket does not accept attachments', function () {
+    // Arrange
+    config(['feature.ticket_attachments' => true]);
+
+    $system = System::factory()->create(['name' => 'Nintendo 64', 'active' => true]);
+    $game = Game::factory()->create([
+        'title' => 'StarCraft 64',
+        'system_id' => $system->id,
+        'is_ticket_quarantine_enabled' => true, // !!
+    ]);
+    $gameHash = GameHash::factory()->create(['game_id' => $game->id]);
+    $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+    Emulator::factory()->create(['name' => 'RetroArch', 'can_debug_triggers' => true]);
+
+    /** @var User $user */
+    $user = User::factory()->create([
+        'email_verified_at' => Carbon::parse('2013-01-01'),
+        'created_at' => Carbon::now()->subWeeks(2),
+    ]);
+    $this->actingAs($user);
+
+    PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $game->id]);
+
+    // Act
+    $response = $this->postJson(route('api.ticket.store'), [
+        'ticketableModel' => 'achievement',
+        'ticketableId' => $achievement->id,
+        'mode' => 'hardcore',
+        'issue' => TicketType::DidNotTrigger->value,
+        'description' => 'Test description',
+        'emulator' => 'RetroArch',
+        'emulatorVersion' => '1.16.0',
+        'core' => 'mupen64plus',
+        'gameHashId' => $gameHash->id,
+    ]);
+
+    // Assert
+    $response->assertOk();
+    $response->assertJsonPath('canCreateAttachments', false);
+    expect(Ticket::find($response->json('ticketId'))->state)->toEqual(TicketState::Quarantined);
+});
+
 it('given a Standalone game, creates the ticket even though there is no associated emulator or hash', function () {
     // Arrange
     $system = System::factory()->create(['id' => System::Standalones, 'name' => 'Standalone', 'active' => true]);

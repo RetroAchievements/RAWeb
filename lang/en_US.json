@@ -1926,5 +1926,6 @@
     "Only the reporter can add more files.": "Only the reporter can add more files.",
     "Unknown emulator": "Unknown emulator",
     "Delete {{fileName}}": "Delete {{fileName}}",
-    "Last played on {{emulator}}": "Last played on {{emulator}}"
+    "Last played on {{emulator}}": "Last played on {{emulator}}",
+    "Save States": "Save States"
 }
