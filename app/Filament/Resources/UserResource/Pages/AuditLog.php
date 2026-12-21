@@ -12,8 +12,6 @@ class AuditLog extends ResourceAuditLog
     protected static string $resource = UserResource::class;
 
     /**
-     * Moderators and admins only.
-     *
      * @param array<string, mixed> $parameters
      */
     public static function canAccess(array $parameters = []): bool

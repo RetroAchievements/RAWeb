@@ -6,9 +6,6 @@ namespace App\Community\Actions;
 
 use App\Models\User;
 
-/**
- * Mirrors a user's developer role onto Discord. No-op when the role IDs aren't configured.
- */
 class SyncUserDiscordDeveloperRoleAction
 {
     /**
