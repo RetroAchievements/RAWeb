@@ -36,11 +36,12 @@ class SyncUserDiscordDeveloperRoleAction
 
         // An empty array would remove *every* role.
         if (!empty($roleIdsToRemove)) {
-            (new RemoveUserDiscordRolesAction())->execute($user, $roleIdsToRemove);
+            app(RemoveUserDiscordRolesAction::class)->execute($user, $roleIdsToRemove);
         }
 
-        if ($roleIdToAdd !== null) {
-            (new AddUserDiscordRolesAction())->execute($user, [$roleIdToAdd]);
+        // Mute and ban remove all Discord roles on purpose, so don't give one back.
+        if ($roleIdToAdd !== null && !$user->isMuted() && !$user->isBanned()) {
+            app(AddUserDiscordRolesAction::class)->execute($user, [$roleIdToAdd]);
         }
     }
 }
