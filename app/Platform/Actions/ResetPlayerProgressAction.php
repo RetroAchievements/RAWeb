@@ -15,6 +15,7 @@ use App\Platform\Enums\PlayerProgressResetType;
 use App\Platform\Events\PlayerBadgeLost;
 use App\Platform\Jobs\UpdateAchievementMetricsJob;
 use App\Platform\Jobs\UpdateDeveloperContributionYieldJob;
+use App\Platform\Jobs\UpdateGameBeatenMetricsJob;
 use App\Platform\Jobs\UpdateGamePlayerCountJob;
 use App\Platform\Jobs\UpdatePlayerBeatenGamesStatsJob;
 use App\Platform\Jobs\UpdatePlayerGameMetricsJob;
@@ -270,9 +271,11 @@ class ResetPlayerProgressAction
                 // update player game metrics, which decrements the game's player counts if unlocks drop to zero
                 dispatch(new UpdatePlayerGameMetricsJob($user->id, $affectedGameID));
             } else {
-                // if doing a full reset, explicitly update the player count for the game
-                // as the player games records were deleted and thus implicitly zeroed out.
+                // if doing a full reset, explicitly update the player count and the stored
+                // beaten and mastery counts for the game, as the player games and player
+                // achievement sets records were deleted and thus implicitly zeroed out.
                 dispatch(new UpdateGamePlayerCountJob($affectedGameID))->onQueue('game-player-count');
+                dispatch(new UpdateGameBeatenMetricsJob($affectedGameID))->onQueue('game-beaten-metrics');
             }
         }
 
