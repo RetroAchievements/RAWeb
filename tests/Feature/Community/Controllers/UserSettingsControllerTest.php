@@ -6,7 +6,9 @@ namespace Tests\Feature\Community\Controllers;
 
 use App\Community\Enums\UserSettingsPageTab;
 use App\Enums\Permissions;
+use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RolesTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -161,6 +163,28 @@ class UserSettingsControllerTest extends TestCase
         $this->assertEquals('bar@baz.com', $user->email);
         $this->assertEquals(Permissions::Unregistered, (int) $user->getAttribute('Permissions'));
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function testUpdateEmailKeepsTheSupporterRole(): void
+    {
+        // Arrange
+        $this->withoutMiddleware();
+        $this->seed(RolesTableSeeder::class);
+
+        /** @var User $user */
+        $user = User::factory()->create(['email' => 'foo@bar.com']);
+        $user->assignRole(Role::SUPPORTER);
+
+        // Act
+        $response = $this->actingAs($user)
+            ->putJson(route('api.settings.email.update'), [
+                'newEmail' => 'bar@baz.com',
+            ]);
+
+        // Assert
+        $response->assertStatus(200);
+
+        $this->assertEquals([Role::SUPPORTER], $user->fresh()->getRoleNames()->all());
     }
 
     public function testCheckUsernameChangeRequestWithValidUsername(): void
