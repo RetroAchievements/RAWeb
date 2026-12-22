@@ -8,7 +8,7 @@ use App\Models\User;
 
 class SyncUserDiscordDeveloperRoleAction
 {
-    public function execute(User $user, string $developerRole): void
+    public function execute(User $user, ?string $developerRole): void
     {
         /** @var array<string, string> $discordRoleIds */
         $discordRoleIds = array_filter(
@@ -20,7 +20,7 @@ class SyncUserDiscordDeveloperRoleAction
             return;
         }
 
-        $roleIdToAdd = $discordRoleIds[$developerRole] ?? null;
+        $roleIdToAdd = $developerRole !== null ? ($discordRoleIds[$developerRole] ?? null) : null;
 
         $roleIdsToRemove = array_values(array_filter(
             $discordRoleIds,

@@ -29,7 +29,5 @@ class GrantDeveloperRoleAction
         }
 
         (new ProcessDeveloperRoleChangeAction())->execute($user, $priorDeveloperRole, $developerRole, $actingUser);
-
-        app(SyncUserDiscordDeveloperRoleAction::class)->execute($user, $developerRole);
     }
 }
