@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Community\Enums\TicketSignalVerdict;
 use App\Community\Enums\TicketState;
 use App\Models\Achievement;
+use App\Models\Attachment;
 use App\Models\Game;
 use App\Models\PlayerSession;
 use App\Models\Role;
@@ -12,6 +13,7 @@ use App\Models\System;
 use App\Models\Ticket;
 use App\Models\TicketVerdictAccuracyResult;
 use App\Models\User;
+use App\Platform\Enums\AttachmentKind;
 use Carbon\Carbon;
 use Database\Seeders\RolesTableSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -299,6 +301,34 @@ it('given resolved tickets, orders the resolved by you section by resolution dat
     $section = $sections->firstWhere('kind', 'resolvedByYou');
 
     expect(array_column($section['tickets'], 'id'))->toEqual([$ticketResolvedLater->id, $ticketResolvedEarlier->id]);
+});
+
+it('given a developer, inbox rows include the attachment kinds for each ticket', function () {
+    // ARRANGE
+    seed(RolesTableSeeder::class);
+    config(['feature.ticket_attachments' => true]);
+    $viewer = User::factory()->create();
+    $viewer->assignRole(Role::DEVELOPER);
+    actingAs($viewer);
+
+    $system = System::factory()->create();
+    $game = Game::factory()->create(['system_id' => $system->id]);
+    $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+    $ticket = Ticket::factory()->forAchievement($achievement)->create([
+        'state' => TicketState::Resolved,
+        'resolver_id' => $viewer->id,
+        'resolved_at' => Carbon::parse('2024-06-09 00:00:00'),
+    ]);
+    Attachment::factory()->forTicket($ticket)->create(['kind' => AttachmentKind::SaveState]);
+
+    // ACT
+    $response = get(route('tickets.mine'));
+
+    // ASSERT
+    $sections = collect($response->viewData('page')['props']['sections']);
+    $section = $sections->firstWhere('kind', 'resolvedByYou');
+
+    expect($section['tickets'][0]['attachmentKinds'])->toEqual([AttachmentKind::SaveState]);
 });
 
 it('given a user param, the inbox reports on that user rather than the currently authenticated user', function () {
