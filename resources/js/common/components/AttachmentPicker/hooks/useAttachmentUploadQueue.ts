@@ -168,8 +168,9 @@ export function useAttachmentUploadQueue({
 
   const addFiles = (pickedFiles: File[]) => {
     const result = addPickedAttachmentFiles(pickedFiles, {
-      takenSlotCount: existingFileCount + items.length,
+      existingFileCount,
       rules,
+      queuedFiles: items.map((item) => item.file),
     });
     if (result.error) {
       setPickError(result.error);
@@ -190,6 +191,7 @@ export function useAttachmentUploadQueue({
     }
 
     setItems((previous) => previous.filter((item) => item.id !== itemId));
+    setPickError(null);
     setAnnouncement(null);
   };
 

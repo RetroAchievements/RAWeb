@@ -3,8 +3,8 @@ import type { AttachmentPickError, AttachmentUploadItem } from '../models';
 let lastItemId = 0;
 
 interface AddPickedAttachmentFilesOptions {
-  /** Files already attached, plus files already in the queue. */
-  takenSlotCount: number;
+  existingFileCount: number;
+  queuedFiles: File[];
   rules: App.Platform.Data.AttachmentRules;
 }
 
@@ -18,7 +18,7 @@ type AttachmentPickResult =
  */
 export function addPickedAttachmentFiles(
   pickedFiles: File[],
-  { takenSlotCount, rules }: AddPickedAttachmentFilesOptions,
+  { existingFileCount, queuedFiles, rules }: AddPickedAttachmentFilesOptions,
 ): AttachmentPickResult {
   const fileNamePatterns = rules.fileNamePatterns.map((pattern) => new RegExp(pattern, 'i'));
   const batterySavePatterns = rules.batterySaveFileNamePatterns.map(
@@ -38,9 +38,21 @@ export function addPickedAttachmentFiles(
     if (file.size > rules.maxFileSizeBytes) {
       return { error: { code: 'file_too_large', fileName: file.name } };
     }
+
+    // Compare metadata only.
+    // The server compares the actual bytes after upload via etag.
+    const isAlreadyQueued = queuedFiles.some(
+      (queuedFile) =>
+        queuedFile.name === file.name &&
+        queuedFile.size === file.size &&
+        queuedFile.lastModified === file.lastModified,
+    );
+    if (isAlreadyQueued) {
+      return { error: { code: 'file_already_attached', fileName: file.name } };
+    }
   }
 
-  if (takenSlotCount + pickedFiles.length > rules.maxFiles) {
+  if (existingFileCount + queuedFiles.length + pickedFiles.length > rules.maxFiles) {
     return { error: { code: 'file_limit_reached' } };
   }
 

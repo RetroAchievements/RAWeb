@@ -37,6 +37,7 @@ export function useSaveStateUploads({ createdTicket, emulatorName }: UseSaveStat
     rules,
     ticketId: canCreatedTicketAcceptAttachments ? createdTicket?.ticketId : undefined,
     onRegistered: async () => setUploadedFileCount((count) => count + 1),
+    shouldSkipAlreadyAttachedFiles: true,
   });
 
   // File rules depend on the selected emulator.

@@ -76,6 +76,96 @@ describe('Hook: useAttachmentUploadQueue', () => {
     expect(result.current.items[0].status).toEqual('uploading');
   });
 
+  it('given a file that is already in the queue, rejects it with file_already_attached', () => {
+    // ARRANGE
+    const { result } = renderHook(() =>
+      useAttachmentUploadQueue({
+        existingFileCount: 0,
+        register: vi.fn(),
+        requestUpload: vi.fn(),
+        rules: {
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
+        },
+        shouldStartUploads: false,
+      }),
+    );
+
+    // ACT
+    act(() => result.current.addFiles([new File(['a'], 'Sonic.state1', { lastModified: 1000 })]));
+    act(() => result.current.addFiles([new File(['a'], 'Sonic.state1', { lastModified: 1000 })]));
+
+    // ASSERT
+    expect(result.current.pickError).toEqual({
+      code: 'file_already_attached',
+      fileName: 'Sonic.state1',
+    });
+    expect(result.current.items).toHaveLength(1);
+  });
+
+  it('given a duplicate was rejected and the queued file is then removed, clears error', () => {
+    // ARRANGE
+    const { result } = renderHook(() =>
+      useAttachmentUploadQueue({
+        existingFileCount: 0,
+        register: vi.fn(),
+        requestUpload: vi.fn(),
+        rules: {
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
+        },
+        shouldStartUploads: false,
+      }),
+    );
+
+    act(() => result.current.addFiles([new File(['a'], 'Sonic.state1', { lastModified: 1000 })]));
+    act(() => result.current.addFiles([new File(['a'], 'Sonic.state1', { lastModified: 1000 })]));
+    expect(result.current.pickError?.code).toEqual('file_already_attached');
+
+    // ACT
+    act(() => result.current.removeItem(result.current.items[0].id));
+
+    // ASSERT
+    expect(result.current.pickError).toBeNull();
+    expect(result.current.items).toHaveLength(0);
+  });
+
+  it('given a newer file with the same name/size as a queued file, accepts both', () => {
+    // ARRANGE
+    const { result } = renderHook(() =>
+      useAttachmentUploadQueue({
+        existingFileCount: 0,
+        register: vi.fn(),
+        requestUpload: vi.fn(),
+        rules: {
+          maxFileSizeBytes: 157286400,
+          maxFiles: 5,
+          uploadUrlLifetimeMinutes: 15,
+          fileNamePatterns: ['\\.state\\d*$'],
+          batterySaveFileNamePatterns: ['\\.srm$'],
+          archiveFileNamePatterns: ['\\.zip$'],
+        },
+        shouldStartUploads: false,
+      }),
+    );
+
+    // ACT
+    act(() => result.current.addFiles([new File(['a'], 'Sonic.state1', { lastModified: 1000 })]));
+    act(() => result.current.addFiles([new File(['b'], 'Sonic.state1', { lastModified: 2000 })]));
+
+    // ASSERT
+    expect(result.current.pickError).toBeNull();
+    expect(result.current.items).toHaveLength(2);
+  });
+
   it('given an empty file, rejects it with file_empty', () => {
     // ARRANGE
     const { result } = renderHook(() =>

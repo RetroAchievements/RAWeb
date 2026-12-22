@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import userEvent from '@testing-library/user-event';
-import axios from 'axios';
+import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { route } from 'ziggy-js';
 
 import { createAuthenticatedUser } from '@/common/models';
@@ -2029,6 +2029,55 @@ Ticket: [ticket=456]`,
     // ASSERT
     expect(await screen.findByText(/you can only attach up to 2 files/i)).toBeVisible();
     expect(screen.queryByText('Sonic 2.state3')).not.toBeInTheDocument();
+  });
+
+  it('given the server reports a renamed copy as already attached, drops that copy and still visits the ticket page', async () => {
+    // ARRANGE
+    const visitSpy = vi.spyOn(router, 'visit').mockImplementation(vi.fn());
+    vi.spyOn(axios, 'post')
+      .mockResolvedValueOnce({ data: { ticketId: 816, canCreateAttachments: true } })
+      .mockResolvedValueOnce({ data: { uploadId: 34, uploadUrl: 'https://uploads.test/first' } })
+      .mockResolvedValueOnce({ data: {} })
+      .mockResolvedValueOnce({ data: { uploadId: 35, uploadUrl: 'https://uploads.test/second' } })
+      .mockRejectedValueOnce(
+        new AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+          data: { error: 'file_already_attached' },
+          status: 422,
+        } as AxiosResponse),
+      );
+    const putSpy = vi.spyOn(axios, 'put').mockResolvedValue({});
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement: createAchievement(),
+          emulators: [createEmulator({ name: 'RetroArch', canDebugTriggers: true })],
+          gameHashes: [createGameHash({ name: 'Hash A' })],
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: { createTicketAttachments: true },
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    // ACT
+    await fillOutAndSubmitTicketForm(/triggered at the wrong time/i, undefined, [
+      new File(['same'], 'Sonic 2.state1'),
+      new File(['same'], 'Sonic 2 copy.state1'),
+    ]);
+
+    // ASSERT
+    await waitFor(() => {
+      expect(visitSpy).toHaveBeenCalledOnce();
+    });
+    expect(putSpy).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(/this file is already attached/i)).not.toBeInTheDocument();
   });
 
   it('given the new ticket cannot accept save files, visits the ticket page without uploading', async () => {
