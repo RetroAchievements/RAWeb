@@ -67,6 +67,9 @@ class TicketApiController extends Controller
         return response()->json([
             'message' => __('legacy.success.submit'),
             'ticketId' => $ticket->id,
+            // Server-side checks can quarantine a ticket on creation.
+            // The client uses this flag to skip queued uploads when attachments are disallowed.
+            'canCreateAttachments' => $request->user()->can('createAttachments', $ticket),
         ]);
     }
 

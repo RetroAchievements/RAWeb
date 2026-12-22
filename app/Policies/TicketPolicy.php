@@ -130,7 +130,10 @@ class TicketPolicy
         return $this->createAchievementTicket($user, $triggerable);
     }
 
-    public function createAttachments(User $user, Ticket $ticket): bool
+    /**
+     * Pass null for $ticket to check whether the user can attach files during ticket creation.
+     */
+    public function createAttachments(User $user, ?Ticket $ticket = null): bool
     {
         if (
             !config('feature.ticket_attachments')
@@ -138,8 +141,15 @@ class TicketPolicy
             || $user->isBanned()
             || !$user->hasVerifiedEmail()
             || $user->isFreshAccount()
-            || !$ticket->state->isOpen()
         ) {
+            return false;
+        }
+
+        if (!$ticket) {
+            return true;
+        }
+
+        if (!$ticket->state->isOpen()) {
             return false;
         }
 

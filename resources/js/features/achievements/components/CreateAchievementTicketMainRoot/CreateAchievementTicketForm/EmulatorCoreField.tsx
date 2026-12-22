@@ -37,7 +37,9 @@ export const EmulatorCoreField: FC = () => {
               />
             </BaseFormControl>
 
-            <BaseFormDescription>{t('Optional.')}</BaseFormDescription>
+            <BaseFormDescription className="text-neutral-400 light:text-neutral-600">
+              {t('Optional.')}
+            </BaseFormDescription>
           </div>
         </BaseFormItem>
       )}

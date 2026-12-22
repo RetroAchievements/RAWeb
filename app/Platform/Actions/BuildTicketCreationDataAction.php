@@ -44,7 +44,7 @@ class BuildTicketCreationDataAction
             ->where('achievement_id', $achievement->id)
             ->first();
 
-        $props = CreateAchievementTicketPagePropsData::fromAchievement($achievement, $playerAchievement);
+        $props = CreateAchievementTicketPagePropsData::fromAchievement($achievement, $user, $playerAchievement);
 
         $this->addSessionRelatedMultisetHashes($props, $achievement, $user);
 
