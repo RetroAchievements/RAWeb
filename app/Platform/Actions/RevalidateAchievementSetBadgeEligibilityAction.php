@@ -14,7 +14,6 @@ use App\Platform\Events\PlayerBadgeAwarded;
 use App\Platform\Events\PlayerBadgeLost;
 use App\Platform\Events\PlayerGameBeaten;
 use App\Platform\Events\PlayerGameCompleted;
-use Carbon\Carbon;
 
 class RevalidateAchievementSetBadgeEligibilityAction
 {
@@ -241,7 +240,7 @@ class RevalidateAchievementSetBadgeEligibilityAction
             // so the user sees the new tier they've just earned.
             $existingAward->award_tier = $expectedTier;
             $existingAward->display_award_tier = null;
-            $existingAward->awarded_at = Carbon::now();
+            $existingAward->awarded_at = $playerGame->last_unlock_hardcore_at;
             $existingAward->save();
         } else {
             if ($expectedTier === -1) {
@@ -250,7 +249,7 @@ class RevalidateAchievementSetBadgeEligibilityAction
             }
 
             // new award
-            $existingAward = AddSiteAward($playerGame->user, AwardType::Event, $event->id, $expectedTier);
+            $existingAward = AddSiteAward($playerGame->user, AwardType::Event, $event->id, $expectedTier, $playerGame->last_unlock_hardcore_at);
         }
 
         PlayerBadgeAwarded::dispatch($existingAward);
