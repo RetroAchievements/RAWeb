@@ -76,7 +76,7 @@ export const GameHashSelectField: FC<GameHashSelectFieldProps> = ({ isDisabled }
               </BaseSelect>
             </BaseFormControl>
 
-            <BaseFormDescription className="light:text-neutral-800">
+            <BaseFormDescription className="text-neutral-400 light:text-neutral-800">
               {t(
                 'If you\'re using RetroArch, this can be found by entering the RetroArch menu while your ROM is loaded and scrolling down to "Information". It will be the long alphanumeric text after "RetroAchievements Hash".',
               )}

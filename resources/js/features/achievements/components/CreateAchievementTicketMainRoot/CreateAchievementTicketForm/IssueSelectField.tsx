@@ -67,7 +67,7 @@ export const IssueSelectField: FC<IssueSelectFieldProps> = ({ isDisabled }) => {
             </BaseFormControl>
 
             {field.value ? (
-              <BaseFormDescription className="text-neutral-500 light:text-neutral-800">
+              <BaseFormDescription className="text-neutral-400 light:text-neutral-800">
                 {field.value === 'DidNotTrigger' && (
                   <>
                     <span className="block">

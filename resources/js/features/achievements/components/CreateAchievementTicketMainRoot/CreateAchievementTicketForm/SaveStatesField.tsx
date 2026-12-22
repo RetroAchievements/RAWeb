@@ -18,11 +18,13 @@ export const SaveStatesField: FC<SaveStatesFieldProps> = ({
   const { t } = useTranslation();
 
   const labelId = useId();
+  const descriptionId = useId();
 
   return (
     <div
       role="group"
       aria-labelledby={labelId}
+      aria-describedby={descriptionId}
       className="flex w-full flex-col gap-1 sm:flex-row sm:items-center"
     >
       <p
@@ -34,6 +36,10 @@ export const SaveStatesField: FC<SaveStatesFieldProps> = ({
 
       <div className="flex w-full flex-col gap-1">
         <AttachmentPicker queue={queue} rules={rules} shouldAskForRapFile={shouldAskForRapFile} />
+
+        <p id={descriptionId} className="text-neutral-400 light:text-neutral-600">
+          {t('Optional.')}
+        </p>
       </div>
     </div>
   );
