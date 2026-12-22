@@ -26,6 +26,7 @@ use App\Models\PlayerBadgeStage;
 use App\Models\PlayerSession;
 use App\Models\System;
 use App\Platform\Commands\BackfillAchievementSetVersionDefinitions;
+use App\Platform\Commands\BackfillActiveEventAchievementRanges;
 use App\Platform\Commands\BackfillAllGameBadgesCommand;
 use App\Platform\Commands\BackfillAuthorYieldUnlocks;
 use App\Platform\Commands\BackfillGameBadgesCollapseSameDayCommand;
@@ -175,6 +176,7 @@ class AppServiceProvider extends ServiceProvider
 
                 // Events
                 CreateAchievementOfTheWeek::class,
+                BackfillActiveEventAchievementRanges::class,
 
                 // Emulators
                 UpdateMinimumEmulatorVersions::class,
@@ -201,6 +203,7 @@ class AppServiceProvider extends ServiceProvider
             $schedule->command(CheckForAchievementSetChanges::class)->daily();
             $schedule->command(CheckTicketNegligence::class)->daily();
             $schedule->command(UpdateMinimumEmulatorVersions::class)->daily();
+            $schedule->command(UpdateGamePlayerCount::class, ['--weekly-slice'])->dailyAt('11:00')->withoutOverlapping();
             $schedule->command(SyncPlayerBeatenGamesRankings::class, ['--weekly-slice'])->dailyAt('11:30')->withoutOverlapping();
 
             $schedule->command(DeleteStalePlayerPointsStatsEntries::class)->weekly();

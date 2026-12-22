@@ -352,6 +352,17 @@ class Leaderboard extends BaseModel implements HasPermalink, HasVersionedTrigger
      * @param Builder<Leaderboard> $query
      * @return Builder<Leaderboard>
      */
+    public function scopeForGamePage(Builder $query): Builder
+    {
+        return $query->visible()
+            ->orderBy('order_column')
+            ->with(['topEntry.user']);
+    }
+
+    /**
+     * @param Builder<Leaderboard> $query
+     * @return Builder<Leaderboard>
+     */
     public function scopePromoted(Builder $query): Builder
     {
         return $query->where('state', '!=', LeaderboardState::Unpromoted->value);

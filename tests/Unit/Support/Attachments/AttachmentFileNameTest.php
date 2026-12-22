@@ -57,3 +57,46 @@ it('is case-insensitive', function () {
         expect(@preg_match('/' . $pattern . '/i', ''))->not->toBeFalse();
     }
 });
+
+it('matches battery saves and excludes save states and archives', function () {
+    // ACT
+    $batterySavePatterns = AttachmentFileName::batterySavePatterns();
+
+    $isBatterySave = fn (string $fileName) => collect($batterySavePatterns)
+        ->contains(fn (string $pattern) => preg_match('/' . $pattern . '/i', $fileName) === 1);
+
+    // ASSERT
+    expect($isBatterySave('Pokemon Crystal.SRM'))->toBeTrue();
+    expect($isBatterySave('Sonic 2.state3'))->toBeFalse();
+    expect($isBatterySave('Memory Card Folder.zip'))->toBeFalse();
+    expect(AttachmentFileName::patterns())->toContain(...$batterySavePatterns);
+});
+
+it('given .sav files are save states, leaves .sav out of the battery save patterns but still allows the file', function () {
+    // ACT
+    $batterySavePatterns = AttachmentFileName::batterySavePatterns(shouldTreatSavAsSaveState: true);
+
+    $isBatterySave = fn (string $fileName) => collect($batterySavePatterns)
+        ->contains(fn (string $pattern) => preg_match('/' . $pattern . '/i', $fileName) === 1);
+
+    // ASSERT
+    expect($isBatterySave('SLUS-00594_1.sav'))->toBeFalse();
+    expect($isBatterySave('Pokemon Crystal.SRM'))->toBeTrue();
+    expect(AttachmentFileName::isAllowed('SLUS-00594_1.sav'))->toBeTrue();
+});
+
+it('given archive file names, matches only archives', function () {
+    // ACT
+    $archivePatterns = AttachmentFileName::archivePatterns();
+
+    $isArchive = fn (string $fileName) => collect($archivePatterns)
+        ->contains(fn (string $pattern) => preg_match('/' . $pattern . '/i', $fileName) === 1);
+
+    // ASSERT
+    expect($isArchive('Memory Card Folder.ZIP'))->toBeTrue();
+    expect($isArchive('Advance Wars.7z'))->toBeTrue();
+    expect($isArchive('Advance Wars.rar'))->toBeTrue();
+    expect($isArchive('Sonic 2.state3'))->toBeFalse();
+    expect($isArchive('Pokemon Crystal.srm'))->toBeFalse();
+    expect(AttachmentFileName::patterns())->toContain(...$archivePatterns);
+});

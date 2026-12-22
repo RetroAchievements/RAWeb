@@ -94,6 +94,7 @@ class RegisterAttachmentUploadAction
                     'storage_key' => $finalKey,
                     'file_name' => $pendingAttachment->file_name,
                     'size_bytes' => $uploadedObject['sizeBytes'],
+                    'etag' => $uploadedObject['etag'],
                     'emulator_id' => $emulatorId,
                     'emulator_version' => $emulatorVersion,
                     'emulator_core' => $emulatorCore,
@@ -125,8 +126,8 @@ class RegisterAttachmentUploadAction
     }
 
     /**
-     * Presigned PUT URLs cannot enforce file size. We verify the
-     * uploaded object directly and clean up rejected uploads.
+     * Presigned PUT URLs cannot enforce file size - we check the uploaded object directly.
+     * We also reject a file whose bytes are already attached to the same attachable.
      *
      * @return array{sizeBytes: int, etag: string}
      *
@@ -141,9 +142,6 @@ class RegisterAttachmentUploadAction
 
         $sizeBytes = $uploadedObject['sizeBytes'];
         if ($sizeBytes === 0 || $sizeBytes > (int) config('attachments.max_file_size_bytes')) {
-            $this->storage->delete($pendingKey);
-            $pendingAttachment->delete();
-
             Log::warning('Rejected attachment upload due to invalid file size.', [
                 'uploaderId' => $pendingAttachment->user_id,
                 'attachableType' => $attachable->getMorphClass(),
@@ -151,11 +149,30 @@ class RegisterAttachmentUploadAction
                 'sizeBytes' => $sizeBytes,
             ]);
 
-            throw ValidationException::withMessages([
-                'upload' => $sizeBytes === 0 ? 'file_empty' : 'file_too_large',
-            ]);
+            $this->rejectUpload($pendingAttachment, $pendingKey, $sizeBytes === 0 ? 'file_empty' : 'file_too_large');
+        }
+
+        // Matching ETags mean matching bytes. This catches a re-upload of the same file.
+        $isAlreadyAttached = Attachment::whereMorphedTo('attachable', $attachable)
+            ->where('etag', $uploadedObject['etag'])
+            ->exists();
+        if ($isAlreadyAttached) {
+            $this->rejectUpload($pendingAttachment, $pendingKey, 'file_already_attached');
         }
 
         return $uploadedObject;
+    }
+
+    /**
+     * Deletes the pending upload right away, which frees its slot toward the attachable's file limit.
+     *
+     * @throws ValidationException
+     */
+    private function rejectUpload(PendingAttachment $pendingAttachment, string $pendingKey, string $errorCode): never
+    {
+        $this->storage->delete($pendingKey);
+        $pendingAttachment->delete();
+
+        throw ValidationException::withMessages(['upload' => $errorCode]);
     }
 }

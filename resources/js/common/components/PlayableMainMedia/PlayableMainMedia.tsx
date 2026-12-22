@@ -23,7 +23,6 @@ interface PlayableMainMediaProps {
   imageIngameDimensions?: ImageDimensions | null;
   imageTitleDimensions?: ImageDimensions | null;
   isPixelated?: boolean;
-  numScreenshots?: number;
   screenshots?: App.Platform.Data.GameScreenshot[];
 }
 
@@ -48,7 +47,6 @@ export const PlayableMainMedia: FC<PlayableMainMediaProps> = ({
   imageTitleUrl,
   isPixelated,
   screenshots,
-  numScreenshots = 0,
 }) => {
   const { t } = useTranslation();
 
@@ -62,11 +60,8 @@ export const PlayableMainMedia: FC<PlayableMainMediaProps> = ({
     return null;
   }
 
-  // Show the gallery UI as soon as the eager count arrives, even before
-  // the deferred screenshots array has resolved. The dialog itself is
-  // only opened once the actual data is present.
-  const hasGallery = numScreenshots > 0;
-  const canOpenGallery = hasGallery && !!screenshots?.length;
+  const galleryScreenshots = screenshots ?? [];
+  const hasGallery = galleryScreenshots.length > 0;
 
   // CRT systems displayed non-square pixels stretched to 4:3. The aspect
   // ratio is always 4:3 in the zoomed dialog regardless of native resolution.
@@ -74,7 +69,7 @@ export const PlayableMainMedia: FC<PlayableMainMediaProps> = ({
 
   const handleOpenGallery = (type: 'title' | 'ingame') => {
     // Find the index of the first screenshot matching the clicked type.
-    const targetIndex = screenshots!.findIndex((s) => s.type === type);
+    const targetIndex = galleryScreenshots.findIndex((s) => s.type === type);
 
     setOpenAtIndex(targetIndex >= 0 ? targetIndex : 0);
   };
@@ -97,7 +92,6 @@ export const PlayableMainMedia: FC<PlayableMainMediaProps> = ({
         <>
           <button
             type="button"
-            disabled={!canOpenGallery}
             className="cursor-pointer overflow-hidden"
             style={getMediaFrameStyle(imageTitleDimensions)}
             onMouseEnter={preloadGameScreenshots}
@@ -110,7 +104,6 @@ export const PlayableMainMedia: FC<PlayableMainMediaProps> = ({
 
           <button
             type="button"
-            disabled={!canOpenGallery}
             className="relative cursor-pointer overflow-hidden"
             style={getMediaFrameStyle(imageIngameDimensions)}
             onMouseEnter={preloadGameScreenshots}
@@ -120,7 +113,7 @@ export const PlayableMainMedia: FC<PlayableMainMediaProps> = ({
               <img src={imageIngameUrl} alt={t('ingame screenshot')} {...imgProps} />
             </div>
 
-            {numScreenshots > 1 ? (
+            {galleryScreenshots.length > 1 ? (
               <span
                 className={cn(
                   'absolute bottom-1.5 right-1.5 flex items-center gap-1',
@@ -128,22 +121,20 @@ export const PlayableMainMedia: FC<PlayableMainMediaProps> = ({
                 )}
               >
                 <LuCamera className="size-3" />
-                {numScreenshots}
+                {galleryScreenshots.length}
               </span>
             ) : null}
           </button>
 
-          {canOpenGallery ? (
-            <ScreenshotGalleryDialog
-              screenshots={screenshots!}
-              initialIndex={openAtIndex ?? 0}
-              isOpen={openAtIndex !== null}
-              onOpenChange={() => setOpenAtIndex(null)}
-              hasAnalogTvOutput={hasAnalogTvOutput}
-              hasBeatenGame={hasBeatenGame}
-              isPixelated={isPixelated}
-            />
-          ) : null}
+          <ScreenshotGalleryDialog
+            screenshots={galleryScreenshots}
+            initialIndex={openAtIndex ?? 0}
+            isOpen={openAtIndex !== null}
+            onOpenChange={() => setOpenAtIndex(null)}
+            hasAnalogTvOutput={hasAnalogTvOutput}
+            hasBeatenGame={hasBeatenGame}
+            isPixelated={isPixelated}
+          />
         </>
       ) : (
         <>
