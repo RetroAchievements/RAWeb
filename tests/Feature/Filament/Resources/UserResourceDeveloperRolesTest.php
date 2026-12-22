@@ -36,7 +36,7 @@ function primaryDetailsAction(string $name): TestAction
     return TestAction::make($name)->schemaComponent('primary-details', 'infolist');
 }
 
-it('lets code reviewers open the user list', function () {
+it('does not let code reviewers open the user list', function () {
     // ARRANGE
     $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
 
@@ -44,7 +44,7 @@ it('lets code reviewers open the user list', function () {
     $response = $this->actingAs($codeReviewer)->get(UserResource::getUrl('index'));
 
     // ASSERT
-    $response->assertOk();
+    $response->assertForbidden();
 });
 
 it('does not let regular developers open the user list', function () {
@@ -70,19 +70,6 @@ it('lets code reviewers open user details', function () {
     $response->assertOk();
 });
 
-it('lets code reviewers open the user list when a banned user is on it', function () {
-    // ARRANGE
-    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
-    $bannedUser = User::factory()->create(['banned_at' => now()]);
-
-    // ACT
-    $response = $this->actingAs($codeReviewer)->get(UserResource::getUrl('index'));
-
-    // ASSERT
-    $response->assertOk();
-    $response->assertSee($bannedUser->display_name);
-});
-
 it('does not let code reviewers open the details of a banned user', function () {
     // ARRANGE
     $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
@@ -92,7 +79,7 @@ it('does not let code reviewers open the details of a banned user', function () 
     $response = $this->actingAs($codeReviewer)->get(UserResource::getUrl('view', ['record' => $bannedUser]));
 
     // ASSERT
-    $response->assertForbidden();
+    $response->assertNotFound();
 });
 
 it('does not let code reviewers open the edit, roles, or audit log pages', function (string $page) {
@@ -129,20 +116,33 @@ it('still lets moderators open the user list, roles page, and audit log', functi
     $this->actingAs($moderator)->get(UserResource::getUrl('audit-log', ['record' => $developer]))->assertOk();
 });
 
-it('hides the cheat investigator role from code reviewers', function (string $page) {
+it('hides the cheat investigator role from code reviewers', function () {
     // ARRANGE
     $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
     $cheatInvestigator = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CHEAT_INVESTIGATOR);
 
     // ACT
-    $response = $this->actingAs($codeReviewer)
-        ->get(UserResource::getUrl($page, $page === 'index' ? [] : ['record' => $cheatInvestigator]));
+    $response = $this->actingAs($codeReviewer)->get(UserResource::getUrl('view', ['record' => $cheatInvestigator]));
 
     // ASSERT
     $response->assertOk();
     $response->assertSee($cheatInvestigator->display_name);
     $response->assertDontSee('Cheat Investigator');
-})->with(['index', 'view']);
+});
+
+it('does not show code reviewers links to pages they cannot open', function () {
+    // ARRANGE
+    $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
+
+    // ACT
+    $response = $this->actingAs($codeReviewer)->get(UserResource::getUrl('view', ['record' => $codeReviewer]));
+
+    // ASSERT
+    $response->assertOk();
+    $response->assertDontSee(UserResource::getUrl('edit', ['record' => $codeReviewer]));
+    $response->assertDontSee(UserResource::getUrl('roles', ['record' => $codeReviewer]));
+    $response->assertDontSee(UserResource::getUrl('audit-log', ['record' => $codeReviewer]));
+});
 
 it('still shows the cheat investigator role to moderators', function (string $page) {
     // ARRANGE

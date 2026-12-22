@@ -24,7 +24,6 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Filters;
 use Filament\Tables\Table;
-use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -43,60 +42,18 @@ class UserResource extends Resource
 
     protected static int $globalSearchResultsLimit = 5;
 
-    public static function canViewAny(): bool
-    {
-        return static::can('manage') || static::can('manageDeveloperRoles');
-    }
-
-    public static function authorizeViewAny(): void
-    {
-        if (static::can('manageDeveloperRoles')) {
-            return;
-        }
-
-        static::authorize('manage');
-    }
-
-    public static function getViewAuthorizationResponse(Model $record): Response
-    {
-        // UserPolicy::view throws for banned users, which breaks the whole user list.
-        if (!static::can('manage') && $record instanceof User && $record->isBanned()) {
-            return Response::deny();
-        }
-
-        return parent::getViewAuthorizationResponse($record);
-    }
-
-    public static function getEditAuthorizationResponse(Model $record): Response
-    {
-        // Without this, code reviewers could edit themselves, including their own mute.
-        if (!static::can('manage')) {
-            return Response::deny();
-        }
-
-        return parent::getEditAuthorizationResponse($record);
-    }
-
     /**
      * Code reviewers must not learn who is a cheat investigator.
      *
      * @return string[]
      */
-    public static function hiddenRoleNames(): array
+    private static function visibleRoleNames(User $record): array
     {
-        return static::can('manage') ? [] : [Role::CHEAT_INVESTIGATOR];
-    }
+        $roleNames = $record->roles->pluck('name');
 
-    /**
-     * @return string[]
-     */
-    public static function visibleRoleNames(User $record): array
-    {
-        return $record->roles
-            ->pluck('name')
-            ->diff(static::hiddenRoleNames())
-            ->values()
-            ->all();
+        return static::can('manage')
+            ? $roleNames->all()
+            : $roleNames->reject(Role::CHEAT_INVESTIGATOR)->values()->all();
     }
 
     private static function grantDeveloperRoleAction(string $name, string $developerRole, string $ability): Actions\Action
@@ -185,12 +142,12 @@ class UserResource extends Resource
 
                         Infolists\Components\TextEntry::make('roles.name')
                             ->label('Roles')
-                            ->getStateUsing(fn (User $record): array => static::visibleRoleNames($record))
+                            ->getStateUsing(fn (User $record): array => self::visibleRoleNames($record))
                             ->badge()
                             ->wrap()
                             ->formatStateUsing(fn (string $state): string => __('permission.role.' . $state))
                             ->color(fn (string $state): string => Role::toFilamentColor($state))
-                            ->hidden(fn (User $record) => static::visibleRoleNames($record) === []),
+                            ->hidden(fn (User $record) => self::visibleRoleNames($record) === []),
 
                         Infolists\Components\TextEntry::make('Permissions')
                             ->label('Permissions (legacy)')
@@ -381,7 +338,6 @@ class UserResource extends Resource
                 //     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('roles.name')
-                    ->getStateUsing(fn (User $record): array => static::visibleRoleNames($record))
                     ->badge()
                     ->wrap()
                     ->formatStateUsing(fn (string $state): string => __('permission.role.' . $state))
@@ -488,12 +444,10 @@ class UserResource extends Resource
 
                     Actions\Action::make('roles')
                         ->url(fn ($record) => UserResource::getUrl('roles', ['record' => $record]))
-                        ->visible(fn ($record) => Pages\Roles::canAccess(['record' => $record]))
                         ->icon('fas-lock'),
 
                     Actions\Action::make('audit-log')
                         ->url(fn ($record) => UserResource::getUrl('audit-log', ['record' => $record]))
-                        ->visible(fn () => static::can('manage'))
                         ->icon('fas-clock-rotate-left'),
                 ]),
             ])
@@ -509,6 +463,11 @@ class UserResource extends Resource
 
     public static function getRecordSubNavigation(Page $page): array
     {
+        // Code reviewers can only open the details page.
+        if (!static::canAccess()) {
+            return [];
+        }
+
         return $page->generateNavigationItems([
             Pages\Details::class,
             Pages\Roles::class,

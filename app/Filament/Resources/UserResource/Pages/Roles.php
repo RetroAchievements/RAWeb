@@ -30,15 +30,6 @@ class Roles extends ManageRelatedRecords
 
     protected static string|BackedEnum|null $navigationIcon = 'fas-lock';
 
-    /**
-     * @param array<string, mixed> $parameters
-     */
-    public static function canAccess(array $parameters = []): bool
-    {
-        // Code reviewers can open this resource, but this page would show them who is a cheat investigator.
-        return Auth::user()?->can('manage', User::class) ?? false;
-    }
-
     public function table(Table $table): Table
     {
         /** @var User $user */
