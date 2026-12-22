@@ -13,6 +13,13 @@ use Illuminate\Support\Facades\DB;
  * GREATEST() is NULL when either unlock date is NULL, which includes every player without a
  * hardcore unlock, and a NULL date sorts before every date. Players with the same points and
  * last unlock share a rank.
+ *
+ * To mitigate needing to compare points for every single player in the game, getUnlockRangeForPoints()
+ * finds the fewest and most unlocks a player with the given number of points could have. Players
+ * below that range cannot have that many points and get skipped. Players within the range might
+ * be ahead. $inRangeAheadQuery compares points and last unlock, and it counts only tracked
+ * players who are ahead. Players above this range always have more points. $aboveRangeQuery
+ * counts them without comparing points, and untracked players are subtracted from this count.
  */
 class CountPlayersAheadInGameAction
 {
@@ -24,23 +31,22 @@ class CountPlayersAheadInGameAction
             ->pluck('points')
             ->all();
 
-        $unlockRange = $this->getUnlockRangeForPoints($ascendingAchievementPoints, $points);
+        [$minUnlocksToReach, $maxUnlocksWithin] = $this->getUnlockRangeForPoints($ascendingAchievementPoints, $points);
 
-        if ($unlockRange === null || $numUnlocks < $unlockRange[0] || $numUnlocks > $unlockRange[1]) {
-            $unlockRange = [0, PHP_INT_MAX];
+        if ($numUnlocks < $minUnlocksToReach || $numUnlocks > $maxUnlocksWithin) {
+            [$minUnlocksToReach, $maxUnlocksWithin] = [0, PHP_INT_MAX];
         }
-        [$minUnlocksToReach, $maxUnlocksWithin] = $unlockRange;
-
-        $dateClause = greatestStatement(['last_unlock_hardcore_at', 'last_unlock_at']);
 
         $inRangeAheadQuery = DB::table('player_games')
             ->where('game_id', $gameId)
             ->whereBetween('achievements_unlocked', [$minUnlocksToReach, $maxUnlocksWithin])
-            ->where(function ($query) use ($points, $lastAward, $dateClause) {
+            ->where(function ($query) use ($points, $lastAward) {
                 $query->where('points', '>', $points);
 
                 if ($lastAward !== null) {
-                    $query->orWhere(function ($query) use ($points, $lastAward, $dateClause) {
+                    $query->orWhere(function ($query) use ($points, $lastAward) {
+                        $dateClause = greatestStatement(['last_unlock_hardcore_at', 'last_unlock_at']);
+
                         $query->where('points', $points)
                             ->whereRaw("($dateClause IS NULL OR $dateClause < ?)", [$lastAward]);
                     });
@@ -80,12 +86,12 @@ class CountPlayersAheadInGameAction
 
     /**
      * @param int[] $ascendingAchievementPoints the point value of each promoted achievement, lowest first
-     * @return array{int, int}|null
+     * @return array{int, int}
      */
-    private function getUnlockRangeForPoints(array $ascendingAchievementPoints, int $points): ?array
+    private function getUnlockRangeForPoints(array $ascendingAchievementPoints, int $points): array
     {
         if (array_sum($ascendingAchievementPoints) < $points) {
-            return null;
+            return [0, PHP_INT_MAX]; // unbounded
         }
 
         $maxUnlocksWithin = 0;
