@@ -621,7 +621,7 @@
     "Mastered by same players": "Platinado pelos mesmos jogadores",
     "New usernames must match.": "Os novos nomes de utilizador devem ser iguais.",
     "Is this right?": "Is this right?",
-    "This becomes your public name everywhere.": "This becomes your public name everywhere.",
+    "This becomes your public name everywhere.": "Isso se torna seu nome público em todos os lugares.",
     "You can't ask again for 30 days, even if this request is turned down.": "You can't ask again for 30 days, even if this request is turned down.",
     "Yes, this is the name I want.": "Yes, this is the name I want.",
     "Change Name": "Change Name",
@@ -1888,5 +1888,7 @@
     "playersUnlockedBeforeReport_one": "{{count, number}} players unlocked this achievement in the {{duration}} before the report.",
     "playersUnlockedBeforeReport_other": "{{count, number}} players unlocked this achievement in the {{duration}} before the report.",
     "playersUnlockedSinceLogicChange_one": "{{count, number}} players unlocked this achievement since its logic was last updated, {{duration}} before the report.",
-    "playersUnlockedSinceLogicChange_other": "{{count, number}} players unlocked this achievement since its logic was last updated, {{duration}} before the report."
+    "playersUnlockedSinceLogicChange_other": "{{count, number}} players unlocked this achievement since its logic was last updated, {{duration}} before the report.",
+    "reporterTicketsFixed_one": "{{count, number}} of this reporter's {{finished, number}} past tickets was fixed.",
+    "reporterTicketsFixed_other": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed."
 }

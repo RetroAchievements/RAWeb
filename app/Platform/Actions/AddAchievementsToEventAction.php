@@ -33,6 +33,8 @@ class AddAchievementsToEventAction
 
             EventAchievement::create([
                 'achievement_id' => $achievement->id,
+                'active_from' => $event->active_from,
+                'active_until' => $event->active_until,
             ]);
         }
 

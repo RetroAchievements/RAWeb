@@ -227,7 +227,7 @@ class RevalidateAchievementSetBadgeEligibilityAction
             $expectedTier = -1;
         }
 
-        $existingAward = $playerGame->user->playerBadges->where('award_type', AwardType::Event)
+        $existingAward = $playerGame->user->playerBadges()->where('award_type', AwardType::Event)
             ->where('award_key', $event->id)
             ->first();
         if ($existingAward) {

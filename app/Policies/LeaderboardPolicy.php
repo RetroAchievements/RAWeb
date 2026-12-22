@@ -21,6 +21,11 @@ class LeaderboardPolicy
             Role::DEVELOPER_JUNIOR,
             Role::EVENT_MANAGER,
             Role::CHEAT_INVESTIGATOR,
+
+            /*
+             * writers may update leaderboard titles and descriptions
+             */
+            Role::WRITER,
         ]);
     }
 

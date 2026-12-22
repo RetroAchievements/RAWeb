@@ -1824,5 +1824,6 @@
     "{{val, number}} earlier sessions_other": "{{val, number}} sesi awal",
     "{{val, number}} later sessions_other": "{{val, number}} sesi berikutnya",
     "playersUnlockedBeforeReport_other": "{{count, number}} pemain membuka pencapaian ini dalam waktu {{duration}} sebelum dilaporkan. ",
-    "playersUnlockedSinceLogicChange_other": "{{count, number}} pemain membuka pencapaian ini semenjak logika pencapaian nya diperbaharui,{{duration}} sebelum dilaporkan. "
+    "playersUnlockedSinceLogicChange_other": "{{count, number}} pemain membuka pencapaian ini semenjak logika pencapaian nya diperbaharui,{{duration}} sebelum dilaporkan. ",
+    "reporterTicketsFixed_other": "{{count, number}} of this reporter's {{finished, number}} past tickets were fixed."
 }

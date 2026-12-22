@@ -50,7 +50,6 @@ export const GameShowMobileRoot: FC = () => {
     hubs,
     isViewingPublishedAchievements,
     numMasters,
-    numScreenshots,
     playerAchievementChartBuckets,
     playerAchievementSets,
     playerGame,
@@ -154,7 +153,6 @@ export const GameShowMobileRoot: FC = () => {
               imageTitleDimensions={game.imageTitleDimensions}
               imageTitleUrl={game.imageTitleUrl!}
               isPixelated={!game.system!.supportsUpscaledScreenshots}
-              numScreenshots={numScreenshots}
               screenshots={screenshots}
             />
           </div>
