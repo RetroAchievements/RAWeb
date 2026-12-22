@@ -61,7 +61,6 @@ class GameShowPagePropsData extends Data
         public Lazy|Collection $allLeaderboards,
         public int $numComments,
         public int $numCompatibleHashes,
-        public int $numCompletions,
         public ?int $numInterestedDevelopers,
         public int $numLeaderboards,
         public int $numMasters,
