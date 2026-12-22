@@ -818,6 +818,74 @@ describe('unlocks', function () {
         $this->assertEquals("Playing " . $game->title, $this->user->rich_presence);
     });
 
+    test('casual only emulator indicates warning achievement is unlocked in softcore', function () {
+        $game = $this->seedGame(achievements: 4);
+        $gameHash = $game->hashes()->first();
+
+        $this->withHeaders(['User-Agent' => $this->userAgentCasualOnly])
+            ->get($this->apiUrl('startsession', ['g' => $game->id, 'm' => $gameHash->md5]))
+            ->assertExactJson([
+                'Success' => true,
+                'HardcoreUnlocks' => [],
+                'Unlocks' => [
+                    [
+                        'ID' => Achievement::CLIENT_WARNING_ID,
+                        'When' => Carbon::now()->timestamp,
+                    ],
+                ],
+                'ServerNow' => Carbon::now()->timestamp,
+            ]);
+
+        // player session still created
+        $playerSession = PlayerSession::where([
+            'user_id' => $this->user->id,
+            'game_id' => $game->id,
+        ])->first();
+        $this->assertModelExists($playerSession);
+        $this->assertEquals(1, $playerSession->duration);
+        $this->assertEquals('Playing ' . $game->title, $playerSession->rich_presence);
+        $this->assertEquals($this->userAgentCasualOnly, $playerSession->user_agent);
+        $this->assertEquals($gameHash->id, $playerSession->game_hash_id);
+
+        $this->user->refresh();
+        $this->assertEquals($game->id, $this->user->rich_presence_game_id);
+        $this->assertEquals("Playing " . $game->title, $this->user->rich_presence);
+    });
+
+    test('offline submission client indicates warning achievement is unlocked in softcore', function () {
+        $game = $this->seedGame(achievements: 4);
+        $gameHash = $game->hashes()->first();
+
+        $this->withHeaders(['User-Agent' => $this->userAgentOfflineSubmission])
+            ->get($this->apiUrl('startsession', ['g' => $game->id, 'm' => $gameHash->md5]))
+            ->assertExactJson([
+                'Success' => true,
+                'HardcoreUnlocks' => [],
+                'Unlocks' => [
+                    [
+                        'ID' => Achievement::CLIENT_WARNING_ID,
+                        'When' => Carbon::now()->timestamp,
+                    ],
+                ],
+                'ServerNow' => Carbon::now()->timestamp,
+            ]);
+
+        // player session still created
+        $playerSession = PlayerSession::where([
+            'user_id' => $this->user->id,
+            'game_id' => $game->id,
+        ])->first();
+        $this->assertModelExists($playerSession);
+        $this->assertEquals(1, $playerSession->duration);
+        $this->assertEquals('Playing ' . $game->title, $playerSession->rich_presence);
+        $this->assertEquals($this->userAgentOfflineSubmission, $playerSession->user_agent);
+        $this->assertEquals($gameHash->id, $playerSession->game_hash_id);
+
+        $this->user->refresh();
+        $this->assertEquals($game->id, $this->user->rich_presence_game_id);
+        $this->assertEquals("Playing " . $game->title, $this->user->rich_presence);
+    });
+
     test('returns delegated unlocks by username', function () {
         $standalonesSystem = System::factory()->create(['id' => 102]);
         $game = $this->seedGame(system: $standalonesSystem);

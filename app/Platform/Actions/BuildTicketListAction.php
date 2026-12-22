@@ -100,7 +100,11 @@ class BuildTicketListAction
         };
 
         $paginator = new LengthAwarePaginator(
-            items: $this->resolveTicketListEntries($pageTickets, $this->resolveTicketSignalsForViewer($pageTickets, $viewer)),
+            items: $this->resolveTicketListEntries(
+                $pageTickets,
+                $this->resolveTicketSignalsForViewer($pageTickets, $viewer),
+                $this->resolveTicketAttachmentKindsForViewer($pageTickets, $viewer),
+            ),
             total: $total,
             perPage: self::PER_PAGE,
             currentPage: $page,
@@ -140,13 +144,9 @@ class BuildTicketListAction
      */
     private function getVisibleFilterKinds(TicketListScope $scope, ?User $viewer): array
     {
-        if ($viewer?->can('viewTriageSignals', Ticket::class)) {
-            return $scope->filterKinds();
-        }
-
         return array_values(array_filter(
             $scope->filterKinds(),
-            fn (TicketListFilterKind $filterKind): bool => $filterKind !== TicketListFilterKind::Signal,
+            fn (TicketListFilterKind $filterKind): bool => $filterKind->isVisibleTo($viewer),
         ));
     }
 

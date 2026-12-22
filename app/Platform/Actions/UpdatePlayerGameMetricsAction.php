@@ -184,7 +184,12 @@ class UpdatePlayerGameMetricsAction
         $beatSummary = $activityService->getBeatProgressMetrics($coreAchievementSet, $playerGame);
         $playerGame->time_to_beat = $beatSummary['beatPlaytimeCasual'];
         $playerGame->time_to_beat_hardcore = $beatSummary['beatPlaytimeHardcore'];
-        $beatenChanged = $playerGame->isDirty(['time_to_beat', 'time_to_beat_hardcore']);
+        $shouldUpdateGameBeatenMetrics = $playerGame->isDirty([
+            'time_to_beat',
+            'time_to_beat_hardcore',
+            'completed_at',
+            'completed_hardcore_at',
+        ]);
 
         // persist unlock counts before saving the model to detect zero-crossings under a row lock
         $hasPlayerCountChanged = app()->make(UpdatePlayerGameUnlockCountsAction::class)->execute($playerGame);
@@ -195,7 +200,7 @@ class UpdatePlayerGameMetricsAction
             PlayerGameMetricsUpdated::dispatch($user, $game);
         }
 
-        if ($beatenChanged) {
+        if ($shouldUpdateGameBeatenMetrics) {
             dispatch(new UpdateGameBeatenMetricsJob($game->id))->onQueue('game-beaten-metrics');
         }
 
