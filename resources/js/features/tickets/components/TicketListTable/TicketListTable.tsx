@@ -14,6 +14,7 @@ import { cn } from '@/common/utils/cn';
 import { useSyncedHorizontalScroll } from '../../hooks/useSyncedHorizontalScroll';
 import type { TicketListColumnDefinition } from '../../models';
 import { getTicketListGroupHeaders } from '../../utils/getTicketListGroupHeaders';
+import { TicketAttachmentGlyph } from '../TicketAttachmentGlyph';
 import { TicketListEmptyState } from '../TicketListEmptyState';
 import { TicketSignalVerdict } from '../TicketSignalVerdict';
 import { TicketStateGlyph } from '../TicketStateGlyph';
@@ -30,6 +31,7 @@ type TicketListTablePage = Pick<
 interface TicketListTableProps {
   columnDefinitions: TicketListColumnDefinition[];
   columnVisibility: VisibilityState;
+  hasAttachmentSlot: boolean;
   hasVerdictSlot: boolean;
   paginatedTickets: TicketListTablePage;
 
@@ -51,6 +53,7 @@ export const TicketListTable: FC<TicketListTableProps> = ({
   emptyStateNode,
   grouping,
   groupLinkFilterParams = {},
+  hasAttachmentSlot,
   hasVerdictSlot,
   paginatedTickets,
   paginatorNode,
@@ -92,8 +95,9 @@ export const TicketListTable: FC<TicketListTableProps> = ({
   const hasTicketableColumn = visibleColumns.some((column) => column.id === 'ticketable');
   const stretchSlot = getStretchSlot(hasIdColumn, hasTicketableColumn);
 
+  const glyphSlotCount = 1 + Number(hasVerdictSlot) + Number(hasAttachmentSlot);
   const rowCellCount =
-    visibleColumns.length + (hasVerdictSlot ? 2 : 1) + (stretchSlot === 'ticketLabel' ? 1 : 0);
+    visibleColumns.length + glyphSlotCount + (stretchSlot === 'ticketLabel' ? 1 : 0);
 
   if (!rows.length) {
     return <>{emptyStateNode ?? <TicketListEmptyState />}</>;
@@ -127,7 +131,7 @@ export const TicketListTable: FC<TicketListTableProps> = ({
             className="flex w-min min-w-full items-center gap-[0.6em] p-[0.6em] text-menu-link"
           >
             {hasIdColumn ? null : (
-              <RowLeadingSlotsHeader hasVerdictSlot={hasVerdictSlot} stretchSlot={stretchSlot} />
+              <RowLeadingSlotsHeader glyphSlotCount={glyphSlotCount} stretchSlot={stretchSlot} />
             )}
 
             {visibleColumns.map((column) => (
@@ -144,7 +148,7 @@ export const TicketListTable: FC<TicketListTableProps> = ({
 
                 {column.id === 'id' ? (
                   <RowLeadingSlotsHeader
-                    hasVerdictSlot={hasVerdictSlot}
+                    glyphSlotCount={glyphSlotCount}
                     stretchSlot={stretchSlot}
                   />
                 ) : null}
@@ -191,6 +195,7 @@ export const TicketListTable: FC<TicketListTableProps> = ({
 
                   <TicketListMobileRow
                     entry={row.original}
+                    hasAttachmentSlot={hasAttachmentSlot}
                     hasVerdictSlot={hasVerdictSlot}
                     shouldShowGameTitle={shouldShowGameTitle}
                     shouldShowTicketable={shouldShowTicketable}
@@ -200,6 +205,7 @@ export const TicketListTable: FC<TicketListTableProps> = ({
                     {hasIdColumn ? null : (
                       <RowLeadingSlots
                         entry={row.original}
+                        hasAttachmentSlot={hasAttachmentSlot}
                         hasVerdictSlot={hasVerdictSlot}
                         stretchSlot={stretchSlot}
                       />
@@ -220,6 +226,7 @@ export const TicketListTable: FC<TicketListTableProps> = ({
                         {cell.column.id === 'id' ? (
                           <RowLeadingSlots
                             entry={row.original}
+                            hasAttachmentSlot={hasAttachmentSlot}
                             hasVerdictSlot={hasVerdictSlot}
                             stretchSlot={stretchSlot}
                           />
@@ -252,17 +259,18 @@ function getStretchSlot(hasIdColumn: boolean, hasTicketableColumn: boolean): Str
 const stretchSlotClassName = 'min-w-0 flex-1 truncate';
 
 interface RowLeadingSlotsHeaderProps {
-  hasVerdictSlot: boolean;
+  glyphSlotCount: number;
   stretchSlot: StretchSlot;
 }
 
-const RowLeadingSlotsHeader: FC<RowLeadingSlotsHeaderProps> = ({ hasVerdictSlot, stretchSlot }) => {
+const RowLeadingSlotsHeader: FC<RowLeadingSlotsHeaderProps> = ({ glyphSlotCount, stretchSlot }) => {
   const { t } = useTranslation();
 
   return (
     <>
-      <span aria-hidden="true" className={glyphSlotClassName} />
-      {hasVerdictSlot ? <span aria-hidden="true" className={glyphSlotClassName} /> : null}
+      {Array.from({ length: glyphSlotCount }, (_, index) => (
+        <span key={index} aria-hidden="true" className={glyphSlotClassName} />
+      ))}
 
       {stretchSlot === 'empty' ? <span aria-hidden="true" className="flex-1" /> : null}
 
@@ -277,11 +285,17 @@ const RowLeadingSlotsHeader: FC<RowLeadingSlotsHeaderProps> = ({ hasVerdictSlot,
 
 interface RowLeadingSlotsProps {
   entry: App.Platform.Data.TicketListEntry;
+  hasAttachmentSlot: boolean;
   hasVerdictSlot: boolean;
   stretchSlot: StretchSlot;
 }
 
-const RowLeadingSlots: FC<RowLeadingSlotsProps> = ({ entry, hasVerdictSlot, stretchSlot }) => {
+const RowLeadingSlots: FC<RowLeadingSlotsProps> = ({
+  entry,
+  hasAttachmentSlot,
+  hasVerdictSlot,
+  stretchSlot,
+}) => {
   const { t } = useTranslation();
 
   return (
@@ -298,6 +312,14 @@ const RowLeadingSlots: FC<RowLeadingSlotsProps> = ({ entry, hasVerdictSlot, stre
               reportedAt={entry.createdAt}
               hasTooltip={true}
             />
+          ) : null}
+        </div>
+      ) : null}
+
+      {hasAttachmentSlot ? (
+        <div role="cell" className={glyphSlotClassName}>
+          {entry.attachmentKinds ? (
+            <TicketAttachmentGlyph attachmentKinds={entry.attachmentKinds} hasTooltip={true} />
           ) : null}
         </div>
       ) : null}

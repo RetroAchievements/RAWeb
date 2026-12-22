@@ -7,6 +7,7 @@ namespace Tests\Feature\Platform\Controllers;
 use App\Models\Event;
 use App\Models\Game;
 use App\Models\GameSet;
+use App\Models\PlayerGame;
 use App\Models\Role;
 use App\Models\System;
 use App\Models\User;
@@ -45,6 +46,38 @@ class EventControllerTest extends TestCase
             ->where('event.legacyGame.title', 'Event 001')
             ->missing('playerGame')
             ->missing('playerGameProgressionAwards')
+            ->etc()
+        );
+    }
+
+    public function testShowCountsEventMastersFromPlayerGames(): void
+    {
+        // Arrange
+        $system = System::factory()->create(['id' => System::Events]);
+        $game = Game::factory()->create([
+            'title' => 'Event 001',
+            'system_id' => $system->id,
+            'achievements_published' => 3,
+        ]);
+        $event = Event::factory()->create([
+            'legacy_game_id' => $game->id,
+            'active_from' => '2020-01-01',
+        ]);
+
+        PlayerGame::factory()->create([
+            'user_id' => User::factory()->create()->id,
+            'game_id' => $game->id,
+            'achievements_unlocked' => 3,
+            'achievements_unlocked_hardcore' => 3,
+        ]);
+
+        // Act
+        $response = $this->get(route('event.show', $event));
+
+        // Assert
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->where('numMasters', 1)
             ->etc()
         );
     }

@@ -45,12 +45,13 @@ class BuildTicketInboxPagePropsAction
         }
 
         $signalsForTickets = $this->resolveTicketSignalsForViewer($uniqueTickets, $viewer);
+        $attachmentKindsForTickets = $this->resolveTicketAttachmentKindsForViewer($uniqueTickets, $viewer);
 
         $sections = array_map(
             fn (TicketInboxSectionKind $kind) => new TicketInboxSectionData(
                 kind: $kind,
                 count: $sectionCounts[$kind->value],
-                tickets: $this->resolveTicketListEntries($sectionTickets[$kind->value], $signalsForTickets),
+                tickets: $this->resolveTicketListEntries($sectionTickets[$kind->value], $signalsForTickets, $attachmentKindsForTickets),
             ),
             TicketInboxSectionKind::cases(),
         );
@@ -62,7 +63,7 @@ class BuildTicketInboxPagePropsAction
 
         return new TicketInboxPagePropsData(
             attentionCount: $attentionCount,
-            can: UserPermissionsData::fromUser($viewer)->include('viewTriageSignals'),
+            can: UserPermissionsData::fromUser($viewer)->include('viewTriageSignals', 'viewAnyAttachments'),
             sectionLimit: self::SECTION_LIMIT,
             sections: $sections,
             user: UserData::fromUser($target),

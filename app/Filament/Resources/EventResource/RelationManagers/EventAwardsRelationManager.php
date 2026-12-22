@@ -8,7 +8,9 @@ use App\Filament\Actions\ApplyUploadedImageToDataAction;
 use App\Filament\Enums\ImageUploadType;
 use App\Models\Event;
 use App\Models\EventAward;
+use App\Models\PlayerGame;
 use App\Models\User;
+use App\Platform\Jobs\UpdatePlayerGameMetricsJob;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
@@ -111,6 +113,8 @@ class EventAwardsRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
+        $previousPoints = null;
+
         return $table
             ->recordTitleAttribute('label')
             ->columns([
@@ -145,6 +149,29 @@ class EventAwardsRelationManager extends RelationManager
                             $this->processUploadedImage($data, $record);
 
                             return $data;
+                        })
+                        ->before(function (EventAward $record) use (&$previousPoints): void {
+                            $previousPoints = $record->points_required;
+                        })
+                        ->after(function (EventAward $record) use (&$previousPoints): void {
+                            if ($record->wasChanged('points_required')) {
+                                // if the requirement for a tier dropped, we may need to retroactively award some badges
+                                if ($previousPoints > $record->points_required) {
+                                    /** @var Event $event */
+                                    $event = $this->getOwnerRecord();
+
+                                    $affectedUserIds = PlayerGame::query()
+                                        ->where('game_id', $event->legacy_game_id)
+                                        ->where('points_hardcore', '>=', $record->points_required)
+                                        ->where('points_hardcore', '<', $previousPoints)
+                                        ->select(['user_id'])
+                                        ->pluck('user_id');
+                                    foreach ($affectedUserIds as $userId) {
+                                        dispatch(new UpdatePlayerGameMetricsJob($userId, $event->legacy_game_id, shouldRecalculateAchievementUnlockCounts: false))
+                                            ->onQueue('player-game-metrics-batch');
+                                    }
+                                }
+                            }
                         }),
                 ]),
             ]);

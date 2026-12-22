@@ -21,12 +21,12 @@ class LoadGameTopAchieversAction
      * mastery, for a given game.
      *
      * @param Game $game the target game to load top players for
-     * @return array{int, Collection<int, GameTopAchieverData>, int} array with number of masters, collection of top players, and number of completions
+     * @return array{int, Collection<int, GameTopAchieverData>} array with number of masters and collection of top players
      */
     public function execute(Game $game): array
     {
         $this->gameTopAchieversService->initialize($game);
-        [$numMasters, $rawTopAchievers, $numCompletions] =
+        [$numMasters, $rawTopAchievers] =
             $this->gameTopAchieversService->getTopAchieversComponentData();
 
         /** @var array<int, array<string, mixed>> $rawTopAchievers */
@@ -35,6 +35,6 @@ class LoadGameTopAchieversAction
                 return GameTopAchieverData::fromTopAchiever($topAchiever);
             });
 
-        return [$numMasters, $topAchievers, $numCompletions];
+        return [$numMasters, $topAchievers];
     }
 }

@@ -231,6 +231,24 @@ class UpdatePlayerGameMetricsActionTest extends TestCase
         $this->assertEquals(1905, $playerAchievementSet->points_weighted);
     }
 
+    public function testMasteringGameWithTooFewAchievementsForBadgeUpdatesStoredMasteryCount(): void
+    {
+        $user = User::factory()->create();
+        $game = $this->seedGame(withHash: false);
+
+        Achievement::factory()->promoted()->count(3)->create(['game_id' => $game->id, 'points' => 5]);
+        (new UpdateGameMetricsAction())->execute($game);
+
+        foreach ($game->achievements()->promoted()->get() as $achievement) {
+            $this->addHardcoreUnlock($user, $achievement);
+        }
+
+        (new UpdatePlayerGameMetricsAction())->execute(PlayerGame::first());
+
+        $achievementSet = $game->achievementSets()->where('type', AchievementSetType::Core)->first();
+        $this->assertEquals(1, $achievementSet->times_completed_hardcore);
+    }
+
     public function testDoesNotCreatePlayerAchievementSetForUntouchedSubset(): void
     {
         Carbon::setTestNow(Carbon::now()->startOfSecond());

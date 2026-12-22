@@ -72,6 +72,7 @@ class UserPermissionsData extends Data
         public Lazy|bool $updateMotto,
         public Lazy|bool $viewAchievementLogic,
         public Lazy|bool $viewAnyAchievementSetClaim,
+        public Lazy|bool $viewAnyAttachments,
         public Lazy|bool $viewAnyOAuthClients,
         public Lazy|bool $viewDeveloperInterest,
         public Lazy|bool $viewTriageSignals,
@@ -184,6 +185,7 @@ class UserPermissionsData extends Data
                 : false
             ),
             viewAnyAchievementSetClaim: Lazy::create(fn () => $user ? $user->can('viewAny', AchievementSetClaim::class) : false),
+            viewAnyAttachments: Lazy::create(fn () => $user ? $user->can('viewAnyAttachments', Ticket::class) : false),
             viewAnyOAuthClients: Lazy::create(fn () => $user ? $user->can('viewAny', OAuthClient::class) : false),
             viewDeveloperInterest: Lazy::create(fn () => $user && $game
                 ? $user->can('viewDeveloperInterest', $game)

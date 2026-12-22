@@ -60,6 +60,11 @@ class TicketPolicy
         return true;
     }
 
+    public function viewAnyAttachments(User $user): bool
+    {
+        return config('feature.ticket_attachments') && $this->hasFullAttachmentAccessRole($user);
+    }
+
     public function viewComments(?User $user, Ticket $ticket): bool
     {
         return $this->view($user, $ticket);
@@ -177,11 +182,7 @@ class TicketPolicy
             return true;
         }
 
-        return $user->hasAnyRole([
-            Role::DEVELOPER,
-            Role::DEVELOPER_JUNIOR,
-            Role::TICKET_MANAGER,
-        ]);
+        return $this->hasFullAttachmentAccessRole($user);
     }
 
     public function update(User $user, Ticket $ticket): bool
@@ -296,6 +297,15 @@ class TicketPolicy
             $ticket->assignee_id === $user->id
             && $ticket->state->isOpen()
             && $ticket->isClaimed();
+    }
+
+    private function hasFullAttachmentAccessRole(User $user): bool
+    {
+        return $user->hasAnyRole([
+            Role::DEVELOPER,
+            Role::DEVELOPER_JUNIOR,
+            Role::TICKET_MANAGER,
+        ]);
     }
 
     private function hasUserUploadedToTicket(User $user, Ticket $ticket): bool

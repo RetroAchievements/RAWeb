@@ -36,7 +36,9 @@ export function useChangeEmailAddressForm(props: {
   const mutation = useChangeEmailAddressMutation();
 
   const onSubmit = (formValues: FormValues) => {
-    const confirmationMessage = auth?.user.roles.length
+    const hasRevocableRoles = auth?.user.roles.some((role) => role !== 'supporter');
+
+    const confirmationMessage = hasRevocableRoles
       ? t(
           'Changing your email address will revoke your privileges and you will need to have them restored by staff. Are you sure you want to do this?',
         )
