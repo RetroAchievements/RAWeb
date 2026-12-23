@@ -64,6 +64,7 @@ export const DescriptionField: FC = () => {
               <TextareaAutosize
                 aria-labelledby={`${labelId} ${questionId}`}
                 minRows={5}
+                rows={5}
                 maxLength={2000}
                 className={cn(baseTextareaClassNames, 'w-full')}
                 {...field}
