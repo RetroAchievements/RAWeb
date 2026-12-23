@@ -103,7 +103,7 @@ export const CreateAchievementTicketForm: FC = () => {
         </div>
       ) : null}
 
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="md:max-w-4xl">
         <div className="flex flex-col gap-7 md:gap-4">
           <p className="text-neutral-300 light:text-neutral-700">
             {t(

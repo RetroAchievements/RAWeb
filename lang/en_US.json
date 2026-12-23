@@ -1,5 +1,4 @@
 {
-    "<1>Be very descriptive</1> about what you were doing when the problem happened. Mention if you were using any <2>non-default settings, a non-English language, in-game cheats, glitches</2> or were otherwise playing in some unusual way. If possible, include a <3>link to a save state or save game</3> to help us reproduce the issue.": "<1>Be very descriptive</1> about what you were doing when the problem happened. Mention if you were using any <2>non-default settings, a non-English language, in-game cheats, glitches</2> or were otherwise playing in some unusual way. If possible, include a <3>link to a save state or save game</3> to help us reproduce the issue.",
     "<1>Send a message to {{team}}</1> for:": "<1>Send a message to {{team}}</1> for:",
     "<1>Send a message to DevQuest</1> for submissions, questions, ideas, or reporting issues related to <2>DevQuest</2>.": "<1>Send a message to DevQuest</1> for submissions, questions, ideas, or reporting issues related to <2>DevQuest</2>.",
     "<1>Send a message to RACheats</1> if you believe someone is in violation of our <2>Global Leaderboard and Achievement Hunting Rules</2>.": "<1>Send a message to RACheats</1> if you believe someone is in violation of our <2>Global Leaderboard and Achievement Hunting Rules</2>.",
@@ -41,7 +40,6 @@
     "Ascending (A - Z)": "Ascending (A - Z)",
     "Automatically opt in to game sets": "Automatically opt in to game sets",
     "Avatar": "Avatar",
-    "Be as descriptive as possible. Give exact steps to reproduce the issue. Consider linking to a save state.": "Be as descriptive as possible. Give exact steps to reproduce the issue. Consider linking to a save state.",
     "Beat %": "Beat %",
     "Mastery %": "Mastery %",
     "Beaten": "Beaten",
@@ -108,7 +106,7 @@
     "Deleted!": "Deleted!",
     "Deleting...": "Deleting...",
     "Descending (Z - A)": "Descending (Z - A)",
-    "Description": "Description",
+    "Details": "Details",
     "Details on how the hash is generated for each system can be found <1>here</1>.": "Details on how the hash is generated for each system can be found <1>here</1>.",
     "Dev": "Dev",
     "DevQuest": "DevQuest",
@@ -234,7 +232,6 @@
     "Playable": "Playable",
     "Players": "Players",
     "Please be more detailed in your description.": "Please be more detailed in your description.",
-    "Please be more specific with your issue—such as by adding specific reproduction steps or what you did before encountering it—instead of simply stating that it didn't work. The more specific, the better.": "Please be more specific with your issue—such as by adding specific reproduction steps or what you did before encountering it—instead of simply stating that it didn't work. The more specific, the better.",
     "Please do not create a ticket for this issue.": "Please do not create a ticket for this issue.",
     "Please do not open tickets for network issues. See <1>here</1> for instructions on how to request a manual unlock.": "Please do not open tickets for network issues. See <1>here</1> for instructions on how to request a manual unlock.",
     "Please include as much evidence as possible to support your claim. This could include screenshots, videos, links to suspicious profiles, or any other relevant information that demonstrates the alleged violation. Describe each piece of evidence in detail, explaining why it suggests a violation of the rules. The more comprehensive and clear your submission, the more efficiently we can evaluate and address the issue.": "Please include as much evidence as possible to support your claim. This could include screenshots, videos, links to suspicious profiles, or any other relevant information that demonstrates the alleged violation. Describe each piece of evidence in detail, explaining why it suggests a violation of the rules. The more comprehensive and clear your submission, the more efficiently we can evaluate and address the issue.",
@@ -1936,5 +1933,9 @@
     "Unknown emulator": "Unknown emulator",
     "Delete {{fileName}}": "Delete {{fileName}}",
     "Last played on {{emulator}}": "Last played on {{emulator}}",
-    "Save States": "Save States"
+    "Save States": "Save States",
+    "What did you do to meet this requirement?": "What did you do to meet this requirement?",
+    "What were you doing when it unlocked?": "What were you doing when it unlocked?",
+    "Say what you did, where you were in the game, and what you saw.": "Say what you did, where you were in the game, and what you saw.",
+    "Optional. This helps a developer debug the issue faster.": "Optional. This helps a developer debug the issue faster."
 }

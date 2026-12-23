@@ -39,7 +39,7 @@ async function fillOutAndSubmitTicketForm(
   await userEvent.click(screen.getByRole('combobox', { name: /supported game hash/i }));
   await userEvent.click(screen.getByRole('option', { name: /hash a/i }));
 
-  await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
+  await userEvent.click(screen.getByRole('textbox', { name: /details/i }));
   await userEvent.paste(description);
 
   if (filesToAttach.length) {
@@ -845,7 +845,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     await userEvent.click(screen.getByRole('combobox', { name: /issue/i }));
     await userEvent.click(screen.getByRole('option', { name: /did not trigger/i }));
     await userEvent.click(screen.getByRole('radio', { name: /snes9x/i }));
-    await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
+    await userEvent.click(screen.getByRole('textbox', { name: /details/i }));
     await userEvent.paste('I collected every star in the level and it never unlocked.');
     await userEvent.click(screen.getByRole('button', { name: /submit/i }));
 
@@ -899,7 +899,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     await userEvent.click(screen.getByRole('combobox', { name: /issue/i }));
     await userEvent.click(screen.getByRole('option', { name: /did not trigger/i }));
     await userEvent.click(screen.getByRole('radio', { name: /none of these/i }));
-    await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
+    await userEvent.click(screen.getByRole('textbox', { name: /details/i }));
     await userEvent.paste('I played this on my handheld, which was offline the whole time.');
     await userEvent.click(screen.getByRole('button', { name: /submit/i }));
 
@@ -944,7 +944,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     await userEvent.click(screen.getByRole('combobox', { name: /supported game hash/i }));
     await userEvent.click(screen.getByRole('option', { name: /hash a/i }));
 
-    await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
+    await userEvent.click(screen.getByRole('textbox', { name: /details/i }));
     await userEvent.paste('The achievement did not unlock after I beat the first boss.');
 
     await userEvent.click(screen.getByRole('button', { name: /submit/i }));
@@ -985,7 +985,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     await userEvent.click(screen.getByRole('combobox', { name: /emulator/i }));
     await userEvent.click(screen.getByRole('option', { name: /retroarch/i }));
 
-    await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
+    await userEvent.click(screen.getByRole('textbox', { name: /details/i }));
     await userEvent.paste('The achievement did not unlock after I beat the first boss.');
 
     await userEvent.click(screen.getByRole('button', { name: /submit/i }));
@@ -1025,7 +1025,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
 
     // ACT
     await userEvent.type(
-      screen.getByRole('textbox', { name: /description/i }),
+      screen.getByRole('textbox', { name: /details/i }),
       'network dropped midway',
     );
 
@@ -1186,7 +1186,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     // ACT
     await userEvent.click(screen.getByRole('combobox', { name: /issue/i }));
     await userEvent.click(screen.getByRole('option', { name: /triggered at the wrong time/i }));
-    await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
+    await userEvent.click(screen.getByRole('textbox', { name: /details/i }));
     await userEvent.paste('The achievement unlocked before I finished the first journey.');
     await userEvent.click(screen.getByRole('button', { name: /submit/i }));
 
@@ -1261,7 +1261,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     await userEvent.click(screen.getByRole('combobox', { name: /supported game hash/i }));
     await userEvent.click(screen.getByRole('option', { name: /hash a/i }));
 
-    await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
+    await userEvent.click(screen.getByRole('textbox', { name: /details/i }));
     await userEvent.paste(
       'Something is very wrong with this achievement. I tried many things and it just wont unlock. Help.',
     );
@@ -1436,63 +1436,6 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     expect(screen.queryByText(/reload the game and try again/i)).not.toBeInTheDocument();
   });
 
-  it('given the user enters some unhelpful text, displays a warning and does not allow the user to submit the form', async () => {
-    // ARRANGE
-    const postSpy = vi.spyOn(axios, 'post').mockResolvedValueOnce({ data: { ticketId: 123 } });
-
-    const achievement = createAchievement();
-    const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];
-    const emulators = [
-      createEmulator({ name: 'Bizhawk' }),
-      createEmulator({ name: 'RALibRetro' }),
-      createEmulator({ name: 'RetroArch' }),
-    ];
-
-    render<App.Platform.Data.CreateAchievementTicketPageProps>(
-      <CreateAchievementTicketMainRoot />,
-      {
-        pageProps: {
-          achievement,
-          emulators,
-          gameHashes,
-          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
-          sessions: [],
-          attachmentRules: createAttachmentRules(),
-          can: {},
-          rapFileEmulatorIds: [],
-          savSaveStateAttachmentRules: createAttachmentRules(),
-          savSaveStateEmulatorIds: [],
-          ziggy: createZiggyProps({ query: {} }),
-        },
-      },
-    );
-
-    // ACT
-    await userEvent.click(screen.getByRole('combobox', { name: /issue/i }));
-    await userEvent.click(screen.getByRole('option', { name: /did not trigger/i }));
-
-    await userEvent.click(screen.getByRole('combobox', { name: /emulator/i }));
-    await userEvent.click(screen.getByRole('option', { name: /retroarch/i }));
-
-    await userEvent.type(screen.getByRole('textbox', { name: /emulator core/i }), 'gambatte');
-
-    await userEvent.click(screen.getByRole('radio', { name: /casual/i }));
-
-    await userEvent.click(screen.getByRole('combobox', { name: /supported game hash/i }));
-    await userEvent.click(screen.getByRole('option', { name: /hash a/i }));
-
-    await userEvent.type(screen.getByRole('textbox', { name: /description/i }), "doesn't work"); // !!
-
-    await userEvent.click(screen.getByRole('button', { name: /submit/i }));
-
-    // ASSERT
-    await waitFor(() => {
-      expect(screen.getByText(/please be more specific with your issue/i)).toBeVisible();
-    });
-
-    expect(postSpy).not.toHaveBeenCalled();
-  });
-
   it('given the user starts writing about network issues, displays a warning', async () => {
     // ARRANGE
     const achievement = createAchievement();
@@ -1523,7 +1466,7 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     );
 
     // ACT
-    await userEvent.type(screen.getByRole('textbox', { name: /description/i }), 'manual unlock');
+    await userEvent.type(screen.getByRole('textbox', { name: /details/i }), 'manual unlock');
 
     // ASSERT
     await waitFor(() => {
@@ -1533,46 +1476,6 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     const linkEl = screen.getByRole('link', { name: 'here' });
     expect(linkEl).toBeVisible();
     expect(linkEl).toHaveAttribute('href', expect.stringContaining('docs.retroachievements.org'));
-  });
-
-  it('given the user writes a description "doesn\'t work", displays a warning on attempted submit', async () => {
-    // ARRANGE
-    const achievement = createAchievement();
-    const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];
-    const emulators = [
-      createEmulator({ name: 'Bizhawk' }),
-      createEmulator({ name: 'RALibRetro' }),
-      createEmulator({ name: 'RetroArch' }),
-    ];
-
-    render<App.Platform.Data.CreateAchievementTicketPageProps>(
-      <CreateAchievementTicketMainRoot />,
-      {
-        pageProps: {
-          achievement,
-          emulators,
-          gameHashes,
-          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
-          sessions: [],
-          attachmentRules: createAttachmentRules(),
-          can: {},
-          rapFileEmulatorIds: [],
-          savSaveStateAttachmentRules: createAttachmentRules(),
-          savSaveStateEmulatorIds: [],
-          ziggy: createZiggyProps({ query: {} }),
-        },
-      },
-    );
-
-    // ACT
-    await userEvent.type(screen.getByRole('textbox', { name: /description/i }), "doesn't work");
-
-    await userEvent.click(screen.getByRole('button', { name: /submit/i }));
-
-    // ASSERT
-    await waitFor(() => {
-      expect(screen.getByText(/please be more specific/i)).toBeVisible();
-    });
   });
 
   it('given the user writes a description that is too small, pops validation on submit', async () => {
@@ -1605,18 +1508,18 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     );
 
     // ACT
-    await userEvent.type(screen.getByRole('textbox', { name: /description/i }), 'foo');
+    await userEvent.type(screen.getByRole('textbox', { name: /details/i }), 'foo');
     await userEvent.click(screen.getByRole('button', { name: /submit/i }));
 
     // ASSERT
     await waitFor(() => {
-      expect(screen.getByText(/please be more specific/i)).toBeVisible();
+      expect(screen.getByText(/please be more detailed/i)).toBeVisible();
     });
   });
 
-  it('given the user writes a perfectly valid description with the phrase "not trigger", does not pop validation on submit', async () => {
+  it('given the user reports a missing trigger, shows the requirement and asks how they met the requirement', async () => {
     // ARRANGE
-    const achievement = createAchievement();
+    const achievement = createAchievement({ description: 'Catch all 26 types of Unown.' });
     const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];
     const emulators = [
       createEmulator({ name: 'Bizhawk' }),
@@ -1644,31 +1547,55 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     );
 
     // ACT
-    await userEvent.click(screen.getByRole('textbox', { name: /description/i }));
-    await userEvent.paste(
-      `
-        Steps to reproduce:
-        Played as Waluigi in Party Mode on Shy Guy's board, 10 turns, 3 easy CPUs (Mario, Luigi and Peach) and
-        handicap of 1 star to each CPU. Mario and Peach collected 1 star each, I stayed at 0 stars all game.
-        During the last 5 turns, the challenge marker correctly appeared. When the board finished,
-        I won by getting the minigame and coin stars. No one got the happening space star.
-        The achievement did not trigger, but the marker continued to be displayed through the display
-        results screen, all the way until the game booted me back to the mode selection screen. Once I
-        selected Party Mode again, the icon disappeared.
-        As extra information, before encountering this issue, I started this playing session by playing
-        some minigames in the Extra Room. I tried Doors of Doom and Bob-omb X-ing, then won the Volleyball
-        Battle Mode. After that, I went straight into Party Mode to attempt this achievement.
-
-        Other than the handicap, default settings were used (no teams, 10 turns, all minigames, bonus on).
-        `,
-    );
-
-    await userEvent.click(screen.getByRole('button', { name: /submit/i }));
+    await userEvent.click(screen.getByRole('combobox', { name: /issue/i }));
+    await userEvent.click(screen.getByRole('option', { name: /did not trigger/i }));
 
     // ASSERT
-    await waitFor(() => {
-      expect(screen.queryByText(/please be more specific/i)).not.toBeInTheDocument();
-    });
+    expect(
+      screen.getByRole('textbox', {
+        name: /what did you do to meet this requirement\? catch all 26 types of unown/i,
+      }),
+    ).toBeVisible();
+  });
+
+  it('given the user reports a trigger at the wrong time, asks what they were doing and does not show the requirement', async () => {
+    // ARRANGE
+    const achievement = createAchievement({ description: 'Catch all 26 types of Unown.' });
+    const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];
+    const emulators = [
+      createEmulator({ name: 'Bizhawk' }),
+      createEmulator({ name: 'RALibRetro' }),
+      createEmulator({ name: 'RetroArch' }),
+    ];
+
+    render<App.Platform.Data.CreateAchievementTicketPageProps>(
+      <CreateAchievementTicketMainRoot />,
+      {
+        pageProps: {
+          achievement,
+          emulators,
+          gameHashes,
+          auth: { user: createAuthenticatedUser({ points: 500, pointsSoftcore: 0 }) },
+          sessions: [],
+          attachmentRules: createAttachmentRules(),
+          can: {},
+          rapFileEmulatorIds: [],
+          savSaveStateAttachmentRules: createAttachmentRules(),
+          savSaveStateEmulatorIds: [],
+          ziggy: createZiggyProps({ query: {} }),
+        },
+      },
+    );
+
+    // ACT
+    await userEvent.click(screen.getByRole('combobox', { name: /issue/i }));
+    await userEvent.click(screen.getByRole('option', { name: /triggered at the wrong time/i }));
+
+    // ASSERT
+    expect(
+      screen.getByRole('textbox', { name: /what were you doing when it unlocked/i }),
+    ).toBeVisible();
+    expect(screen.queryByText(/catch all 26 types of unown/i)).not.toBeInTheDocument();
   });
 
   it('displays a disclaimer stating that ticket creation does not unlock achievements on profiles', () => {

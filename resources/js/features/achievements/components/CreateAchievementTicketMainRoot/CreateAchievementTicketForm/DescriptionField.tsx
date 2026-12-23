@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import { type FC, useId } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import TextareaAutosize from 'react-textarea-autosize';
@@ -12,22 +12,30 @@ import {
   BaseFormMessage,
 } from '@/common/components/+vendor/BaseForm';
 import { baseTextareaClassNames } from '@/common/components/+vendor/BaseTextarea';
+import { usePageProps } from '@/common/hooks/usePageProps';
 import { cn } from '@/common/utils/cn';
 
 import type { CreateAchievementTicketFormValues } from './useCreateAchievementTicketForm';
 
 export const DescriptionField: FC = () => {
+  const { achievement } = usePageProps<App.Platform.Data.CreateAchievementTicketPageProps>();
   const { t } = useTranslation();
 
   const form = useFormContext<CreateAchievementTicketFormValues>();
+  const [issue, description] = useWatch({
+    name: ['issue', 'description'],
+    control: form.control,
+  });
 
-  const description = useWatch({ name: 'description', control: form.control });
+  const shouldShowNetworkWarning = /(manual\s+unlock|internet)/i.test(description);
 
-  const showTriggerWarning =
-    (description.length < 25 && /(n'?t|not?).*(work|trigger)/gi.test(description)) ||
-    form.formState.errors.description?.type === 'too_small';
+  const labelId = useId();
+  const questionId = useId();
 
-  const showNetworkWarning = /(manual\s+unlock|internet)/gi.test(description);
+  const issueQuestions: Partial<Record<CreateAchievementTicketFormValues['issue'], string>> = {
+    DidNotTrigger: t('What did you do to meet this requirement?'),
+    TriggeredAtWrongTime: t('What were you doing when it unlocked?'),
+  };
 
   return (
     <BaseFormField
@@ -35,18 +43,27 @@ export const DescriptionField: FC = () => {
       name="description"
       render={({ field }) => (
         <BaseFormItem className="flex w-full flex-col gap-1 sm:flex-row sm:items-center">
-          <BaseFormLabel className="text-menu-link sm:mt-3.25 sm:min-w-36 sm:self-start">
-            {t('Description')}
+          <BaseFormLabel id={labelId} className="text-menu-link sm:mt-1 sm:min-w-36 sm:self-start">
+            {t('Details')}
           </BaseFormLabel>
 
           <div className="flex w-full flex-col gap-1">
+            <div id={questionId} className="mb-1 leading-5">
+              <p className="text-neutral-300 light:text-neutral-950">
+                {issueQuestions[issue] ?? t('What happened?')}
+              </p>
+
+              {issue === 'DidNotTrigger' ? (
+                <p className="wrap-anywhere text-neutral-400 light:text-neutral-600">
+                  {achievement.description}
+                </p>
+              ) : null}
+            </div>
+
             <BaseFormControl>
               <TextareaAutosize
-                placeholder={t(
-                  'Be as descriptive as possible. Give exact steps to reproduce the issue. Consider linking to a save state.',
-                )}
-                minRows={10}
-                rows={10}
+                aria-labelledby={`${labelId} ${questionId}`}
+                minRows={5}
                 maxLength={2000}
                 className={cn(baseTextareaClassNames, 'w-full')}
                 {...field}
@@ -54,24 +71,11 @@ export const DescriptionField: FC = () => {
             </BaseFormControl>
 
             <BaseFormDescription className="text-neutral-400 light:text-neutral-600">
-              <Trans
-                i18nKey="<1>Be very descriptive</1> about what you were doing when the problem happened. Mention if you were using any <2>non-default settings, a non-English language, in-game cheats, glitches</2> or were otherwise playing in some unusual way. If possible, include a <3>link to a save state or save game</3> to help us reproduce the issue."
-                components={{
-                  1: <span className="text-neutral-300 light:text-neutral-950" />,
-                  2: <span className="text-neutral-300 light:text-neutral-950" />,
-                  3: <span className="text-neutral-300 light:text-neutral-950" />,
-                }}
-              />
+              {t('Say what you did, where you were in the game, and what you saw.')}
             </BaseFormDescription>
 
-            <BaseFormMessage className="mt-2">
-              {showTriggerWarning
-                ? t(
-                    "Please be more specific with your issue—such as by adding specific reproduction steps or what you did before encountering it—instead of simply stating that it didn't work. The more specific, the better.",
-                  )
-                : null}
-
-              {showNetworkWarning ? (
+            <BaseFormMessage>
+              {shouldShowNetworkWarning ? (
                 <Trans
                   i18nKey="Please do not open tickets for network issues. See <1>here</1> for instructions on how to request a manual unlock."
                   components={{

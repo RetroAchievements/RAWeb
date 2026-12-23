@@ -80,7 +80,7 @@ export const PlayerSessionField: FC = () => {
               <BaseRadioGroup
                 value={field.value ? String(field.value) : noSessionValue}
                 onValueChange={handleValueChange}
-                className="gap-1 sm:-mx-3"
+                className="gap-1"
               >
                 {sessions.map((session) => (
                   <BaseLabel

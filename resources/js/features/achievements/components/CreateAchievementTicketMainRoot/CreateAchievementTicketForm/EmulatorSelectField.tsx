@@ -58,7 +58,7 @@ export const EmulatorSelectField: FC<EmulatorSelectFieldProps> = ({ isDisabled }
                 onValueChange={field.onChange}
                 value={field.value ?? ''}
               >
-                <BaseSelectTrigger id="emulator-select" className="sm:w-full md:w-96">
+                <BaseSelectTrigger id="emulator-select">
                   <BaseSelectValue placeholder={t('Select an emulator')} />
                 </BaseSelectTrigger>
 
