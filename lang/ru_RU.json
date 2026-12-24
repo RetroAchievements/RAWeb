@@ -1650,7 +1650,7 @@
     "Approve": "Одобрено",
     "Request information": "Запросить информацию",
     "Stop waiting for the reporter": "Stop waiting for the reporter",
-    "Close as a mistaken report?": "Закрыть как отчет об ошибке?",
+    "Close as a mistaken report?": "Закрыть как ошибочную заявку?",
     "If the player gave steps to reproduce the problem, try to reproduce it before you close the ticket.": "Если игрок описал шаги для воспроизведения проблемы, попробуйте воспроизвести её, прежде чем закрывать тикет.",
     "Close ticket": "Закрыть тикет",
     "Unable to debug (no toolkit support)": "Unable to debug (no toolkit support)",
