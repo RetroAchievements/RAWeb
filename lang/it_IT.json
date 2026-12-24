@@ -1763,7 +1763,7 @@
     "Unrecognized emulator": "Emulatore non riconosciuto",
     "Last played {{timeAgo}}": "Giocato l'ultima volta {{timeAgo}}",
     "Save state": "Stato di salvataggio",
-    "Battery save": "Risparmio batteria",
+    "Battery save": "Salvataggio su batteria",
     "Archive": "Archivio",
     "Save states ({{val, number}})": "Stati di salvataggio ({{val, number}})",
     "Each file can be up to {{size}}.": "Ogni file può essere grande al massimo {{size}}.",
