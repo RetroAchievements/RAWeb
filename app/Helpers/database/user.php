@@ -233,7 +233,7 @@ function GetDeveloperStatsFull(int $count, int $offset = 0, int $sortBy = 0, int
     if ($sortBy == 3) { // OpenTickets DESC
         $query = "SELECT ua.id, SUM(!ISNULL(tick.id)) AS OpenTickets
                   FROM users ua
-                  LEFT JOIN tickets tick ON tick.assignee_id = ua.id AND tick.deleted_at IS NULL AND tick.state IN ('" . TicketState::Open->value . "','" . TicketState::Request->value . "')
+                  LEFT JOIN tickets tick ON tick.assignee_id = ua.id AND tick.kind = 'logic' AND tick.deleted_at IS NULL AND tick.state IN ('" . TicketState::Open->value . "','" . TicketState::Request->value . "')
                   WHERE $stateCond
                   GROUP BY ua.id
                   ORDER BY OpenTickets DESC, ua.display_name";
@@ -241,7 +241,7 @@ function GetDeveloperStatsFull(int $count, int $offset = 0, int $sortBy = 0, int
     } elseif ($sortBy == 4) { // TicketsResolvedForOthers DESC
         $query = "SELECT ua.id, SUM(!ISNULL(ach.id)) as total
                   FROM users as ua
-                  LEFT JOIN tickets tick ON tick.resolver_id = ua.id AND tick.state = '" . TicketState::Resolved->value . "' AND tick.resolver_id != tick.reporter_id AND tick.ticketable_type = '" . TicketableType::Achievement->value . "'
+                  LEFT JOIN tickets tick ON tick.resolver_id = ua.id AND tick.kind = 'logic' AND tick.state = '" . TicketState::Resolved->value . "' AND tick.resolver_id != tick.reporter_id AND tick.ticketable_type = '" . TicketableType::Achievement->value . "'
                   LEFT JOIN achievement_maintainers maint ON maint.achievement_id = tick.ticketable_id AND maint.effective_from <= tick.created_at AND (maint.effective_until IS NULL OR maint.effective_until > tick.created_at)
                   LEFT JOIN achievements as ach ON ach.id = tick.ticketable_id AND ach.is_promoted = 1 AND NOT (COALESCE(maint.user_id, ach.user_id) <=> ua.id)
                   WHERE $stateCond
@@ -289,6 +289,7 @@ function GetDeveloperStatsFull(int $count, int $offset = 0, int $sortBy = 0, int
     $query = "SELECT tick.assignee_id as id, COUNT(*) AS OpenTickets
               FROM tickets tick
               WHERE tick.assignee_id IN ($devList)
+              AND tick.kind = 'logic'
               AND tick.deleted_at IS NULL
               AND tick.state IN ('" . TicketState::Open->value . "','" . TicketState::Request->value . "')
               GROUP BY tick.assignee_id";
@@ -301,7 +302,8 @@ function GetDeveloperStatsFull(int $count, int $offset = 0, int $sortBy = 0, int
               FROM tickets AS tick
               INNER JOIN achievements as ach ON ach.id = tick.ticketable_id
               LEFT JOIN achievement_maintainers maint ON maint.achievement_id = ach.id AND maint.effective_from <= tick.created_at AND (maint.effective_until IS NULL OR maint.effective_until > tick.created_at)
-              WHERE tick.ticketable_type = '" . TicketableType::Achievement->value . "'
+              WHERE tick.kind = 'logic'
+              AND tick.ticketable_type = '" . TicketableType::Achievement->value . "'
               AND tick.resolver_id != tick.reporter_id
               AND NOT (COALESCE(maint.user_id, ach.user_id) <=> tick.resolver_id)
               AND ach.is_promoted = 1
