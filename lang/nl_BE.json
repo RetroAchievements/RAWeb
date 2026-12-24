@@ -1166,7 +1166,7 @@
     "Enter the code shown in the app you want to connect to RetroAchievements.": "Voer de code in die getoond wordt in de app die je wilt verbinden met RetroAchievements.",
     "Incorrect code.": "Onjuiste code.",
     "{{clientName}} wants to access your account": "{{clientName}} wil toegang tot je account",
-    "This will let it:": "Hiermee kun je:",
+    "This will let it:": "Hiermee kan de app:",
     "Access your profile information": "Toegang tot je profielgegevens",
     "Make API calls on your behalf": "API-aanroepen namens jou uitvoeren",
     "Currently signed in as": "Momenteel aangemeld als",
