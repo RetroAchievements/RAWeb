@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Platform\Requests;
 
 use App\Community\Enums\TicketAction;
+use App\Community\Enums\TicketKind;
 use App\Community\Requests\StoreCommentRequest;
 use App\Models\Ticket;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,7 +29,7 @@ class UpdateTicketStateRequest extends FormRequest
                 'nullable',
                 'required_if:action,' . TicketAction::CoveredByAnotherTicket->value,
                 'integer',
-                Rule::exists('tickets', 'id')->whereNull('deleted_at'),
+                Rule::exists('tickets', 'id')->where('kind', TicketKind::Logic->value)->whereNull('deleted_at'),
                 Rule::notIn([$ticket->id]),
             ],
         ];

@@ -1,5 +1,6 @@
 <?php
 
+use App\Community\Enums\TicketKind;
 use App\Community\Enums\TicketState;
 use App\Models\Ticket;
 use App\Models\User;
@@ -17,6 +18,7 @@ function getTicket(int $ticketID): ?array
         ->leftJoin('users as ua2', 'ua2.id', '=', 'tick.resolver_id')
         ->leftJoin('users as ua3', 'ua3.id', '=', 'tick.assignee_id')
         ->where('tick.id', $ticketID)
+        ->where('tick.kind', TicketKind::Logic->value)
         ->where('tick.ticketable_type', 'achievement')
         ->selectRaw(
             'tick.id AS ID, tick.ticketable_id AS AchievementID, ach.title AS AchievementTitle, ach.description AS AchievementDesc, ach.type AS AchievementType, ach.points AS Points, ach.image_name AS BadgeName,
@@ -51,6 +53,7 @@ function gamesSortedByOpenTickets(int $count): array
         ->leftJoin('games as gd', 'gd.id', '=', 'ach.game_id')
         ->leftJoin('systems as s', 's.id', '=', 'gd.system_id')
         ->whereIn('tick.state', [TicketState::Open->value, TicketState::Request->value])
+        ->where('tick.kind', TicketKind::Logic->value)
         ->where('tick.ticketable_type', 'achievement')
         ->where('ach.is_promoted', 1)
         ->groupBy('gd.id')
@@ -71,6 +74,7 @@ function getTicketsForUser(User $user): array
         ->join('achievements as ach', 'ach.id', '=', 't.ticketable_id')
         ->tap(fn (Builder $query) => leftJoinMaintainerAtTicketCreation($query))
         ->whereRaw('COALESCE(maint.user_id, ach.user_id) = ?', [$user->id])
+        ->where('t.kind', TicketKind::Logic->value)
         ->where('t.ticketable_type', 'achievement')
         ->where('ach.is_promoted', 1)
         ->whereNull('t.deleted_at')
@@ -94,6 +98,7 @@ function getUserGameWithMostTickets(User $user): ?array
         ->leftJoin('systems as s', 's.id', '=', 'gd.system_id')
         ->tap(fn (Builder $query) => leftJoinMaintainerAtTicketCreation($query))
         ->whereRaw('COALESCE(maint.user_id, ach.user_id) = ?', [$user->id])
+        ->where('t.kind', TicketKind::Logic->value)
         ->where('t.ticketable_type', 'achievement')
         ->where('ach.is_promoted', 1)
         ->where('t.state', '!=', TicketState::Closed->value)
@@ -116,6 +121,7 @@ function getUserAchievementWithMostTickets(User $user): ?array
         ->leftJoin('systems as s', 's.id', '=', 'gd.system_id')
         ->tap(fn (Builder $query) => leftJoinMaintainerAtTicketCreation($query))
         ->whereRaw('COALESCE(maint.user_id, ach.user_id) = ?', [$user->id])
+        ->where('t.kind', TicketKind::Logic->value)
         ->where('t.ticketable_type', 'achievement')
         ->where('ach.is_promoted', 1)
         ->where('t.state', '!=', TicketState::Closed->value)
@@ -137,6 +143,7 @@ function getUserWhoCreatedMostTickets(User $user): ?array
         ->leftJoin('achievements as ach', 'ach.id', '=', 't.ticketable_id')
         ->tap(fn (Builder $query) => leftJoinMaintainerAtTicketCreation($query))
         ->whereRaw('COALESCE(maint.user_id, ach.user_id) = ?', [$user->id])
+        ->where('t.kind', TicketKind::Logic->value)
         ->where('t.ticketable_type', 'achievement')
         ->where('t.state', '!=', TicketState::Closed->value)
         ->groupBy('t.reporter_id')
@@ -159,6 +166,7 @@ function getNumberOfTicketsClosedForOthers(User $user): array
         ->tap(fn (Builder $query) => leftJoinMaintainerAtTicketCreation($query))
         ->leftJoin('users as ua3', 'ua3.id', '=', DB::raw('COALESCE(maint.user_id, ach.user_id)'))
         ->whereIn('t.state', [TicketState::Closed->value, TicketState::Resolved->value])
+        ->where('t.kind', TicketKind::Logic->value)
         ->where('t.ticketable_type', 'achievement')
         ->where('ua.id', '!=', $user->id)
         ->whereRaw('COALESCE(maint.user_id, ach.user_id) != ?', [$user->id])
@@ -185,6 +193,7 @@ function getNumberOfTicketsClosed(User $user): array
         ->leftJoin('achievements as ach', 'ach.id', '=', 't.ticketable_id')
         ->tap(fn (Builder $query) => leftJoinMaintainerAtTicketCreation($query))
         ->whereIn('t.state', [TicketState::Closed->value, TicketState::Resolved->value])
+        ->where('t.kind', TicketKind::Logic->value)
         ->where('t.ticketable_type', 'achievement')
         ->where('t.reporter_id', '!=', $user->id)
         ->whereRaw('COALESCE(maint.user_id, ach.user_id) = ?', [$user->id])
