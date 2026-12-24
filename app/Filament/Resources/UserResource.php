@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources;
 
+use App\Community\Actions\GrantDeveloperRoleAction;
 use App\Enums\Permissions;
 use App\Filament\Extensions\Resources\Resource;
 use App\Filament\Resources\UserResource\MuteForm;
@@ -15,6 +16,7 @@ use Closure;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Infolists;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas;
 use Filament\Schemas\Components\Utilities\Get;
@@ -26,6 +28,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Facades\Auth;
 
 class UserResource extends Resource
 {
@@ -38,6 +41,39 @@ class UserResource extends Resource
     protected static ?string $recordTitleAttribute = 'display_name';
 
     protected static int $globalSearchResultsLimit = 5;
+
+    /**
+     * Code reviewers must not learn who is a cheat investigator.
+     *
+     * @return string[]
+     */
+    private static function visibleRoleNames(User $record): array
+    {
+        $roleNames = $record->roles->pluck('name');
+
+        return static::can('manage')
+            ? $roleNames->all()
+            : $roleNames->reject(Role::CHEAT_INVESTIGATOR)->values()->all();
+    }
+
+    private static function grantDeveloperRoleAction(string $name, string $developerRole, string $ability): Actions\Action
+    {
+        return Actions\Action::make($name)
+            ->authorize(fn (User $record): bool => static::can($ability, $record))
+            ->requiresConfirmation()
+            ->modalDescription(fn (User $record): string => "Give {$record->display_name} the " . __('permission.role.' . $developerRole) . ' role? Code reviewers cannot undo this. If needed, contact a moderator.')
+            ->action(function (User $record) use ($developerRole): void {
+                /** @var User $actingUser */
+                $actingUser = Auth::user();
+
+                (new GrantDeveloperRoleAction())->execute($record, $developerRole, $actingUser);
+
+                Notification::make()
+                    ->success()
+                    ->title("{$record->display_name} is now a " . __('permission.role.' . $developerRole) . '.')
+                    ->send();
+            });
+    }
 
     public static function resolveRecordRouteBinding(int|string $key, ?Closure $modifyQuery = null): ?Model
     {
@@ -85,8 +121,18 @@ class UserResource extends Resource
             ->columns(1)
             ->components([
                 Schemas\Components\Section::make('Primary Details')
+                    ->key('primary-details')
                     ->icon('heroicon-m-key')
                     ->columns(['md' => 2, 'xl' => 3, '2xl' => 4])
+                    ->headerActions([
+                        self::grantDeveloperRoleAction('grant-junior-developer', Role::DEVELOPER_JUNIOR, 'grantJuniorDeveloper')
+                            ->label('Make Junior Developer')
+                            ->icon('heroicon-m-user-plus'),
+
+                        self::grantDeveloperRoleAction('promote-to-developer', Role::DEVELOPER, 'promoteToDeveloper')
+                            ->label('Promote to Developer')
+                            ->icon('heroicon-m-arrow-up-circle'),
+                    ])
                     ->schema([
                         Infolists\Components\ImageEntry::make('avatar_url')
                             ->label('Avatar')
@@ -96,11 +142,12 @@ class UserResource extends Resource
 
                         Infolists\Components\TextEntry::make('roles.name')
                             ->label('Roles')
+                            ->getStateUsing(fn (User $record): array => self::visibleRoleNames($record))
                             ->badge()
                             ->wrap()
                             ->formatStateUsing(fn (string $state): string => __('permission.role.' . $state))
                             ->color(fn (string $state): string => Role::toFilamentColor($state))
-                            ->hidden(fn ($record) => $record->roles->isEmpty()),
+                            ->hidden(fn (User $record) => self::visibleRoleNames($record) === []),
 
                         Infolists\Components\TextEntry::make('Permissions')
                             ->label('Permissions (legacy)')
@@ -416,6 +463,11 @@ class UserResource extends Resource
 
     public static function getRecordSubNavigation(Page $page): array
     {
+        // Code reviewers can only open the details page.
+        if (!static::canAccess()) {
+            return [];
+        }
+
         return $page->generateNavigationItems([
             Pages\Details::class,
             Pages\Roles::class,

@@ -13,11 +13,17 @@ class Details extends ViewRecord
 {
     protected static string $resource = UserResource::class;
 
+    public static function authorizeResourceAccess(): void
+    {
+        abort_unless(UserResource::canAccess() || UserResource::can('manageDeveloperRoles'), 403);
+    }
+
     protected function getHeaderActions(): array
     {
         return [
             ViewOnSiteAction::make('view-on-site'),
-            Actions\EditAction::make(),
+            Actions\EditAction::make()
+                ->visible(fn (): bool => UserResource::canAccess()),
         ];
     }
 }
