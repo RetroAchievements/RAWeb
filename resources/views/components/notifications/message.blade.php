@@ -13,7 +13,7 @@
     <x-slot name="trigger">
         <x-fas-envelope :class="$count ? 'icon-dot-gap' : ''" />
         @if ($count)
-            <div class="text-danger absolute translate-x-3 -translate-y-1 text-[8px]">
+            <div class="text-danger absolute translate-x-3 -translate-y-1.5 text-[8px]">
                 <x-fas-circle />
             </div>
         @endif

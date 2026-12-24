@@ -16,7 +16,7 @@
     <x-slot name="trigger">
         <x-fas-ticket :class="$count ? 'icon-dot-gap' : ''" />
         @if ($count)
-            <div class="{{ $notifications->contains('class', 'text-danger') ? 'text-danger' : 'text-amber-400 light:text-amber-600' }} absolute translate-x-3 -translate-y-1 text-[8px]">
+            <div class="{{ $notifications->contains('class', 'text-danger') ? 'text-danger' : 'text-amber-400 light:text-amber-600' }} absolute translate-x-3 -translate-y-1.5 text-[8px]">
                 <x-fas-circle />
             </div>
         @endif
