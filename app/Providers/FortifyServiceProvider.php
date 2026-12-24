@@ -59,9 +59,7 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->singleton(TwoFactorLoginResponse::class, LoginResponse::class);
 
         Fortify::authenticateUsing(function (Request $request) {
-            $user = User::where('username', $request->input(Fortify::username()))
-                ->orWhere('display_name', $request->input(Fortify::username()))
-                ->first();
+            $user = User::whereName($request->input(Fortify::username()))->first();
 
             if (!$user) {
                 return null;
@@ -101,9 +99,7 @@ class FortifyServiceProvider extends ServiceProvider
                 config('fortify.limiters.login') ? null : EnsureLoginIsNotThrottled::class,
                 Features::enabled(Features::twoFactorAuthentication()) ? RedirectIfTwoFactorAuthenticatable::class : null,
                 function ($request, $next) {
-                    $user = User::where('username', $request->input(Fortify::username()))
-                        ->orWhere('display_name', $request->input(Fortify::username()))
-                        ->first();
+                    $user = User::whereName($request->input(Fortify::username()))->first();
 
                     // banned users should not have a password anymore. make sure they cannot get back in when a password still exists
                     if ($user && $user->getAttribute('Permissions') < Permissions::Unregistered) {
@@ -154,9 +150,12 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())) . '|' . $request->ip());
+            $user = User::whereName($request->input(Fortify::username()))->first();
+            $throttleKey = $user
+                ? "user:{$user->id}"
+                : Str::transliterate(Str::lower($request->input(Fortify::username())));
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return Limit::perMinute(5)->by($throttleKey . '|' . $request->ip());
         });
 
         RateLimiter::for('two-factor', function (Request $request) {
@@ -258,7 +257,10 @@ class FortifyServiceProvider extends ServiceProvider
                 ->name('password.confirmation');
 
             Route::post('/auth/password/confirm', [ConfirmablePasswordController::class, 'store'])
-                ->middleware([config('fortify.auth_middleware', 'auth') . ':' . config('fortify.guard')])
+                ->middleware([
+                    config('fortify.auth_middleware', 'auth') . ':' . config('fortify.guard'),
+                    'throttle:' . config('fortify.limiters.confirm-password', '6,1'),
+                ])
                 ->name('password.confirm');
 
             // Two Factor Authentication...
