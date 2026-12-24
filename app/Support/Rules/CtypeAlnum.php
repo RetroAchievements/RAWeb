@@ -17,7 +17,7 @@ class CtypeAlnum implements InvokableRule
     /**
      * @param Closure(string): PotentiallyTranslatedString $fail
      */
-    public function __invoke($attribute, mixed $value, $fail): void
+    public function __invoke(string $attribute, mixed $value, Closure $fail): void
     {
         if (!ctype_alnum($value)) {
             $fail('validation.ctype_alnum')->translate();
