@@ -47,6 +47,15 @@ class UserTicketCountService
         );
     }
 
+    public function countClaimedForAssignee(User $ticketAssignee): int
+    {
+        return (int) Cache::remember(
+            CacheKey::buildUserClaimedTicketsCacheKey($ticketAssignee->id),
+            Carbon::now()->addHours(self::TTL_HOURS),
+            fn (): int => Ticket::forAssignee($ticketAssignee)->awaitingDeveloper()->claimed()->count(),
+        );
+    }
+
     public function formatOpenForAssignee(User $ticketAssignee): string
     {
         $openTicketCount = array_sum($this->countOpenForAssignee($ticketAssignee));
@@ -78,6 +87,7 @@ class UserTicketCountService
     {
         Cache::forget(CacheKey::buildUserRequestTicketsCacheKey($userId));
         Cache::forget(CacheKey::buildUserOpenTicketsCacheKey($userId));
+        Cache::forget(CacheKey::buildUserClaimedTicketsCacheKey($userId));
     }
 
     /**
