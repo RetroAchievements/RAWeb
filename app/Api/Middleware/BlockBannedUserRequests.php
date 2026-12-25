@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api\Middleware;
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Models\Role;
 use App\Models\User;
 use Closure;
@@ -18,13 +18,7 @@ class BlockBannedUserRequests
 
     public function handle(Request $request, Closure $next): mixed
     {
-        $identifier = $request->input('u');
-
-        if (!is_string($identifier) || $identifier === '') {
-            return $next($request);
-        }
-
-        $target = (new FindUserByIdentifierAction())->execute($identifier);
+        $target = TargetUser::fromRequest($request);
 
         if (!$target?->isBanned()) {
             return $next($request);

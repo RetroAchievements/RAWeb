@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
+use App\Auth\CachedWebApiKeyUserProvider;
 use App\Community\Actions\DeleteMessageThreadAction;
 use App\Enums\Permissions;
 use App\Events\UserDeleted;
@@ -27,6 +28,8 @@ class ClearAccountDataAction
             web_api_key = null
             WHERE id = :userId", ['userId' => $user->id]
         );
+
+        CachedWebApiKeyUserProvider::revoke($user->web_api_key);
 
         // TODO $user->activities()->delete();
         $user->emailConfirmations()->delete();

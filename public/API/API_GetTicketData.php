@@ -145,7 +145,7 @@
  *  string     URL                     URL to the list of tickets associated to the game
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Community\Enums\TicketState;
 use App\Community\Enums\TicketType;
 use App\Models\Achievement;
@@ -196,7 +196,7 @@ if ($gamesTableFlag == 1) {
 // getting ticket info for a specific user
 $assignedToUser = request()->query('u');
 if (!empty($assignedToUser)) {
-    $foundUser = (new FindUserByIdentifierAction())->execute($assignedToUser);
+    $foundUser = TargetUser::fromRequest(request());
     if (!$foundUser) {
         return response()->json(['error' => "User $assignedToUser not found"], 404);
     }

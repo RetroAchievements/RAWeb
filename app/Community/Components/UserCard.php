@@ -132,7 +132,8 @@ class UserCard extends Component
             }
 
             if ($rankedPoints >= Rank::MIN_POINTS) {
-                $siteRank = getUserRank($username, $rankType) ?? 0;
+                $rankedUser = User::whereName($username)->first(['id', 'unranked_at']);
+                $siteRank = ($rankedUser ? getUserRank($rankedUser, $rankType) : null) ?? 0;
                 $isRankUpdating = $siteRank === 0;
             }
         }

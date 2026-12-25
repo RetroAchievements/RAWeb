@@ -25,13 +25,8 @@ function getUserIDFromUser(?string $user): int
 /**
  * @deprecated use Eloquent ORM
  */
-function getUserPageInfo(string $username, int $numGames = 0, int $numRecentAchievements = 0): array
+function getUserPageInfo(User $user, int $numGames = 0, int $numRecentAchievements = 0): array
 {
-    $user = User::whereName($username)->first();
-    if (!$user) {
-        return [];
-    }
-
     $libraryOut = [];
 
     $libraryOut['User'] = $user->display_name;
@@ -51,7 +46,7 @@ function getUserPageInfo(string $username, int $numGames = 0, int $numRecentAchi
     $libraryOut['UserWallActive'] = (int) $user->is_user_wall_active;
     $libraryOut['Motto'] = $user->motto;
 
-    $libraryOut['Rank'] = getUserRank($user->username);
+    $libraryOut['Rank'] = getUserRank($user);
 
     $recentlyPlayedData = [];
     $libraryOut['RecentlyPlayedCount'] = getRecentlyPlayedGames($user, 0, $numGames, $recentlyPlayedData);

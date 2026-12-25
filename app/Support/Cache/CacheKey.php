@@ -71,6 +71,13 @@ class CacheKey
         ]);
     }
 
+    public static function buildWebApiKeyUserCacheKey(string $webApiKey): string
+    {
+        // Hash the key to keep raw web API keys out of cache key names.
+        // The DB matches keys case-insensitively.
+        return self::buildNormalizedCacheKey("web-api-key", hash('sha256', strtolower($webApiKey)), "user");
+    }
+
     public static function buildUnsubscribeUndoTokenCacheKey(string $token): string
     {
         return self::buildNormalizedCacheKey("unsubscribe", "undo", $token);
