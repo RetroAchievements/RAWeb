@@ -50,6 +50,10 @@ export const TicketFactsList: FC = () => {
   const { t } = useTranslation();
   const { formatDate } = useFormatDate();
 
+  if (ticket.kind !== 'logic') {
+    return null;
+  }
+
   const hasLogicChangedSinceReport =
     !getIsTicketStateFinished(ticket.state) &&
     typeof reportedTriggerVersion === 'number' &&

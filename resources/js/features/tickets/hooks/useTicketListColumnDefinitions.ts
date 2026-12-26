@@ -27,7 +27,7 @@ export function useTicketListColumnDefinitions(
     buildTicketMetadataColumnDef({
       id: 'type',
       t_label: t('Issue type'),
-      getText: (entry) => ticketTypeLabels[entry.type],
+      getText: (entry) => (entry.type ? ticketTypeLabels[entry.type] : null),
       widthClassName: 'w-[12em] flex-none',
     }),
     buildTicketMetadataColumnDef({

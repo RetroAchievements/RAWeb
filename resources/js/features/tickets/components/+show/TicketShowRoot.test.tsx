@@ -60,6 +60,35 @@ describe('Component: TicketShowRoot', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Comments' })).toBeVisible();
   });
 
+  it('given an unlock request, displays the unlock request label and body without the facts list', () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketShowRoot />, {
+      pageProps: {
+        allowedTicketActions: [],
+        can: {},
+        comments: [],
+        changelog: [],
+        attachments: [],
+        relatedTickets: [],
+        siblingResolvedTicketCount: 0,
+        siblingUnresolvedTicketCount: 3,
+        achievement: createAchievement(),
+        reportBody: 'Here is my video.',
+        ticket: createTicketListEntry({
+          kind: 'unlock_request',
+          state: 'open',
+          type: undefined,
+          ticketableType: 'achievement',
+        }),
+      },
+    });
+
+    // ASSERT
+    expect(screen.getByText('Manual unlock request')).toBeVisible();
+    expect(screen.getByText('Here is my video.')).toBeVisible();
+    expect(screen.queryByRole('link', { name: '3 other open tickets' })).not.toBeInTheDocument();
+  });
+
   it('given a leaderboard ticket, displays the leaderboard header', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketShowRoot />, {

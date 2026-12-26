@@ -44,8 +44,6 @@ export const TicketPropertiesPanel: FC = () => {
 
   const leaderboardFormatLabels = useLeaderboardFormatLabels();
 
-  const resolvedEmulatorName = ticket.emulator?.name ?? t('Unknown');
-
   const shouldShowViewLogicRow = !reportedTriggerVersion && can.viewAchievementLogic;
 
   return (
@@ -75,43 +73,7 @@ export const TicketPropertiesPanel: FC = () => {
             </PropertyRow>
           ) : null}
 
-          <PropertyRow t_label={t('Emulator')}>
-            {ticket.emulatorVersion
-              ? `${resolvedEmulatorName} ${ticket.emulatorVersion}`
-              : resolvedEmulatorName}
-          </PropertyRow>
-
-          {ticket.emulatorCore ? (
-            <PropertyRow t_label={t('Core')}>{ticket.emulatorCore}</PropertyRow>
-          ) : null}
-
-          <PropertyRow t_label={t('Hash')}>
-            {ticket.gameHash ? (
-              <span className="flex flex-col items-start">
-                <BaseTooltip>
-                  <BaseTooltipTrigger asChild>
-                    <span>
-                      <InertiaLink href={route('game.hashes.index', { game: ticket.game.id })}>
-                        {getGameHashDisplayLabel(ticket.gameHash)}
-                      </InertiaLink>
-                    </span>
-                  </BaseTooltipTrigger>
-
-                  <BaseTooltipPortal>
-                    <BaseTooltipContent>
-                      {ticket.gameHash.name ?? ticket.gameHash.md5}
-                    </BaseTooltipContent>
-                  </BaseTooltipPortal>
-                </BaseTooltip>
-
-                <span className="font-mono text-2xs break-all text-neutral-500">
-                  {ticket.gameHash.md5}
-                </span>
-              </span>
-            ) : (
-              t('Unknown')
-            )}
-          </PropertyRow>
+          <EmulatorAndHashRows />
 
           {/* Older tickets did not record the mode. */}
           {typeof ticket.hardcore === 'boolean' ? (
@@ -164,6 +126,59 @@ export const TicketPropertiesPanel: FC = () => {
         </BaseTableBody>
       </BaseTable>
     </div>
+  );
+};
+
+const EmulatorAndHashRows: FC = () => {
+  const { ticket } = usePageProps<App.Platform.Data.TicketShowPageProps>();
+  const { t } = useTranslation();
+
+  if (ticket.kind !== 'logic') {
+    return null;
+  }
+
+  const resolvedEmulatorName = ticket.emulator?.name ?? t('Unknown');
+
+  return (
+    <>
+      <PropertyRow t_label={t('Emulator')}>
+        {ticket.emulatorVersion
+          ? `${resolvedEmulatorName} ${ticket.emulatorVersion}`
+          : resolvedEmulatorName}
+      </PropertyRow>
+
+      {ticket.emulatorCore ? (
+        <PropertyRow t_label={t('Core')}>{ticket.emulatorCore}</PropertyRow>
+      ) : null}
+
+      <PropertyRow t_label={t('Hash')}>
+        {ticket.gameHash ? (
+          <span className="flex flex-col items-start">
+            <BaseTooltip>
+              <BaseTooltipTrigger asChild>
+                <span>
+                  <InertiaLink href={route('game.hashes.index', { game: ticket.game.id })}>
+                    {getGameHashDisplayLabel(ticket.gameHash)}
+                  </InertiaLink>
+                </span>
+              </BaseTooltipTrigger>
+
+              <BaseTooltipPortal>
+                <BaseTooltipContent>
+                  {ticket.gameHash.name ?? ticket.gameHash.md5}
+                </BaseTooltipContent>
+              </BaseTooltipPortal>
+            </BaseTooltip>
+
+            <span className="font-mono text-2xs break-all text-neutral-500">
+              {ticket.gameHash.md5}
+            </span>
+          </span>
+        ) : (
+          t('Unknown')
+        )}
+      </PropertyRow>
+    </>
   );
 };
 

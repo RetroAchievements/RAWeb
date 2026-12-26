@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { route } from 'ziggy-js';
 
 import { AchievementAvatar } from '@/common/components/AchievementAvatar';
@@ -20,6 +20,7 @@ const titleLabelClassName =
 export const TicketShowHeader: FC = () => {
   const { achievement, ticket, ticketableDescription } =
     usePageProps<App.Platform.Data.TicketShowPageProps>();
+  const { t } = useTranslation();
 
   const { formatTicketState } = useFormatTicketState();
 
@@ -100,7 +101,7 @@ export const TicketShowHeader: FC = () => {
             <span className="flex items-center">
               <span aria-hidden="true" className="w-5 flex-none" />
               <span className="font-semibold text-neutral-100 light:text-neutral-900">
-                {ticketTypeLabels[ticket.type]}
+                {ticket.type ? ticketTypeLabels[ticket.type] : t('Manual unlock request')}
               </span>
             </span>
 

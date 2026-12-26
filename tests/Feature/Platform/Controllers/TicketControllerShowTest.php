@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Community\Enums\CommentableType;
+use App\Community\Enums\TicketKind;
 use App\Community\Enums\TicketResolution;
 use App\Community\Enums\TicketSignalVerdict;
 use App\Community\Enums\TicketState;
@@ -1528,6 +1529,36 @@ describe('Attachment Props', function () {
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
             ->where('can.createTicketAttachments', false)
+        );
+    });
+});
+
+describe('Unlock Request Props', function () {
+    it('includes the request in props', function () {
+        // ARRANGE
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $player = User::factory()->create();
+        $unlockRequest = Ticket::factory()->forAchievement($achievement)->unlockRequest()->create([
+            'reporter_id' => $player->id,
+            'body' => 'My proof.',
+            'hardcore' => true,
+        ]);
+
+        actingAs($player);
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $unlockRequest]));
+
+        // ASSERT
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('ticket.id', $unlockRequest->id)
+            ->where('ticket.kind', TicketKind::UnlockRequest->value)
+            ->missing('ticket.type')
+            ->where('ticket.hardcore', true)
+            ->where('reportBody', 'My proof.')
+            ->where('isViewerReporter', true)
         );
     });
 });

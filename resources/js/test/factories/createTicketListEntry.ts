@@ -8,6 +8,7 @@ export const createTicketListEntry = createFactory<App.Platform.Data.TicketListE
   return {
     id: faker.number.int({ min: 1, max: 99999 }),
     state: faker.helpers.arrayElement(['open', 'request', 'quarantined', 'resolved', 'closed']),
+    kind: 'logic',
     type: faker.helpers.arrayElement(['did_not_trigger', 'triggered_at_wrong_time']),
     hardcore: faker.datatype.boolean(),
     createdAt: faker.date.recent().toISOString(),

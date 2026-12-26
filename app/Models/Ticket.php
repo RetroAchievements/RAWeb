@@ -297,6 +297,17 @@ class Ticket extends BaseModel
     // == scopes
 
     /**
+     * Include all ticket kinds instead of limiting the query to logic tickets.
+     *
+     * @param Builder<Ticket> $query
+     * @return Builder<Ticket>
+     */
+    public function scopeAnyKind(Builder $query): Builder
+    {
+        return $query->withoutGlobalScope('kind');
+    }
+
+    /**
      * @param Builder<Ticket> $query
      * @return Builder<Ticket>
      */
