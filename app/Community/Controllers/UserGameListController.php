@@ -12,11 +12,9 @@ use App\Data\UserPermissionsData;
 use App\Http\Controller;
 use App\Models\System;
 use App\Models\User;
-use App\Models\UserGameListEntry;
 use App\Platform\Actions\BuildGameListAction;
 use App\Platform\Data\SystemData;
 use App\Platform\Enums\GameListType;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -70,29 +68,5 @@ class UserGameListController extends Controller
         );
 
         return Inertia::render('game-list/play', $props);
-    }
-
-    public function create(): void
-    {
-    }
-
-    public function store(Request $request): void
-    {
-    }
-
-    public function show(UserGameListEntry $userGameListEntry): void
-    {
-    }
-
-    public function edit(UserGameListEntry $userGameListEntry): void
-    {
-    }
-
-    public function update(Request $request, UserGameListEntry $userGameListEntry): void
-    {
-    }
-
-    public function destroy(UserGameListEntry $userGameListEntry): void
-    {
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Platform\Concerns\HasStabilityFlags;
 use App\Support\Database\Eloquent\BaseModel;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
@@ -16,7 +15,6 @@ class IntegrationRelease extends BaseModel implements HasMedia
 {
     use SoftDeletes;
     use InteractsWithMedia;
-    use HasStabilityFlags;
 
     use LogsActivity {
         LogsActivity::activities as auditLog;

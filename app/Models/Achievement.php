@@ -815,24 +815,6 @@ class Achievement extends BaseModel implements HasPermalink, HasVersionedTrigger
     }
 
     /**
-     * @param Builder<Achievement> $query
-     * @return Builder<Achievement>
-     */
-    public function scopeWithUnlocksByUser(Builder $query, User $user): Builder
-    {
-        $query->leftJoin('player_achievements', function ($join) use ($user) {
-            $join->on('player_achievements.achievement_id', '=', 'achievements.id');
-            $join->where(DB::raw('player_achievements.user_id'), '=', $user->id);
-        });
-        $query->addSelect('achievements.*');
-        $query->addSelect('player_achievements.unlocked_at');
-        $query->addSelect('player_achievements.unlocked_hardcore_at');
-        $query->addSelect(DB::raw('player_achievements.id as player_achievement_id'));
-
-        return $query;
-    }
-
-    /**
      * achievements -> achievement_set_achievements -> game_achievement_sets
      *
      * @param Builder<Achievement> $query

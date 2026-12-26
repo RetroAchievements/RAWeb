@@ -14,10 +14,6 @@ use Illuminate\Support\Facades\Auth;
 
 class SubscriptionApiController extends Controller
 {
-    public function index(): void
-    {
-    }
-
     public function store(string $subjectType, int $subjectId): JsonResponse
     {
         $this->authorize('create', [Subscription::class]);
@@ -38,14 +34,6 @@ class SubscriptionApiController extends Controller
             ['data' => SubscriptionData::fromSubscription($subscription)],
             $statusCode
         );
-    }
-
-    public function show(): void
-    {
-    }
-
-    public function update(): void
-    {
     }
 
     public function destroy(string $subjectType, int $subjectId): JsonResponse|Response

@@ -78,10 +78,6 @@ class ForumTopic extends BaseModel
         'locked_at' => 'datetime',
     ];
 
-    protected $dispatchesEvents = [
-        // 'created' => ForumTopicCreated::class,
-    ];
-
     protected $observables = [];
 
     // == constants

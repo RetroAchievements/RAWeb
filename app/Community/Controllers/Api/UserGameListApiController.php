@@ -49,14 +49,6 @@ class UserGameListApiController extends Controller
         return response()->json(['success' => true, 'data' => $userGameListEntry]);
     }
 
-    public function show(UserGameListEntry $userGameListEntry): void
-    {
-    }
-
-    public function update(UserGameListEntry $userGameListEntry): void
-    {
-    }
-
     public function destroy(UserGameListEntryRequest $request, int $gameId): JsonResponse
     {
         $user = $request->user();

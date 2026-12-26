@@ -88,8 +88,4 @@ class ForumTopicCommentApiController extends Controller
 
         return response()->json(['success' => true]);
     }
-
-    public function destroy(): void
-    {
-    }
 }

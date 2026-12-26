@@ -79,9 +79,6 @@ class RouteServiceProvider extends ServiceProvider
                 Route::get('rss', fn () => Inertia::render('rss'))->name('rss.index');
                 Route::get('terms', fn () => Inertia::render('terms'))->name('terms');
             });
-            // Route::get('feed', [FeedController::class, 'index'])->name('feed.index');
-            // Route::get('rss/{resource}', [RssController::class, 'show'])->name('rss.show');
-            // Route::get('search', [SearchController::class, 'index'])->name('search');
 
             /*
              * Octane test route
@@ -91,7 +88,6 @@ class RouteServiceProvider extends ServiceProvider
             /*
              * user & permalinks
              */
-            // Route::resource('user', UserController::class)->only('show');
             Route::get('u/{hashId}', [UserController::class, 'permalink'])->name('user.permalink');
 
             Route::group([
@@ -108,8 +104,6 @@ class RouteServiceProvider extends ServiceProvider
                 'middleware' => ['auth'],
                 'prefix' => 'internal-api',
             ], function () {
-                // Route::get('notifications', [NotificationsController::class, 'index'])->name('notification.index');
-
                 Route::put('user/forum-permissions', [UserApiController::class, 'updateForumPostPermissions'])->name('api.user.forum-permissions.update');
 
                 Route::post('delete-request', [UserController::class, 'requestAccountDeletion'])->name('api.user.delete-request.store');
