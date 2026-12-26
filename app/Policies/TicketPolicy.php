@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Community\Enums\TicketAction;
+use App\Community\Enums\TicketKind;
 use App\Community\Enums\TicketState;
 use App\Exceptions\BannedUserException;
 use App\Models\Achievement;
 use App\Models\Leaderboard;
 use App\Models\PendingAttachment;
+use App\Models\PlayerAchievement;
 use App\Models\Role;
 use App\Models\Ticket;
 use App\Models\User;
@@ -55,6 +57,11 @@ class TicketPolicy
         // Guests cannot view tickets.
         if (!$user) {
             return false;
+        }
+
+        // Manual unlock requests are private to the player and the people who can actually award the unlock.
+        if ($ticket->kind === TicketKind::UnlockRequest) {
+            return $user->id === $ticket->reporter_id || $user->can('manuallyAward', PlayerAchievement::class);
         }
 
         return true;
@@ -220,6 +227,10 @@ class TicketPolicy
 
     public function updateState(User $user, Ticket $ticket, TicketAction $action): bool
     {
+        if ($ticket->kind !== TicketKind::Logic) {
+            return false;
+        }
+
         // An update must actually change the ticket state.
         if ($action->targetState() === $ticket->state) {
             return false;
@@ -279,6 +290,10 @@ class TicketPolicy
 
     public function claim(User $user, Ticket $ticket): bool
     {
+        if ($ticket->kind !== TicketKind::Logic) {
+            return false;
+        }
+
         if (!$user->hasRole(Role::DEVELOPER) || $user->isMuted()) {
             return false;
         }

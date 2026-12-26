@@ -216,6 +216,7 @@ export type NewsCategory = 'achievement-set' | 'community' | 'events' | 'guide' 
 export type RankType = 'hardcore' | 'casual' | 'retro_points';
 export type SubscriptionSubjectType = 'ForumTopic' | 'UserWall' | 'GameWall' | 'Achievement' | 'Leaderboard' | 'GameTickets' | 'GameAchievements' | 'AchievementTicket' | 'GameScreenshotDecision' | 'AchievementSetRelease';
 export type TicketAction = 'closed-mistaken' | 'resolved' | 'demoted' | 'not-enough-info' | 'no-reply-from-reporter' | 'wrong-rom' | 'network' | 'unable-to-reproduce' | 'unable-to-debug' | 'already-fixed' | 'emulator-problem' | 'covered-by-another-ticket' | 'closed-other' | 'request' | 'reopen';
+export type TicketKind = 'logic' | 'unlock_request';
 export type TicketResolution = 'fixed' | 'mistaken_report' | 'not_enough_information' | 'no_reply_from_reporter' | 'wrong_rom' | 'network_problems' | 'unable_to_reproduce' | 'unable_to_debug' | 'already_fixed' | 'emulator_problem' | 'covered_by_another_ticket' | 'demoted' | 'other';
 export type TicketSignal = 'many-recent-unlocks' | 'earned-with-same-logic' | 'earned-after-report' | 'earned-after-logic-change' | 'no-recent-unlocks' | 'reporter-ticket-record';
 export type TicketSignalVerdict = 'probably-not-defect' | 'probably-defect';
@@ -1256,7 +1257,8 @@ tickets: Array<App.Platform.Data.TicketListEntry>;
 export type TicketListEntry = {
 id: number;
 state: App.Community.Enums.TicketState;
-type: App.Community.Enums.TicketType;
+kind: App.Community.Enums.TicketKind;
+type: App.Community.Enums.TicketType | null;
 hardcore: boolean | null;
 createdAt: string;
 resolvedAt: string | null;

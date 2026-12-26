@@ -20,7 +20,7 @@ const TicketShow: AppPage = () => {
         title={t('Ticket {{ticketId}}: {{title}} ({{type}})', {
           ticketId: ticket.id,
           title: ticket.ticketableTitle,
-          type: typeLabels[ticket.type],
+          type: ticket.type ? typeLabels[ticket.type] : t('Manual unlock request'),
         })}
         description={ticketableDescription}
         ogImage={ticket.ticketableBadgeUrl ?? ticket.game.badgeUrl}

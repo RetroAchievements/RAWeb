@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Community\Enums\TicketKind;
 use App\Community\Enums\TicketState;
 use App\Community\Enums\TicketType;
 use App\Models\Achievement;
@@ -47,6 +48,14 @@ class TicketFactory extends Factory
             'ticketable_type' => TicketableType::Leaderboard->value,
             'ticketable_id' => $leaderboard?->id,
             'type' => TicketType::DidNotStart,
+        ]);
+    }
+
+    public function unlockRequest(): static
+    {
+        return $this->state(fn () => [
+            'kind' => TicketKind::UnlockRequest,
+            'type' => null,
         ]);
     }
 

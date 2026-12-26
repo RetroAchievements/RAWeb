@@ -1936,5 +1936,6 @@
     "Unknown emulator": "Unknown emulator",
     "Delete {{fileName}}": "Delete {{fileName}}",
     "Last played on {{emulator}}": "Last played on {{emulator}}",
-    "Save States": "Save States"
+    "Save States": "Save States",
+    "Manual unlock request": "Manual unlock request"
 }

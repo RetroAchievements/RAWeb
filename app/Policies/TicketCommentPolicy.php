@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Community\Enums\TicketKind;
 use App\Models\Role;
 use App\Models\Ticket;
 use App\Models\TicketComment;
@@ -17,6 +18,11 @@ class TicketCommentPolicy
     public function create(?User $user, Ticket $commentable): bool
     {
         if (!$user) {
+            return false;
+        }
+
+        // TODO remove this when manual unlock requests support comments
+        if ($commentable->kind === TicketKind::UnlockRequest) {
             return false;
         }
 

@@ -153,9 +153,12 @@ class TicketController extends Controller
 
     public function show(
         Request $request,
-        Ticket $ticket,
+        string $ticketId,
         BuildTicketShowPagePropsAction $buildTicketShowPagePropsAction,
     ): InertiaResponse {
+        // Route model binding only matches against logic tickets.
+        $ticket = Ticket::anyKind()->findOrFail($ticketId);
+
         $this->authorize('view', $ticket);
 
         abort_if(!$ticket->ticketable, 404);

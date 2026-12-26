@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Community\Enums\CommentableType;
 use App\Community\Enums\SubscriptionSubjectType;
+use App\Community\Enums\TicketKind;
 use App\Community\Enums\TicketResolution;
 use App\Community\Enums\TicketSignalVerdict;
 use App\Community\Enums\TicketState;
@@ -69,6 +70,7 @@ class Ticket extends BaseModel
     ];
 
     protected $casts = [
+        'kind' => TicketKind::class,
         'type' => TicketType::class,
         'state' => TicketState::class,
         'resolution' => TicketResolution::class,
@@ -77,6 +79,13 @@ class Ticket extends BaseModel
         'suggested_resolution' => TicketResolution::class,
         'resolved_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        // Default to logic tickets to keep other kinds out of ticket lists, counts, and the API unless a caller opts out.
+        // Raw queries on the tickets table bypass this scope and must directly filter by kind.
+        static::addGlobalScope('kind', fn (Builder $query) => $query->where($query->qualifyColumn('kind'), TicketKind::Logic));
+    }
 
     protected static function newFactory(): TicketFactory
     {
@@ -286,6 +295,17 @@ class Ticket extends BaseModel
     }
 
     // == scopes
+
+    /**
+     * Include all ticket kinds instead of limiting the query to logic tickets.
+     *
+     * @param Builder<Ticket> $query
+     * @return Builder<Ticket>
+     */
+    public function scopeAnyKind(Builder $query): Builder
+    {
+        return $query->withoutGlobalScope('kind');
+    }
 
     /**
      * @param Builder<Ticket> $query

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Platform\Data;
 
+use App\Community\Enums\TicketKind;
 use App\Community\Enums\TicketResolution;
 use App\Community\Enums\TicketState;
 use App\Community\Enums\TicketType;
@@ -22,7 +23,8 @@ class TicketListEntryData extends Data
     public function __construct(
         public int $id,
         public TicketState $state,
-        public TicketType $type,
+        public TicketKind $kind,
+        public ?TicketType $type,
         public ?bool $hardcore,
         public Carbon $createdAt,
         public ?Carbon $resolvedAt,
@@ -59,6 +61,7 @@ class TicketListEntryData extends Data
         return new self(
             id: $ticket->id,
             state: $ticket->state,
+            kind: $ticket->kind,
             type: $ticket->type,
             hardcore: $ticket->hardcore === null ? null : (bool) $ticket->hardcore,
             createdAt: Carbon::parse($ticket->created_at),
