@@ -1561,6 +1561,28 @@ describe('Unlock Request Props', function () {
             ->where('isViewerReporter', true)
         );
     });
+
+    it('given a developer who did not make the unlock request, responds with 403', function () {
+        // ARRANGE
+        seed(RolesTableSeeder::class);
+
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $unlockRequest = Ticket::factory()->forAchievement($achievement)->unlockRequest()->create([
+            'reporter_id' => User::factory()->create()->id,
+        ]);
+
+        $developer = User::factory()->create();
+        $developer->assignRole(Role::DEVELOPER);
+
+        actingAs($developer);
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $unlockRequest]));
+
+        // ASSERT
+        $response->assertForbidden();
+    });
 });
 
 describe('Auto-close Props', function () {
