@@ -25,7 +25,7 @@ $dateInput = (int) request()->input('d', 0);
 $userPageHardcorePoints = $userDetails->points_hardcore;
 $userPageCasualPoints = $userDetails->points;
 
-$achEarnedOnDay = getAchievementsEarnedOnDay($dateInput, $userDetails);
+$achEarnedOnDay = getAchievementsEarnedOnDay($dateInput, $userDetails, shouldExcludeEvents: true);
 
 $dateStr = strftime("%d %b %Y", $dateInput);
 ?>
