@@ -7,7 +7,7 @@ use App\Models\System;
 use Illuminate\Support\Facades\Blade;
 
 /**
- * @deprecated use <x-game.avatar />
+ * @deprecated
  */
 function gameAvatar(
     int|string|array|Game $game,

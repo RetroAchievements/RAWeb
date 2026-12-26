@@ -12,22 +12,6 @@ use Illuminate\Http\JsonResponse;
 
 class UserGameAchievementSetPreferenceController extends Controller
 {
-    public function index(): void
-    {
-    }
-
-    public function create(): void
-    {
-    }
-
-    public function store(): void
-    {
-    }
-
-    public function show(): void
-    {
-    }
-
     public function update(UpdateGameAchievementSetPreferencesRequest $request): JsonResponse
     {
         /** @var User $user */
@@ -46,9 +30,5 @@ class UserGameAchievementSetPreferenceController extends Controller
         }
 
         return response()->json(['success' => true]);
-    }
-
-    public function destroy(): void
-    {
     }
 }

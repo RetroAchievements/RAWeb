@@ -210,11 +210,6 @@ class GameController extends Controller
         return Inertia::render(self::SHOW_PAGE_COMPONENT, $props);
     }
 
-    public function destroy(Game $game): void
-    {
-        $this->authorize('delete', $game);
-    }
-
     public function devInterest(Game $game): InertiaResponse
     {
         $this->authorize('viewDeveloperInterest', $game);
