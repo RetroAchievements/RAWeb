@@ -32,7 +32,7 @@ class GameBadgesRelationManager extends RelationManager
         /** @var User $user */
         $user = Auth::user();
 
-        return $user->can('manage', GameBadge::class);
+        return $user->can('viewForGame', [GameBadge::class, $ownerRecord]);
     }
 
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
