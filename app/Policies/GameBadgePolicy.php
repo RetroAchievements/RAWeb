@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Models\Game;
 use App\Models\GameBadge;
 use App\Models\Role;
 use App\Models\User;
@@ -20,6 +21,15 @@ class GameBadgePolicy
             Role::ARTIST,
             Role::MODERATOR,
         ]);
+    }
+
+    public function viewForGame(User $user, Game $game): bool
+    {
+        if ($this->manage($user)) {
+            return true;
+        }
+
+        return $user->hasRole(Role::DEVELOPER_JUNIOR) && $user->hasActiveClaimOnGameId($game->id);
     }
 
     public function delete(User $user, GameBadge $gameBadge): bool
