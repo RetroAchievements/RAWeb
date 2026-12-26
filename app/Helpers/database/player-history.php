@@ -44,8 +44,12 @@ function getUserBestDaysList(User $user, int $offset, int $limit, int $sortBy): 
         ->toArray();
 }
 
-function getAchievementsEarnedBetween(string $dateStart, string $dateEnd, User $user): array
-{
+function getAchievementsEarnedBetween(
+    string $dateStart,
+    string $dateEnd,
+    User $user,
+    bool $shouldExcludeEvents = false,
+): array {
     $bindings = [
         'dateStart' => $dateStart,
         'dateEnd' => $dateEnd,
@@ -63,6 +67,10 @@ function getAchievementsEarnedBetween(string $dateStart, string $dateEnd, User $
         ->where('player_achievements.user_id', $bindings['userid'])
         ->where('achievements.is_promoted', $bindings['isPromoted'])
         ->whereBetween('player_achievements.unlocked_effective_at', [$bindings['dateStart'], $bindings['dateEnd']])
+        ->when(
+            $shouldExcludeEvents,
+            fn (Builder $q) => $q->where('games.system_id', '!=', System::Events),
+        )
         ->selectRaw(
             'player_achievements.unlocked_effective_at AS Date, '
             . 'CASE WHEN player_achievements.unlocked_hardcore_at IS NOT NULL THEN 1 ELSE 0 END AS HardcoreMode, '
@@ -78,6 +86,7 @@ function getAchievementsEarnedBetween(string $dateStart, string $dateEnd, User $
             . 'games.title AS GameTitle, '
             . 'games.image_icon_asset_path AS GameIcon, '
             . 'achievements.game_id AS GameID, '
+            . 'games.system_id AS SystemID, '
             . 'systems.name AS ConsoleName'
         )
         ->orderBy('Date')
@@ -86,8 +95,11 @@ function getAchievementsEarnedBetween(string $dateStart, string $dateEnd, User $
         ->get()
         ->map(fn ($row) => $row->getAttributes())
         ->map(function ($entry) use (&$cumulativeScore) {
-            $cumulativeScore += (int) $entry['Points'];
+            if ((int) $entry['SystemID'] !== System::Events) {
+                $cumulativeScore += (int) $entry['Points'];
+            }
             $entry['CumulScore'] = $cumulativeScore;
+            unset($entry['SystemID']);
 
             settype($entry['AchievementID'], 'integer');
             settype($entry['Points'], 'integer');
@@ -99,12 +111,12 @@ function getAchievementsEarnedBetween(string $dateStart, string $dateEnd, User $
         ->toArray();
 }
 
-function getAchievementsEarnedOnDay(int $unixTimestamp, User $user): array
+function getAchievementsEarnedOnDay(int $unixTimestamp, User $user, bool $shouldExcludeEvents = false): array
 {
     $dateStrStart = date("Y-m-d 00:00:00", $unixTimestamp);
     $dateStrEnd = date("Y-m-d 23:59:59", $unixTimestamp);
 
-    return getAchievementsEarnedBetween($dateStrStart, $dateStrEnd, $user);
+    return getAchievementsEarnedBetween($dateStrStart, $dateStrEnd, $user, $shouldExcludeEvents);
 }
 
 function getAwardedList(
