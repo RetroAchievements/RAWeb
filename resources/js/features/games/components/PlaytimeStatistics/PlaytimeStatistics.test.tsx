@@ -18,8 +18,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -39,8 +37,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -60,8 +56,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -81,8 +75,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -105,8 +97,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -130,8 +120,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -155,8 +143,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -178,8 +164,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -199,8 +183,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -212,9 +194,9 @@ describe('Component: PlaytimeStatistics', () => {
     // ARRANGE
     const achievementSet = createAchievementSet({
       medianTimeToCompleteHardcore: 3600,
-      timesCompletedHardcore: 10,
+      timesCompletedHardcore: 40,
       medianTimeToComplete: 7200,
-      timesCompleted: 20,
+      timesCompleted: 80,
     });
 
     const game = createGame({
@@ -231,8 +213,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -246,9 +226,9 @@ describe('Component: PlaytimeStatistics', () => {
     // ARRANGE
     const achievementSet = createAchievementSet({
       medianTimeToCompleteHardcore: 3600,
-      timesCompletedHardcore: 10,
+      timesCompletedHardcore: 40,
       medianTimeToComplete: 7200,
-      timesCompleted: 20,
+      timesCompleted: 80,
     });
 
     const game = createGame({
@@ -265,8 +245,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -279,7 +257,7 @@ describe('Component: PlaytimeStatistics', () => {
 
     expect(screen.getByText(/100 players/i)).toBeVisible(); // !! totalPlayers in casual = 200 - 100 = 100
     expect(screen.getByText(/25 players/i)).toBeVisible(); // !! timesBeaten
-    expect(screen.getByText(/80 players/i)).toBeVisible(); // !! numCompletions
+    expect(screen.getByText(/80 players/i)).toBeVisible(); // !! timesCompleted
   });
 
   it('given there is an achievementsFirstPublishedAt date, displays it', () => {
@@ -300,8 +278,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
       },
     });
 
@@ -312,7 +288,11 @@ describe('Component: PlaytimeStatistics', () => {
   it('given targetAchievementSetPlayers props are provided, uses those instead of game player counts', () => {
     // ARRANGE
     const game = createGame({
-      gameAchievementSets: [createGameAchievementSet()],
+      gameAchievementSets: [
+        createGameAchievementSet({
+          achievementSet: createAchievementSet({ timesCompletedHardcore: 40 }),
+        }),
+      ],
       playersHardcore: 20000,
       playersTotal: 40000,
     });
@@ -321,8 +301,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
         targetAchievementSetPlayersTotal: 206, // !!
         targetAchievementSetPlayersHardcore: 167, // !!
       },
@@ -336,7 +314,11 @@ describe('Component: PlaytimeStatistics', () => {
   it('given no targetAchievementSetPlayers props, falls back to game player counts', () => {
     // ARRANGE
     const game = createGame({
-      gameAchievementSets: [createGameAchievementSet()],
+      gameAchievementSets: [
+        createGameAchievementSet({
+          achievementSet: createAchievementSet({ timesCompletedHardcore: 40 }),
+        }),
+      ],
       playersHardcore: 100,
       playersTotal: 200,
     });
@@ -345,8 +327,6 @@ describe('Component: PlaytimeStatistics', () => {
       pageProps: {
         backingGame: game,
         game,
-        numCompletions: 80,
-        numMasters: 40,
         // !! no targetAchievementSetPlayers props provided
       },
     });

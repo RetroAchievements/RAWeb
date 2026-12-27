@@ -186,7 +186,7 @@ class UserSettingsController extends Controller
         // The user will need to reconfirm their email address.
         $user->email = $data->newEmail;
         $user->setAttribute('Permissions', Permissions::Unregistered);
-        $user->roles()->detach();
+        $user->roles()->detach($user->roles->whereNotIn('name', Role::nonTeamRoles()));
         $user->email_verified_at = null;
         $user->saveQuietly();
 

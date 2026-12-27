@@ -6,7 +6,9 @@ namespace App\Platform\Services;
 
 use App\Models\Game;
 use App\Models\PlayerGame;
+use App\Models\System;
 use App\Models\User;
+use App\Platform\Enums\AchievementSetType;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -14,13 +16,13 @@ use Illuminate\Support\Facades\Cache;
 
 class GameTopAchieversService
 {
-    private int $gameId;
+    private Game $game;
     private int $masteryPoints;
     private int $masteryAchievements;
 
     public function initialize(Game $game): void
     {
-        $this->gameId = $game->id;
+        $this->game = $game;
         $this->masteryAchievements = $game->achievements_published ?? 0;
         $this->masteryPoints = $game->points_total ?? 0;
     }
@@ -30,24 +32,12 @@ class GameTopAchieversService
      */
     private function baseQuery(): Builder
     {
-        return PlayerGame::where('game_id', $this->gameId)
+        return PlayerGame::where('game_id', $this->game->id)
             ->whereNotExists(function ($query) {
                 $query->select('user_id')
                     ->from('unranked_users')
                     ->whereColumn('unranked_users.user_id', 'player_games.user_id');
             });
-    }
-
-    public function numCompletions(): int
-    {
-        if ($this->masteryAchievements > 0) {
-            return $this->baseQuery()
-                ->where('achievements_unlocked', $this->masteryAchievements)
-                ->where('achievements_unlocked_hardcore', '!=', $this->masteryAchievements)
-                ->count();
-        }
-
-        return 0;
     }
 
     /**
@@ -64,7 +54,16 @@ class GameTopAchieversService
 
     public function numMasteries(): int
     {
-        return $this->masteryQuery()->count();
+        // We need to use the live count for events because most events award tiered
+        // badges, which themselves don't queue any refresh jobs.
+        if ($this->game->system_id === System::Events) {
+            return $this->masteryQuery()->count();
+        }
+
+        // UpdateGameBeatenMetricsAction stores this count from player_achievement_sets for the core set.
+        return (int) $this->game->achievementSets()
+            ->wherePivot('type', AchievementSetType::Core->value)
+            ->value('achievement_sets.times_completed_hardcore');
     }
 
     /**
@@ -156,44 +155,55 @@ class GameTopAchieversService
 
     public static function expireTopAchieversComponentData(int $gameId): void
     {
-        $cacheKey = "game:{$gameId}:top-achievers:v4";
-        Cache::forget($cacheKey);
+        Cache::forget(self::recentMasteriesCacheKey($gameId));
     }
 
     public function getTopAchieversComponentData(): array
     {
-        $cacheKey = "game:{$this->gameId}:top-achievers:v4";
-        $retval = Cache::get($cacheKey);
-        if ($retval !== null) {
-            $userIds = array_column($retval[1], 'user_id');
-            $numTrashed = User::onlyTrashed()->whereIn('id', $userIds)->count();
-            if ($numTrashed === 0) {
-                return $retval;
-            }
-        }
-
         $numMasteries = $this->numMasteries();
-        $numCompletions = $this->numCompletions();
         if ($numMasteries < 10) {
             return [
                 $numMasteries,
                 $this->convertPlayerGames($this->highestPointEarners()),
-                $numCompletions,
             ];
         }
 
-        $retval = [
+        return [
             $numMasteries,
-            $this->convertPlayerGames($this->recentMasteries()),
-            $numCompletions,
+            $this->cachedRecentMasteries(),
         ];
+    }
 
-        // only cache the result if the masters list is full.
+    /**
+     * Cache only the list, not the count. A queued job writes the stored count,
+     * and that job can run after a new mastery has already cleared this cache.
+     */
+    private function cachedRecentMasteries(): array
+    {
+        $cacheKey = self::recentMasteriesCacheKey($this->game->id);
+        $recentMasteries = Cache::get($cacheKey);
+        if ($recentMasteries !== null) {
+            $userIds = array_column($recentMasteries, 'user_id');
+            if (!User::onlyTrashed()->whereIn('id', $userIds)->exists()) {
+                return $recentMasteries;
+            }
+        }
+
+        $recentMasteries = $this->convertPlayerGames($this->recentMasteries());
+
+        // only cache the list once it is full.
         // that way we only have to expire it when there's a new mastery
         // or an achievement gets promoted or demoted.
-        Cache::put($cacheKey, $retval, Carbon::now()->addDays(30));
+        if (count($recentMasteries) === 10) {
+            Cache::put($cacheKey, $recentMasteries, Carbon::now()->addDays(30));
+        }
 
-        return $retval;
+        return $recentMasteries;
+    }
+
+    private static function recentMasteriesCacheKey(int $gameId): string
+    {
+        return "game:{$gameId}:top-achievers:v5";
     }
 
     /**

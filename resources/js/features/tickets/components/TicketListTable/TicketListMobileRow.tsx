@@ -7,11 +7,13 @@ import { cn } from '@/common/utils/cn';
 import { useDiffForHumans } from '@/common/utils/l10n/useDiffForHumans';
 
 import { ticketListCellClassNames } from '../../utils/column-definitions/ticketListCellClassNames';
+import { TicketAttachmentGlyph } from '../TicketAttachmentGlyph';
 import { TicketSignalVerdict } from '../TicketSignalVerdict';
 import { TicketStateGlyph } from '../TicketStateGlyph';
 
 interface TicketListMobileRowProps {
   entry: App.Platform.Data.TicketListEntry;
+  hasAttachmentSlot: boolean;
   hasVerdictSlot: boolean;
 
   /** Should be falsy for game-scoped lists, as it'd be redundant. */
@@ -23,6 +25,7 @@ interface TicketListMobileRowProps {
 
 export const TicketListMobileRow: FC<TicketListMobileRowProps> = ({
   entry,
+  hasAttachmentSlot,
   hasVerdictSlot,
   shouldShowGameTitle,
   shouldShowTicketable,
@@ -42,6 +45,14 @@ export const TicketListMobileRow: FC<TicketListMobileRowProps> = ({
               reportedAt={entry.createdAt}
               signals={entry.signals}
             />
+          ) : null}
+        </div>
+      ) : null}
+
+      {hasAttachmentSlot ? (
+        <div className="flex w-4 flex-none items-center justify-center">
+          {entry.attachmentKinds ? (
+            <TicketAttachmentGlyph attachmentKinds={entry.attachmentKinds} hasTooltip={false} />
           ) : null}
         </div>
       ) : null}

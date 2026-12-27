@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import type { TFunction } from 'i18next';
 import type { TargetAndTransition } from 'motion/react';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
@@ -10,18 +11,16 @@ import { route } from 'ziggy-js';
 import { BaseButton } from '@/common/components/+vendor/BaseButton';
 import { toastMessage } from '@/common/components/+vendor/BaseToaster';
 import { AttachmentPicker } from '@/common/components/AttachmentPicker';
-import { useAttachmentUploadQueue } from '@/common/components/AttachmentPicker/hooks/useAttachmentUploadQueue';
 import { attachmentMotion } from '@/common/components/AttachmentPicker/utils/attachmentMotion';
 import { useFormatDate } from '@/common/hooks/useFormatDate';
 import { usePageProps } from '@/common/hooks/usePageProps';
+import { useTicketAttachmentUploadQueue } from '@/common/hooks/useTicketAttachmentUploadQueue';
 import { cn } from '@/common/utils/cn';
 import { formatFileSize } from '@/common/utils/formatFileSize';
 import { getAttachmentKindLabel } from '@/common/utils/getAttachmentKindLabel';
 import { getIsTicketStateOpen } from '@/common/utils/getIsTicketStateOpen';
 
 import { useDeleteTicketAttachmentMutation } from '../../../hooks/mutations/useDeleteTicketAttachmentMutation';
-import { useRegisterTicketAttachmentMutation } from '../../../hooks/mutations/useRegisterTicketAttachmentMutation';
-import { useRequestTicketAttachmentUploadMutation } from '../../../hooks/mutations/useRequestTicketAttachmentUploadMutation';
 import { TicketCollapsibleSection } from '../../TicketCollapsibleSection';
 import { TicketUserValue } from '../../TicketUserValue';
 
@@ -35,9 +34,6 @@ export const TicketAttachmentsSection: FC = () => {
     usePageProps<App.Platform.Data.TicketShowPageProps>();
   const { t } = useTranslation();
 
-  const requestUploadMutation = useRequestTicketAttachmentUploadMutation();
-  const registerMutation = useRegisterTicketAttachmentMutation();
-
   const fileCount = attachments.length;
 
   // Only reporters share the ticket-wide attachment cap. Non-reporters get a personal limit of 1,
@@ -45,18 +41,17 @@ export const TicketAttachmentsSection: FC = () => {
   const existingAttachmentCount = isViewerReporter ? fileCount : 0;
 
   // Keep queue state above the collapsible section so collapsing it preserves queued and in-progress uploads.
-  const uploadQueue = useAttachmentUploadQueue({
+  const uploadQueue = useTicketAttachmentUploadQueue({
     existingFileCount: existingAttachmentCount,
     rules: attachmentRules,
-    requestUpload: async (file) => {
-      const { data } = await requestUploadMutation.mutateAsync({
-        ticketId: ticket.id,
-        payload: { fileName: file.name, sizeBytes: file.size },
+    ticketId: ticket.id,
+    onRegistered: async () => {
+      // Uploading an attachment can reopen the ticket. Reload all page props rather than only the
+      // attachment list. Awaiting the reload keeps the upload pending until the new props arrive.
+      await new Promise<void>((resolve) => {
+        router.reload({ onFinish: () => resolve() });
       });
-
-      return data;
     },
-    register: (payload) => registerMutation.mutateAsync({ ticketId: ticket.id, payload }),
   });
 
   if (!fileCount && !can.createTicketAttachments) {

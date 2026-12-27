@@ -9,6 +9,7 @@ use App\Community\Enums\TicketState;
 use App\Community\Enums\TicketType;
 use App\Data\UserData;
 use App\Models\Ticket;
+use App\Platform\Enums\AttachmentKind;
 use App\Platform\Enums\TicketableType;
 use Carbon\Carbon;
 use Spatie\LaravelData\Data;
@@ -40,11 +41,19 @@ class TicketListEntryData extends Data
         public ?string $emulatorCore,
         public ?GameHashData $gameHash,
         public Lazy|TicketSignalsData|null $signals,
+        /** @var AttachmentKind[]|null */
+        public Lazy|array|null $attachmentKinds,
     ) {
     }
 
-    public static function fromTicket(Ticket $ticket, ?TicketSignalsData $signals = null): self
-    {
+    /**
+     * @param AttachmentKind[]|null $attachmentKinds
+     */
+    public static function fromTicket(
+        Ticket $ticket,
+        ?TicketSignalsData $signals = null,
+        ?array $attachmentKinds = null,
+    ): self {
         $ticketable = $ticket->getTicketableModel();
 
         return new self(
@@ -69,6 +78,7 @@ class TicketListEntryData extends Data
             emulatorCore: $ticket->emulator_core,
             gameHash: $ticket->gameHash ? GameHashData::fromGameHash($ticket->gameHash) : null,
             signals: Lazy::create(fn () => $signals),
+            attachmentKinds: Lazy::create(fn () => $attachmentKinds),
         );
     }
 }

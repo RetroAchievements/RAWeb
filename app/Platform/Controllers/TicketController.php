@@ -243,7 +243,7 @@ class TicketController extends Controller
             user: $target instanceof User
                 ? UserData::fromUser($target)->include('id')
                 : null,
-            can: UserPermissionsData::fromUser($request->user())->include('viewTriageSignals'),
+            can: UserPermissionsData::fromUser($request->user())->include('viewTriageSignals', 'viewAnyAttachments'),
         );
 
         return Inertia::render($component, $props);

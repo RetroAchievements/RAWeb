@@ -1,6 +1,6 @@
 # Setting up a local RAWeb instance using WSL on Windows
 
-This guide will lead you step-by-step to setup an Ubuntu virtual machine hosting RAWeb. 
+This guide will lead you step-by-step to setup an Ubuntu virtual machine hosting RAWeb.
 
 If you're comfortable with `docker`, you may want to set up RAWeb to run directly within your host machine instead of setting up WSL, and may only need to use the abridged instructions in the root-level README.md.
 
@@ -61,6 +61,7 @@ Select Open Folder from the File menu and select the source/RAWeb subfolder (you
 automatically be selected).
 
 Open Preferences > Settings. Search for Exclude Files. Add the following patterns:
+
 ```
 bootstrap/cache
 node_modules
@@ -73,6 +74,7 @@ public/vendor
 #### Automatically open mysql and horizon terminals on load
 
 Put the following in `.vscode/tasks.json`:
+
 ```
 {
   // See https://go.microsoft.com/fwlink/?LinkId=733558
@@ -125,7 +127,7 @@ From Windows: `\\wsl.localhost\` will take you to a container for each WSL insta
 
 ## Stopping WSL
 
-WSL will continue to run in the background until you tell it to stop. 
+WSL will continue to run in the background until you tell it to stop.
 
 If you're using VSCode, just closing VSCode does not terminate WSL.
 

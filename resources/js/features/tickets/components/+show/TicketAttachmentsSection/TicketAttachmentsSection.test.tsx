@@ -31,7 +31,12 @@ describe('Component: TicketAttachmentsSection', () => {
   it('given an empty attachment list, renders nothing', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
-      pageProps: { can: {}, attachmentRules: createAttachmentRules(), attachments: [] },
+      pageProps: {
+        ticket: createTicketListEntry(),
+        can: {},
+        attachmentRules: createAttachmentRules(),
+        attachments: [],
+      },
     });
 
     // ASSERT
@@ -42,6 +47,7 @@ describe('Component: TicketAttachmentsSection', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
+        ticket: createTicketListEntry(),
         can: {},
         attachmentRules: createAttachmentRules(),
         attachments: [
@@ -69,6 +75,7 @@ describe('Component: TicketAttachmentsSection', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
+        ticket: createTicketListEntry(),
         can: {},
         attachmentRules: createAttachmentRules(),
         attachments: [
@@ -92,6 +99,7 @@ describe('Component: TicketAttachmentsSection', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
+        ticket: createTicketListEntry(),
         can: {},
         attachmentRules: createAttachmentRules(),
         attachments: [createAttachment({ id: 501, fileName: 'Sonic 2.state3' })],
@@ -110,6 +118,7 @@ describe('Component: TicketAttachmentsSection', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
+        ticket: createTicketListEntry(),
         can: {},
         attachmentRules: createAttachmentRules(),
         attachments: [
@@ -135,6 +144,7 @@ describe('Component: TicketAttachmentsSection', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
+        ticket: createTicketListEntry(),
         can: {},
         attachmentRules: createAttachmentRules(),
         attachments: [
@@ -161,6 +171,7 @@ describe('Component: TicketAttachmentsSection', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
+        ticket: createTicketListEntry(),
         can: {},
         attachmentRules: createAttachmentRules(),
         attachments: [
@@ -187,6 +198,7 @@ describe('Component: TicketAttachmentsSection', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
+        ticket: createTicketListEntry(),
         can: {},
         attachmentRules: createAttachmentRules(),
         attachments: [
@@ -212,6 +224,7 @@ describe('Component: TicketAttachmentsSection', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
+        ticket: createTicketListEntry(),
         can: { createTicketAttachments: false },
         attachmentRules: createAttachmentRules(),
         attachments: [createAttachment({ fileName: 'Sonic 2.state3' })],
@@ -348,6 +361,7 @@ describe('Component: TicketAttachmentsSection', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
+        ticket: createTicketListEntry(),
         can: {},
         attachmentRules: createAttachmentRules(),
         attachments: [createAttachment({ id: 1 }), createAttachment({ id: 2 })],
@@ -440,6 +454,7 @@ describe('Component: TicketAttachmentsSection', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketAttachmentsSection />, {
       pageProps: {
+        ticket: createTicketListEntry(),
         can: {},
         attachmentRules: createAttachmentRules(),
         attachments: [createAttachment({ fileName: 'theirs.state', canDelete: false })],

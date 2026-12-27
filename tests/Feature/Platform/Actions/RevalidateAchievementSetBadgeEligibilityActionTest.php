@@ -185,19 +185,27 @@ class RevalidateAchievementSetBadgeEligibilityActionTest extends TestCase
         $this->assertNull($this->getPlayerBadge($user, $event));
 
         // no badge after one unlock
+        $date1 = Carbon::parse('2026-12-18 12:00:00');
+        Carbon::setTestNow($date1);
         $this->addHardcoreUnlock($user, $achievements->first());
         $this->assertNull($this->getPlayerBadge($user, $event));
 
         // no badge after two unlocks
+        $date2 = $date1->clone()->addMinutes(27);
+        Carbon::setTestNow($date2);
         $this->addHardcoreUnlock($user, $achievements->skip(1)->first());
         $badge = $this->getPlayerBadge($user, $event);
         $this->assertNull($this->getPlayerBadge($user, $event));
 
         // badge awarded after three unlocks (tier 0 = event icon)
+        // NOTE: this achievement is being awarded BEFORE the second unlock. The badge date should be associated with the LATEST unlock.
+        $date3 = $date1->clone()->addMinutes(4);
+        Carbon::setTestNow($date3);
         $this->addHardcoreUnlock($user, $achievements->skip(2)->first());
         $badge = $this->getPlayerBadge($user, $event);
         $this->assertNotNull($badge);
         $this->assertEquals(0, $badge->award_tier);
+        $this->assertEquals($date2, $badge->awarded_at);
     }
 
     public function testUpdatesStaticData(): void

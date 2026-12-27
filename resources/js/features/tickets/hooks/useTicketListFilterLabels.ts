@@ -25,6 +25,7 @@ export function useTicketListFilterLabels() {
     reporter: t('Reporter'),
     resolution: t('Resolution'),
     signal: t('Signal'),
+    attachment: t('Attachments'),
     emulator: t('Emulator'),
     core: t('Core'),
     system: t('System'),
@@ -73,6 +74,14 @@ export function useTicketListFilterLabels() {
       all: t('All'),
       ...signalVerdictLabels,
       none: t('No signal'),
+    },
+    attachment: {
+      all: t('All'),
+      any: t('Any'),
+      save_state: t('Save state'),
+      battery_save: t('Battery save'),
+      archive: t('Archive'),
+      none: t('None'),
     },
     emulator: {
       all: t('All'),
