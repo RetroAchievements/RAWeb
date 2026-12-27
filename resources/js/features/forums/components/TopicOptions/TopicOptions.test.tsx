@@ -6,16 +6,6 @@ import { createForumTopic } from '@/test/factories';
 import { TopicOptions } from './TopicOptions';
 
 describe('Component: TopicOptions', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TopicOptions />, {
-      pageProps: { can: {} },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user clicks the options button, opens the options panel', async () => {
     // ARRANGE
     render(<TopicOptions />, {

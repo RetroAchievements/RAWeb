@@ -7,21 +7,6 @@ import type { TranslatedString } from '@/types/i18next';
 import { PlaytimeRow } from './PlaytimeRow';
 
 describe('Component: PlaytimeRow', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <PlaytimeRow
-        headingLabel={'Test Heading' as TranslatedString}
-        Icon={LuStar}
-        iconContainerClassName="bg-blue-500"
-        iconClassName="text-white"
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the heading label', () => {
     // ARRANGE
     render(

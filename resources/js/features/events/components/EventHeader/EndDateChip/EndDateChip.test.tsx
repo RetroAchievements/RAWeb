@@ -9,15 +9,6 @@ import { EndDateChip } from './EndDateChip';
 dayjs.extend(utc);
 
 describe('Component: EndDateChip', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent();
-    const { container } = render(<EndDateChip event={event} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the event has no end date, renders nothing', () => {
     // ARRANGE
     const event = createRaEvent({ activeThrough: null });

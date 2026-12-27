@@ -6,24 +6,6 @@ import { createGameAchievementSet } from '@/test/factories';
 import { SubsetConfigurationDialogContent } from './SubsetConfigurationDialogContent';
 
 describe('Component: SubsetConfigurationDialogContent', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BaseDialog open={true}>
-        <SubsetConfigurationDialogContent configurableSets={[]} onSubmitSuccess={vi.fn()} />
-      </BaseDialog>,
-      {
-        pageProps: {
-          auth: { user: createAuthenticatedUser() },
-          userGameAchievementSetPreferences: {},
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the dialog title', () => {
     // ARRANGE
     render(

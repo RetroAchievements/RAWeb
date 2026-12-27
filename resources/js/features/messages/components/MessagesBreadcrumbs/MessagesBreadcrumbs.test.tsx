@@ -4,16 +4,6 @@ import type { TranslatedString } from '@/types/i18next';
 import { MessagesBreadcrumbs } from './MessagesBreadcrumbs';
 
 describe('Component: MessagesBreadcrumbs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <MessagesBreadcrumbs t_currentPageLabel={'Inbox' as TranslatedString} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no delegated user display name is provided, by default has a link to Your Inbox', () => {
     // ARRANGE
     render(<MessagesBreadcrumbs />);

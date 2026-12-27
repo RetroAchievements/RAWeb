@@ -4,29 +4,6 @@ import { createPaginatedData, createUser } from '@/test/factories';
 import { DeveloperFeedMainRoot } from './DeveloperFeedMainRoot';
 
 describe('Component: DeveloperFeedMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Community.Data.DeveloperFeedPageProps>(
-      <DeveloperFeedMainRoot />,
-      {
-        pageProps: {
-          activePlayers: createPaginatedData([]),
-          awardsContributed: 0,
-          developer: createUser(),
-          leaderboardEntriesContributed: 0,
-          pointsContributed: 0,
-          recentLeaderboardEntries: [],
-          recentPlayerBadges: [],
-          recentUnlocks: [],
-          unlocksContributed: 0,
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given developer data, renders the header section', () => {
     // ARRANGE
     const developer = createUser({ displayName: 'Test Dev' });

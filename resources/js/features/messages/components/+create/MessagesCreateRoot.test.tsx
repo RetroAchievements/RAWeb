@@ -10,14 +10,6 @@ import { MessagesCreateRoot } from './MessagesCreateRoot';
 console.error = vi.fn();
 
 describe('Component: MessagesCreateRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<MessagesCreateRoot />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no preview content, does not show the preview section', () => {
     // ARRANGE
     render(<MessagesCreateRoot />);

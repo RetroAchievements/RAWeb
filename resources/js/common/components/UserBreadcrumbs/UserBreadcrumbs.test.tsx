@@ -5,14 +5,6 @@ import { createGame, createSystem, createUser } from '@/test/factories';
 import { UserBreadcrumbs } from './UserBreadcrumbs';
 
 describe('Component: UserBreadcrumbs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<UserBreadcrumbs t_currentPageLabel={i18n.t('Comments')} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no user or game, only renders the current page label', () => {
     // ARRANGE
     render(<UserBreadcrumbs t_currentPageLabel={i18n.t('Comments')} />);

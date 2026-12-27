@@ -14,22 +14,6 @@ describe('Hook: useActivePlayersInfiniteQuery', () => {
     vi.useRealTimers();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const mockInitialData = createPaginatedData([createActivePlayer(), createActivePlayer()], {
-      currentPage: 1,
-      lastPage: 3,
-      total: 6,
-    });
-
-    vi.spyOn(axios, 'get').mockResolvedValueOnce({ data: mockInitialData });
-
-    const { result } = renderHook(() => useActivePlayersInfiniteQuery({ isEnabled: true }));
-
-    // ASSERT
-    expect(result.current).toBeDefined();
-  });
-
   it('makes the initial API call with correct parameters', async () => {
     // ARRANGE
     const mockInitialData = createPaginatedData([createActivePlayer(), createActivePlayer()], {

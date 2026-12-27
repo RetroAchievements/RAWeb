@@ -6,19 +6,6 @@ import { createGame, createGameSet, createPageBanner, createRaEvent } from '@/te
 import { EventDesktopBanner } from './EventDesktopBanner';
 
 describe('Component: EventDesktopBanner', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<EventDesktopBanner />, {
-      pageProps: {
-        event: createRaEvent(),
-        can: {},
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the event title', () => {
     // ARRANGE
     render(<EventDesktopBanner />, {

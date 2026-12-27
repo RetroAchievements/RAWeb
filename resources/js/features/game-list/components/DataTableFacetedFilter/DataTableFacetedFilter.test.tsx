@@ -33,20 +33,6 @@ describe('Component: DataTableFacetedFilter', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <DataTableFacetedFilter
-        options={mockOptions}
-        column={mockColumn}
-        t_title={'Test Filter' as TranslatedString}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the component is using the base variant, shows a button with the filter title', () => {
     // ARRANGE
     render(

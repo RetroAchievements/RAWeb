@@ -1,4 +1,3 @@
-import { faker } from '@faker-js/faker';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -10,16 +9,6 @@ import { DiffTimestamp } from './DiffTimestamp';
 dayjs.extend(utc);
 
 describe('Component: DiffTimestamp', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <DiffTimestamp asAbsoluteDate={false} at={faker.date.recent().toISOString()} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given `asAbsoluteDate` is false, renders a relative date', () => {
     // ARRANGE
     const mockCurrentDate = dayjs.utc('2024-05-08').toDate();

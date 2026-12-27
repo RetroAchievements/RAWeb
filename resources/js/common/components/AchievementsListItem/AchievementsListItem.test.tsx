@@ -9,27 +9,6 @@ import {
 import { AchievementsListItem } from './AchievementsListItem';
 
 describe('Component: AchievementsListItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement({
-      title: 'Test Achievement',
-      description: 'A test achievement description',
-      game: createGame({ title: 'Test Game' }),
-    });
-
-    const { container } = render(
-      <AchievementsListItem
-        achievement={achievement}
-        index={0}
-        isLargeList={false}
-        playersTotal={100}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an achievement, displays its title and description', async () => {
     // ARRANGE
     const title = 'Master Collector';

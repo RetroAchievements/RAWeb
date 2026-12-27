@@ -7,20 +7,6 @@ import { SystemHeaderRow } from './SystemHeaderRow';
 console.error = vi.fn();
 
 describe('Component: SystemHeaderRow', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BaseTable>
-        <BaseTableBody>
-          <SystemHeaderRow columnCount={3} gameCount={1} systemName="PlayStation 2" />,
-        </BaseTableBody>
-      </BaseTable>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a system name, displays it as the main text', () => {
     // ARRANGE
     render(

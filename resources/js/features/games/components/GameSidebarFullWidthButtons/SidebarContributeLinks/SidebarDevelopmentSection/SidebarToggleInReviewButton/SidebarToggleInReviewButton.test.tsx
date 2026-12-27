@@ -13,26 +13,6 @@ describe('Component: SidebarToggleInReviewButton', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SidebarToggleInReviewButton />, {
-      pageProps: {
-        achievementSetClaims: [
-          createAchievementSetClaim({
-            claimType: 'primary',
-            status: 'active',
-          }),
-        ],
-        backingGame: createGame(),
-        can: { reviewAchievementSetClaims: true },
-        game: createGame(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user cannot review achievement set claims, does not render anything', () => {
     // ARRANGE
     render(<SidebarToggleInReviewButton />, {

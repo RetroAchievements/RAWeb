@@ -4,24 +4,6 @@ import { createGameSet, createSeriesHub } from '@/test/factories';
 import { SeriesHubDisplay } from './SeriesHubDisplay';
 
 describe('Component: SeriesHubDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const seriesHub = createSeriesHub({
-      hub: createGameSet({
-        badgeUrl: 'https://example.com/badge.png',
-        title: '[Series - Super Mario]',
-      }),
-      totalGameCount: 5,
-      achievementsPublished: 100,
-      pointsTotal: 1000,
-    });
-
-    const { container } = render(<SeriesHubDisplay seriesHub={seriesHub} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a series hub, displays the title and associated metadata', () => {
     // ARRANGE
     const seriesHub = createSeriesHub({

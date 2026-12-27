@@ -59,14 +59,6 @@ const TestHarness: FC<TestHarnessProps> = ({
 };
 
 describe('Component: GameListDataTable', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TestHarness />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   describe('Column Definitions', () => {
     it("given the game list entry's game has a null system, does not crash", () => {
       // ARRANGE

@@ -32,19 +32,6 @@ describe('Hook: useSubmitOnMetaEnter', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => {
-      const formRef = useRef<HTMLFormElement>(null);
-      useSubmitOnMetaEnter({ formRef, onSubmit: onSubmitSpy });
-
-      return formRef;
-    });
-
-    // ASSERT
-    expect(result.current).toBeDefined();
-  });
-
   it('given the user presses Cmd+Enter while focused within the form, calls onSubmit', () => {
     // ARRANGE
     renderHook(() => {

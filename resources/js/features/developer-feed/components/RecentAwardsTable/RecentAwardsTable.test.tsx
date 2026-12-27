@@ -5,14 +5,6 @@ import { createGame, createRecentPlayerBadge, createUser } from '@/test/factorie
 import { RecentAwardsTable } from './RecentAwardsTable';
 
 describe('Component: RecentAwardsTable', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<RecentAwardsTable recentPlayerBadges={[]} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no recent awards, displays an empty state', () => {
     // ARRANGE
     render(<RecentAwardsTable recentPlayerBadges={[]} />);

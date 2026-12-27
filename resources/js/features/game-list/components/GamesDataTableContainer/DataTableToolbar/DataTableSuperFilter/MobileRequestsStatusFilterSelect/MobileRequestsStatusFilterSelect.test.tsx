@@ -25,16 +25,6 @@ describe('Component: MobileRequestsStatusFilterSelect', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <MobileRequestsStatusFilterSelect table={createMockTable() as Table<any>} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the component renders, shows the requests filter options', async () => {
     // ARRANGE
     render(<MobileRequestsStatusFilterSelect table={createMockTable() as Table<any>} />);

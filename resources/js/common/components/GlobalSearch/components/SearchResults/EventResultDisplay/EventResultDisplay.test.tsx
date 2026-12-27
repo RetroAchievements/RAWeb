@@ -4,16 +4,6 @@ import { createGame, createRaEvent } from '@/test/factories';
 import { EventResultDisplay } from './EventResultDisplay';
 
 describe('Component: EventResultDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent({ state: 'active' });
-
-    const { container } = render(<EventResultDisplay event={event} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the event badge with correct attributes', () => {
     // ARRANGE
     const legacyGame = createGame({

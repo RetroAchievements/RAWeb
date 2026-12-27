@@ -12,24 +12,6 @@ import {
 import { SidebarClaimButtons } from './SidebarClaimButtons';
 
 describe('Component: SidebarClaimButtons', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SidebarClaimButtons />, {
-      pageProps: {
-        can: { createAchievementSetClaims: true },
-        achievementSetClaims: [],
-        auth: { user: createAuthenticatedUser({ roles: ['developer'] }) },
-        backingGame: createGame(),
-        claimData: createGamePageClaimData(),
-        game: createGame({ gameAchievementSets: [] }),
-        targetAchievementSetId: null,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user does not have a claim role, does not show the create claim button', () => {
     // ARRANGE
     render(<SidebarClaimButtons />, {

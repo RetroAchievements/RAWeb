@@ -5,14 +5,6 @@ import { createGameSet } from '@/test/factories';
 import { PlayableHubsList } from './PlayableHubsList';
 
 describe('Component: HubsList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PlayableHubsList hubs={[]} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no hubs, renders nothing', () => {
     // ARRANGE
     render(<PlayableHubsList hubs={[]} />);

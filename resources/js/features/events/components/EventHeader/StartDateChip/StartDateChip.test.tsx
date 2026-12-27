@@ -9,15 +9,6 @@ import { StartDateChip } from './StartDateChip';
 dayjs.extend(utc);
 
 describe('Component: StartDateChip', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent();
-    const { container } = render(<StartDateChip event={event} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the event has no start date, renders nothing', () => {
     // ARRANGE
     const event = createRaEvent({ activeFrom: null });

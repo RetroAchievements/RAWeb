@@ -5,14 +5,6 @@ import { createGame, createSystem } from '@/test/factories';
 import { MultilineGameAvatar } from './MultilineGameAvatar';
 
 describe('Component: MultilineGameAvatar', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<MultilineGameAvatar {...createGame()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a game title, shows the game title on the screen', () => {
     // ARRANGE
     const game = createGame();

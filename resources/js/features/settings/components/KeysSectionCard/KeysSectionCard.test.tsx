@@ -9,20 +9,6 @@ import { createUser, createZiggyProps } from '@/test/factories';
 import { KeysSectionCard } from './KeysSectionCard';
 
 describe('Component: KeysSectionCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Community.Data.UserSettingsPageProps>(<KeysSectionCard />, {
-      pageProps: {
-        can: { manipulateApiKeys: true },
-        userSettings: createUser(),
-        ziggy: createZiggyProps(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('has a link to the RetroAchievements API documentation', () => {
     // ARRANGE
     render<App.Community.Data.UserSettingsPageProps>(<KeysSectionCard />, {

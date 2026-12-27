@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { OAuthBranding } from './OAuthBranding';
 
 describe('Component: OAuthBranding', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<OAuthBranding />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders the RetroAchievements logo image', () => {
     // ARRANGE
     render(<OAuthBranding />);

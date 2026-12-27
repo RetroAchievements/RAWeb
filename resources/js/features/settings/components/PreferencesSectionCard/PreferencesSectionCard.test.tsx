@@ -13,14 +13,6 @@ describe('Component: PreferencesSectionCard', () => {
     vi.spyOn(router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PreferencesSectionCard currentPreferencesBitfield={131200} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('correctly sets the initial form values', () => {
     // ARRANGE
     render(<PreferencesSectionCard currentPreferencesBitfield={131200} />);

@@ -4,14 +4,6 @@ import { createUser } from '@/test/factories';
 import { UserHeading } from './UserHeading';
 
 describe('Component: UserHeading', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<UserHeading user={createUser()}>Hello, World</UserHeading>);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays a clickable avatar of the given user', () => {
     // ARRANGE
     const user = createUser();

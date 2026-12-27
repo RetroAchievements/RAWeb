@@ -14,19 +14,6 @@ describe('Component: SEO', () => {
     },
   };
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SEO title={'Test Title' as TranslatedString} description="Test Description" />,
-      {
-        pageProps: defaultPageProps,
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given only required props, sets default metadata values', () => {
     // ARRANGE
     const { container } = render(

@@ -4,16 +4,6 @@ import { createComment, createUser } from '@/test/factories';
 import { CommentResultDisplay } from './CommentResultDisplay';
 
 describe('Component: CommentResultDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const comment = createComment();
-
-    const { container } = render(<CommentResultDisplay comment={comment} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the user avatar and name', () => {
     // ARRANGE
     const user = createUser({ displayName: 'TestUser' });

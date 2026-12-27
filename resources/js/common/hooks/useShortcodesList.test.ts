@@ -3,14 +3,6 @@ import { renderHook } from '@/test';
 import { useShortcodesList } from './useShortcodesList';
 
 describe('Hook: useShortcodesList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useShortcodesList());
-
-    // ASSERT
-    expect(result.current).toBeTruthy();
-  });
-
   it('given the hook is invoked, returns a list of shortcodes with the expected structure', () => {
     // ARRANGE
     const { result } = renderHook(() => useShortcodesList());

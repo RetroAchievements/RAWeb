@@ -3,18 +3,6 @@ import { render, screen } from '@/test';
 import { Timeline, TimelineItem } from './Timeline';
 
 describe('Component: Timeline', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <Timeline>
-        <TimelineItem label="Test">Content</TimelineItem>
-      </Timeline>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('can render multiple timeline items', () => {
     // ARRANGE
     render(
@@ -33,14 +21,6 @@ describe('Component: Timeline', () => {
 });
 
 describe('Component: TimelineItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TimelineItem label="Test">Content</TimelineItem>);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the label', () => {
     // ARRANGE
     render(<TimelineItem label="Important Event">Content</TimelineItem>);

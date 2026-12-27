@@ -5,21 +5,6 @@ import { createOAuthClient, createZiggyProps } from '@/test/factories';
 import { YourApplicationsSection } from './YourApplicationsSection';
 
 describe('Component: YourApplicationsSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<YourApplicationsSection />, {
-      pageProps: {
-        can: { createOAuthClients: true },
-        oauthApplicationLimit: 5,
-        oauthApplications: [],
-        ziggy: createZiggyProps(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user has no applications, explains the section and offers registration', () => {
     // ARRANGE
     render(<YourApplicationsSection />, {

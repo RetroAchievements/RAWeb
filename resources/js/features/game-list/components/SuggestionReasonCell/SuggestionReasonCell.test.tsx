@@ -4,19 +4,6 @@ import { createGameSuggestionEntry } from '@/test/factories';
 import { SuggestionReasonCell } from './SuggestionReasonCell';
 
 describe('Component: SuggestionReasonCell', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SuggestionReasonCell
-        originalRow={createGameSuggestionEntry({ suggestionReason: 'random' })}
-        sourceGame={null}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the suggestion reason is shared-hub, renders the SharedHubReason component', () => {
     // ARRANGE
     render(

@@ -23,16 +23,6 @@ describe('Component: LocaleSectionCard', () => {
     vi.clearAllTimers();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<LocaleSectionCard />, {
-      pageProps: { auth: { user: createAuthenticatedUser() } },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('correctly sets the initial form values if the user has never previously set their locale', async () => {
     // ARRANGE
     render(<LocaleSectionCard />, {

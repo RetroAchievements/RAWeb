@@ -5,16 +5,6 @@ import { createGame, createLeaderboard, createSystem } from '@/test/factories';
 import { LeaderboardBreadcrumbs } from './LeaderboardBreadcrumbs';
 
 describe('Component: LeaderboardBreadcrumbs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <LeaderboardBreadcrumbs t_currentPageLabel={i18n.t('Comments')} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('has a link to the All Games list', () => {
     // ARRANGE
     render(<LeaderboardBreadcrumbs t_currentPageLabel={i18n.t('Comments')} />);

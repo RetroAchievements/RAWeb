@@ -15,16 +15,6 @@ describe('Component: ResetProgressDialog', () => {
     vi.spyOn(router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ResetProgressDialog />, {
-      pageProps: { achievement: createAchievement() },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the dialog is closed, does not show dialog content', () => {
     // ARRANGE
     render(<ResetProgressDialog />, {

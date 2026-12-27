@@ -5,14 +5,6 @@ import { render, screen } from '@/test';
 import { ShortcodeSpoiler } from './ShortcodeSpoiler';
 
 describe('Component: ShortcodeSpoiler', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeSpoiler>Test content</ShortcodeSpoiler>);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the component is rendered, shows a button labeled Spoiler', () => {
     // ARRANGE
     render(<ShortcodeSpoiler>Test content</ShortcodeSpoiler>);

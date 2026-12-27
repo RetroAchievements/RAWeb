@@ -6,18 +6,6 @@ import { createGame, createPageBanner, createSystem } from '@/test/factories';
 import { GameMobileBannerImage } from './GameMobileBannerImage';
 
 describe('Component: GameMobileBannerImage', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameMobileBannerImage />, {
-      pageProps: {
-        game: createGame(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game has a banner, renders the picture element', () => {
     // ARRANGE
     const banner = createPageBanner({

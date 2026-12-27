@@ -16,18 +16,6 @@ describe('Component: UpdatePromotedStatusDialog', () => {
     vi.spyOn(router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement();
-
-    const { container } = render(<UpdatePromotedStatusDialog />, {
-      pageProps: { achievement },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an unpromoted achievement, shows a promote confirmation message', async () => {
     // ARRANGE
     const achievement = createAchievement({ isPromoted: false });

@@ -14,22 +14,6 @@ describe('Component: MessagesIndexRoot', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<MessagesIndexRoot />, {
-      pageProps: {
-        auth: { user: createAuthenticatedUser() },
-        can: { createMessageThreads: true },
-        paginatedMessageThreads: createPaginatedData([]),
-        unreadMessageCount: 0,
-        selectableInboxDisplayNames: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is unauthenticated, renders nothing', () => {
     // ARRANGE
     render(<MessagesIndexRoot />, {

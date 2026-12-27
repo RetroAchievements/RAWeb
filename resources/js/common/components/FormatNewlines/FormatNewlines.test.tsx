@@ -5,14 +5,6 @@ import { render, screen } from '@/test';
 import { FormatNewlines } from './FormatNewlines';
 
 describe('Component: FormatNewlines', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<FormatNewlines>This is\nsome content</FormatNewlines>);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('adds line breaks to text with newline characters', () => {
     // ARRANGE
     const { container } = render(<FormatNewlines>This is\nsome content</FormatNewlines>);

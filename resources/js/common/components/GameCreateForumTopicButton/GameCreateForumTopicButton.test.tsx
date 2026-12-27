@@ -12,18 +12,6 @@ describe('Component: GameCreateForumTopicButton', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame({ id: 1 });
-
-    const { container } = render(<GameCreateForumTopicButton game={game} />, {
-      pageProps: { can: {} },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user cannot create game official forum topics, renders nothing', () => {
     // ARRANGE
     const game = createGame({ id: 1, forumTopicId: undefined });

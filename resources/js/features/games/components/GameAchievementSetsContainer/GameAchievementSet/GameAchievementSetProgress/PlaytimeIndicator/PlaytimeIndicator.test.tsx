@@ -6,16 +6,6 @@ import { createPlayerGame, createZiggyProps } from '@/test/factories';
 import { PlaytimeIndicator } from './PlaytimeIndicator';
 
 describe('Component: PlaytimeIndicator', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PlaytimeIndicator showDivider={true} />, {
-      pageProps: { ziggy: createZiggyProps() },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the player has never played the game, renders the correct aria label', () => {
     // ARRANGE
     render(<PlaytimeIndicator showDivider={true} />, {

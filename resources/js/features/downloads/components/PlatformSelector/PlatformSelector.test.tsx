@@ -7,19 +7,6 @@ import { selectedPlatformIdAtom } from '../../state/downloads.atoms';
 import { PlatformSelector } from './PlatformSelector';
 
 describe('Component: PlatformSelector', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PlatformSelector />, {
-      pageProps: {
-        allPlatforms: [],
-        userDetectedPlatformId: null,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a list of platforms, shows them in order by orderColumn', () => {
     // ARRANGE
     const platforms = [

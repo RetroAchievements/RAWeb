@@ -6,16 +6,6 @@ import { render, screen } from '@/test';
 import { OAuthCredentialField } from './OAuthCredentialField';
 
 describe('Component: OAuthCredentialField', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <OAuthCredentialField credentialName="client ID" label="Client ID" value="client-123" />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a long credential, truncates it', () => {
     // ARRANGE
     render(

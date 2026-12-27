@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { ShortcodeCode } from './ShortcodeCode';
 
 describe('Component: ShortcodeCode', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeCode>test</ShortcodeCode>);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a simple string child, renders it inside a span with the codetags class', () => {
     // ARRANGE
     render(<ShortcodeCode>test content</ShortcodeCode>);

@@ -13,23 +13,6 @@ import { EditPostMainRoot } from './EditPostMainRoot';
 window.scrollTo = vi.fn();
 
 describe('Component: EditPostMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const category = createForumCategory();
-    const forum = createForum({ category });
-    const forumTopic = createForumTopic({ forum });
-    const forumTopicComment = createForumTopicComment({ forumTopic });
-
-    const { container } = render<App.Data.EditForumTopicCommentPageProps>(<EditPostMainRoot />, {
-      pageProps: {
-        forumTopicComment,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays breadcrumbs', () => {
     // ARRANGE
     const category = createForumCategory();

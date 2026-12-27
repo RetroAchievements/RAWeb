@@ -31,16 +31,6 @@ describe('Component: DataTableProgressFilter', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <DataTableProgressFilter table={createMockTable() as Table<any>} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is a guest, renders as disabled', () => {
     // ARRANGE
     render(<DataTableProgressFilter table={createMockTable() as Table<any>} />, {

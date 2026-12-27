@@ -12,14 +12,6 @@ vi.mock('@/features/games/components/BeatenCreditDialog', () => ({
 }));
 
 describe('Component: BeatenProgressIndicator', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<BeatenProgressIndicator achievements={[]} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the player has not beaten the game, renders the indicator button with low opacity', () => {
     // ARRANGE
     const achievements = [

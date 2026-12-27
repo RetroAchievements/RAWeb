@@ -4,14 +4,6 @@ import { createGameSet } from '@/test/factories';
 import { HubBreadcrumbs } from './HubBreadcrumbs';
 
 describe('Component: HubBreadcrumbs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<HubBreadcrumbs breadcrumbs={[]} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no breadcrumbs, renders an empty navigation', () => {
     // ARRANGE
     render(<HubBreadcrumbs breadcrumbs={[]} />);

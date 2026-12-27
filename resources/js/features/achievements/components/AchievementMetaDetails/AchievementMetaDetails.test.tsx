@@ -5,22 +5,6 @@ import { createUser } from '@/test/factories/createUser';
 import { AchievementMetaDetails } from './AchievementMetaDetails';
 
 describe('Component: AchievementMetaDetails', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement({
-      developer: createUser(),
-      createdAt: '2023-06-15T12:00:00.000000Z',
-      modifiedAt: '2024-01-20T08:30:00.000000Z',
-    });
-
-    const { container } = render(<AchievementMetaDetails />, {
-      pageProps: { achievement },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the developer name', () => {
     // ARRANGE
     const achievement = createAchievement({

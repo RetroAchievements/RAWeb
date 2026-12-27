@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { SetRarityLabel } from './SetRarityLabel';
 
 describe('Component: SetRarityLabel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SetRarityLabel pointsTotal={100} pointsWeighted={150} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the rarity multiplier with two decimal places', () => {
     // ARRANGE
     render(<SetRarityLabel pointsTotal={100} pointsWeighted={350} />);

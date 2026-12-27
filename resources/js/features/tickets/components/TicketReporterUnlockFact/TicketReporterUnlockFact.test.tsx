@@ -4,23 +4,6 @@ import { createTicketListEntry, createUser } from '@/test/factories';
 import { TicketReporterUnlockFact } from './TicketReporterUnlockFact';
 
 describe('Component: TicketReporterUnlockFact', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <TicketReporterUnlockFact
-        reporterUnlock={{
-          unlockedAt: '2024-05-03T12:00:00Z',
-          isHardcore: false,
-          unlocker: null,
-        }}
-        ticket={createTicketListEntry({ createdAt: '2024-05-01T12:00:00Z' })}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a casual unlock that followed the report, states it', () => {
     // ARRANGE
     const { container } = render(

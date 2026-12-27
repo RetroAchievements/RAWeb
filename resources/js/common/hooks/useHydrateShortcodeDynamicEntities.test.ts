@@ -22,40 +22,6 @@ vi.mock('jotai/utils', async () => {
 });
 
 describe('Hook: useHydrateShortcodeDynamicEntities', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const initialDynamicEntities = {
-      achievements: [],
-      games: [],
-      hubs: [],
-      events: [],
-      tickets: [],
-      users: [],
-      convertedBody: '',
-    };
-
-    // ACT
-    const { result } = renderHook(
-      () => useHydrateShortcodeDynamicEntities(initialDynamicEntities),
-      {
-        pageProps: {
-          dynamicEntities: {
-            achievements: [],
-            games: [],
-            hubs: [],
-            events: [],
-            tickets: [],
-            users: [],
-            convertedBody: '',
-          },
-        },
-      },
-    );
-
-    // ASSERT
-    expect(result).toBeTruthy();
-  });
-
   it('given dynamic entities, calls useHydrateAtoms with the correct atoms and values', () => {
     // ARRANGE
     const mockUseHydrateAtoms = vi.spyOn(JotaiUtilsModule, 'useHydrateAtoms');

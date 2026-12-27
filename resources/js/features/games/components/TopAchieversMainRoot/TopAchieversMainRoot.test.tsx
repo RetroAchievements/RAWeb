@@ -18,22 +18,6 @@ describe('Component: TopAchieversMainRoot', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.GameTopAchieversPageProps>(
-      <TopAchieversMainRoot />,
-      {
-        pageProps: {
-          game: createGame(),
-          paginatedUsers: createPaginatedData([]),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays game breadcrumbs', () => {
     // ARRANGE
     const system = createSystem({ name: 'Nintendo 64' });

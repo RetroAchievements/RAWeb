@@ -17,18 +17,6 @@ describe('Component: MessageTimestamp', () => {
     vi.useRealTimers();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const message = {
-      createdAt: NOW,
-    } as App.Community.Data.Message;
-
-    const { container } = render(<MessageTimestamp message={message} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user prefers absolute dates, shows the absolute date format', () => {
     // ARRANGE
     const message = {

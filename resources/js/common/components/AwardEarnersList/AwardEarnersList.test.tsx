@@ -4,15 +4,6 @@ import { createAwardEarner, createPaginatedData, createUser } from '@/test/facto
 import { AwardEarnersList } from './AwardEarnersList';
 
 describe('Component: AwardEarnersList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const paginatedUsers = createPaginatedData([createAwardEarner()]);
-    const { container } = render(<AwardEarnersList paginatedUsers={paginatedUsers} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no earners, renders nothing', () => {
     // ARRANGE
     const paginatedUsers = createPaginatedData([]);

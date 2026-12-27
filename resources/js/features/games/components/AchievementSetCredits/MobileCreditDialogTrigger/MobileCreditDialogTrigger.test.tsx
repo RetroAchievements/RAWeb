@@ -12,22 +12,6 @@ import {
 import { MobileCreditDialogTrigger } from './MobileCreditDialogTrigger';
 
 describe('Component: MobileCreditDialogTrigger', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <MobileCreditDialogTrigger
-        achievementSetClaims={[]}
-        aggregateCredits={createAggregateAchievementSetCredits()}
-        artCreditUsers={[]}
-        codingCreditUsers={[]}
-        designCreditUsers={[]}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no claims and no credits, displays nothing', () => {
     // ARRANGE
     render(

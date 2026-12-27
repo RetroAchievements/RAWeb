@@ -10,22 +10,6 @@ import {
 import { ApplicationsTabPanel } from './ApplicationsTabPanel';
 
 describe('Component: ApplicationsTabPanel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ApplicationsTabPanel />, {
-      pageProps: {
-        auth: { user: createAuthenticatedUser() },
-        can: { manipulateApiKeys: true, viewAnyOAuthClients: false },
-        userSettings: createUser(),
-        connectedOAuthApplications: [],
-        ziggy: createZiggyProps(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders the API key card for a verified user who can manage keys', () => {
     // ARRANGE
     render(<ApplicationsTabPanel />, {

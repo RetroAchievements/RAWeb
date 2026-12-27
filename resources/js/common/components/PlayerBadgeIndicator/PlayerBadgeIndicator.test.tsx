@@ -4,14 +4,6 @@ import { createPlayerBadge } from '@/test/factories';
 import { PlayerBadgeIndicator } from './PlayerBadgeIndicator';
 
 describe('Component: PlayerBadgeIndicator', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PlayerBadgeIndicator playerBadge={createPlayerBadge()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders an accessible label for mastery', () => {
     // ARRANGE
     const playerBadge = createPlayerBadge({

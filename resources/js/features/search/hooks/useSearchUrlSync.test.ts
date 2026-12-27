@@ -13,14 +13,6 @@ describe('Hook: useSearchUrlSync', () => {
     replaceStateSpy.mockRestore();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useSearchUrlSync({ query: '', scope: 'all', page: 1 }));
-
-    // ASSERT
-    expect(result).toBeDefined();
-  });
-
   it('given an empty query, scope is all, and page is 1, sets the URL to just /search', () => {
     // ARRANGE
     renderHook(() => useSearchUrlSync({ query: '', scope: 'all', page: 1 }));

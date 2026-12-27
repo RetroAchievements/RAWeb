@@ -12,16 +12,6 @@ import {
 import { SearchResultsContainer } from './SearchResultsContainer';
 
 describe('Component: SearchResultsContainer', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SearchResultsContainer isLoading={false} query="test" searchResults={undefined} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the query is less than 3 characters, shows a prompt to enter a search term', () => {
     // ARRANGE
     render(<SearchResultsContainer isLoading={false} query="ab" searchResults={undefined} />);

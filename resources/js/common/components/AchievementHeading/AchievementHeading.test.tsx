@@ -4,16 +4,6 @@ import { createAchievement } from '@/test/factories';
 import { AchievementHeading } from './AchievementHeading';
 
 describe('Component: AchievementHeading', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <AchievementHeading achievement={createAchievement()}>Hello, World</AchievementHeading>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays a clickable avatar of the given achievement', () => {
     // ARRANGE
     const achievement = createAchievement();

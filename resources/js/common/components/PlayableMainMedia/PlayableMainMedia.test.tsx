@@ -6,19 +6,6 @@ import { createGameScreenshot } from '@/test/factories';
 import { PlayableMainMedia } from './PlayableMainMedia';
 
 describe('Component: PlayableMainMedia', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <PlayableMainMedia
-        imageTitleUrl="https://example.com/title.jpg"
-        imageIngameUrl="https://example.com/ingame.jpg"
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given both screenshots are available, renders both images', () => {
     // ARRANGE
     render(

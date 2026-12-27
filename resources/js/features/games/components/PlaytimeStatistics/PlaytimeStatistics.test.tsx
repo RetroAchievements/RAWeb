@@ -6,25 +6,6 @@ import { createAchievementSet, createGame, createGameAchievementSet } from '@/te
 import { PlaytimeStatistics } from './PlaytimeStatistics';
 
 describe('Component: PlaytimeStatistics', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame({
-      gameAchievementSets: [createGameAchievementSet()],
-      playersHardcore: 100,
-      playersTotal: 200,
-    });
-
-    const { container } = render(<PlaytimeStatistics />, {
-      pageProps: {
-        backingGame: game,
-        game,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the playtime stats heading', () => {
     // ARRANGE
     const game = createGame({

@@ -25,16 +25,6 @@ describe('Component: MobileHasAchievementsFilterSelect', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <MobileHasAchievementsFilterSelect table={createMockTable() as Table<any>} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the component renders, shows the achievement filter options', async () => {
     // ARRANGE
     render(<MobileHasAchievementsFilterSelect table={createMockTable() as Table<any>} />);

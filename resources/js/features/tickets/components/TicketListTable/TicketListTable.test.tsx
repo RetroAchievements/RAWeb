@@ -84,14 +84,6 @@ const TestHarness: FC<TestHarnessProps> = ({
 };
 
 describe('Component: TicketListTable', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TestHarness />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the list is grouped by game, puts a header with the full group size above each game and correctly links it', () => {
     // ARRANGE
     const zelda = createGame({

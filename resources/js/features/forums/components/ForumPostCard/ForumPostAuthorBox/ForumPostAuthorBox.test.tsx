@@ -4,14 +4,6 @@ import { createForumTopicComment, createUser } from '@/test/factories';
 import { ForumPostAuthorBox } from './ForumPostAuthorBox';
 
 describe('Component: ForumPostAuthorBox', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ForumPostAuthorBox />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no comment, renders an empty container', () => {
     // ARRANGE
     render(<ForumPostAuthorBox />);

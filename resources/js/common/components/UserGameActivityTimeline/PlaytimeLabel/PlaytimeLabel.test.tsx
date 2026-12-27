@@ -4,18 +4,6 @@ import { createPlayerGameActivitySession } from '@/test/factories';
 import { PlaytimeLabel } from './PlaytimeLabel';
 
 describe('Component: PlaytimeLabel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <PlaytimeLabel
-        session={createPlayerGameActivitySession({ type: 'player-session', duration: 3600 })}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the session is for a manual unlock, renders nothing', () => {
     // ARRANGE
     render(

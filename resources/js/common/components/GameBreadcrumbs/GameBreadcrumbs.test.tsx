@@ -10,14 +10,6 @@ import {
 import { GameBreadcrumbs } from './GameBreadcrumbs';
 
 describe('Component: GameBreadcrumbs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameBreadcrumbs t_currentPageLabel={i18n.t('Comments')} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('has a link to the All Games list', () => {
     // ARRANGE
     render(<GameBreadcrumbs t_currentPageLabel={i18n.t('Comments')} />);

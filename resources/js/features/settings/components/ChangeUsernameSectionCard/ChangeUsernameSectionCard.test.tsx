@@ -18,19 +18,6 @@ describe('Component: ChangeUsernameSectionCard', () => {
     (window as any).location = originalLocation;
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ChangeUsernameSectionCard />, {
-      pageProps: {
-        auth: { user: createAuthenticatedUser({ displayName: 'test-user' }) },
-        can: { createUsernameChangeRequest: true },
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user has a pending username request, shows the pending request alert', () => {
     // ARRANGE
     render(<ChangeUsernameSectionCard />, {

@@ -5,14 +5,6 @@ import { act, renderHook } from '@/test';
 import { useEnterDeviceCodeForm } from './useEnterDeviceCodeForm';
 
 describe('Hook: useEnterDeviceCodeForm', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useEnterDeviceCodeForm());
-
-    // ASSERT
-    expect(result.current).toBeTruthy();
-  });
-
   it('given onSubmit is called, sets isNavigating to true and calls router.visit', () => {
     // ARRANGE
     const { result } = renderHook(() => useEnterDeviceCodeForm());

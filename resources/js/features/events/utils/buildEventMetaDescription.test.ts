@@ -3,20 +3,6 @@ import { createEventAchievement, createRaEvent } from '@/test/factories';
 import { buildEventMetaDescription } from './buildEventMetaDescription';
 
 describe('Util: buildEventMetaDescription', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent({
-      state: 'active',
-      eventAchievements: [],
-    });
-
-    // ACT
-    const result = buildEventMetaDescription(event);
-
-    // ASSERT
-    expect(result).toBeTruthy();
-  });
-
   it('given an evergreen event, returns a message about non time limited achievements', () => {
     // ARRANGE
     const event = createRaEvent({

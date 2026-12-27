@@ -7,29 +7,6 @@ import { createGame, createZiggyProps } from '@/test/factories';
 import { SidebarContributeLinks } from './SidebarContributeLinks';
 
 describe('Component: SidebarContributeLinks', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SidebarContributeLinks canShowDevelopmentAndSubscribe={false} canShowManagement={false} />,
-      {
-        pageProps: {
-          achievementSetClaims: [],
-          auth: { user: createAuthenticatedUser({ roles: ['developer'] }) },
-          backingGame: createGame(),
-          can: {},
-          game: createGame({ gameAchievementSets: [] }),
-          isOnWantToDevList: false,
-          isSubscribedToAchievementComments: false,
-          isSubscribedToTickets: false,
-          ziggy: createZiggyProps(),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the Contribute button', () => {
     // ARRANGE
     render(

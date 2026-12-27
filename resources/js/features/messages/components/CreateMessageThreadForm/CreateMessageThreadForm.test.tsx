@@ -19,21 +19,6 @@ describe('Component: CreateMessageThreadForm', () => {
     sessionStorage.clear();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<CreateMessageThreadForm onPreview={() => {}} />, {
-      pageProps: {
-        message: '',
-        subject: '',
-        templateKind: null,
-        auth: { user: createAuthenticatedUser() },
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is sending a message as themselves, shows the correct submit button label', () => {
     // ARRANGE
     render(<CreateMessageThreadForm onPreview={() => {}} />, {

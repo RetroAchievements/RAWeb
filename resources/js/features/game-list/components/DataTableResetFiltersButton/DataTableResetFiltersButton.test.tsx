@@ -53,14 +53,6 @@ const DataTableResetFiltersButtonTestHarness: FC<DataTableResetFiltersButtonTest
 };
 
 describe('Component: DataTableResetFiltersButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<DataTableResetFiltersButtonTestHarness />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user hovers the button, prefetches the reset filters result', async () => {
     // ARRANGE
     const getSpy = vi.spyOn(axios, 'get').mockResolvedValueOnce({ data: createPaginatedData([]) });

@@ -13,23 +13,6 @@ describe('Component: AchievementHero', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement({
-      game: createGame({ playersTotal: 1000 }),
-      unlocksTotal: 250,
-      unlocksHardcore: 150,
-      unlockPercentage: '25',
-    });
-
-    const { container } = render(<AchievementHero />, {
-      pageProps: { achievement },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the achievement title, description, points, and RetroPoints', () => {
     // ARRANGE
     const achievement = createAchievement({

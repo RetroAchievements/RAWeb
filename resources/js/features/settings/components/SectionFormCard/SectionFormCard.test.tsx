@@ -17,18 +17,6 @@ const TestHarness: FC<Omit<SectionFormCardProps, 'formMethods' | 'isSubmitting'>
 };
 
 describe('Component: SectionFormCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <TestHarness t_headingLabel={i18n.t('Profile')} onSubmit={vi.fn()}>
-        children
-      </TestHarness>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders an accessible heading label', () => {
     // ARRANGE
     render(

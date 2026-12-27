@@ -36,14 +36,6 @@ const tabConfigs: TabConfig[] = [
 ];
 
 describe('Hook: useAchievementShowTabs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useAchievementShowTabs(tabConfigs));
-
-    // ASSERT
-    expect(result.current).toBeTruthy();
-  });
-
   it('returns the correct initial properties', () => {
     // ARRANGE
     const { result } = renderHook(() => useAchievementShowTabs(tabConfigs));

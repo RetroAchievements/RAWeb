@@ -29,20 +29,6 @@ describe('Component: RequestSetToggleButton', () => {
     vi.mocked(window.location.assign).mockClear();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<RequestSetToggleButton />, {
-      pageProps: {
-        auth: null,
-        backingGame: createGame(),
-        setRequestData: createGameSetRequestData(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given setRequestData is null, renders nothing', () => {
     // ARRANGE
     render(<RequestSetToggleButton />, {
