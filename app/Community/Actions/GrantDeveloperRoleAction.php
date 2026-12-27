@@ -12,15 +12,32 @@ class GrantDeveloperRoleAction
 {
     public function execute(User $user, string $developerRole, User $actingUser): void
     {
-        $priorDeveloperRole = $user->hasRole(Role::DEVELOPER_JUNIOR) ? Role::DEVELOPER_JUNIOR : null;
+        // The role may already be attached, as on the Roles page.
+        // assignRole() skips only roles in the loaded relation, and a stale relation would insert a duplicate row.
+        $user->load('roles');
+
+        $otherDeveloperRole = $developerRole === Role::DEVELOPER ? Role::DEVELOPER_JUNIOR : Role::DEVELOPER;
+        $priorDeveloperRole = $user->hasRole($otherDeveloperRole) ? $otherDeveloperRole : null;
 
         if ($priorDeveloperRole !== null) {
             $user->removeRole($priorDeveloperRole);
         }
+
+        // Junior developers cannot hold staff roles.
+        if ($developerRole === Role::DEVELOPER_JUNIOR) {
+            foreach (Role::developerStaffRoles() as $staffRole) {
+                if ($user->hasRole($staffRole)) {
+                    $user->removeRole($staffRole);
+                }
+            }
+        }
+
         $user->assignRole($developerRole);
 
-        // Don't take moderation power away from a moderator.
-        if ((int) $user->getAttribute('Permissions') < Permissions::Moderator) {
+        // Moderators keep their moderation power.
+        // A negative value is a legacy ban, and a developer value would let the user log in again.
+        $currentPermissions = (int) $user->getAttribute('Permissions');
+        if ($currentPermissions >= Permissions::Unregistered && $currentPermissions < Permissions::Moderator) {
             $user->setAttribute(
                 'Permissions',
                 $developerRole === Role::DEVELOPER ? Permissions::Developer : Permissions::JuniorDeveloper,

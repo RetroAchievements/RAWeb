@@ -8,6 +8,7 @@ use App\Filament\Actions\ViewOnSiteAction;
 use App\Filament\Resources\UserResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Support\Components\Attributes\Unexposed;
 
 class Details extends ViewRecord
 {
@@ -16,6 +17,19 @@ class Details extends ViewRecord
     public static function authorizeResourceAccess(): void
     {
         abort_unless(UserResource::canAccess() || UserResource::can('manageDeveloperRoles'), 403);
+    }
+
+    /**
+     * Hide sub-navigation tabs for code reviewers, who can open only this page. Every other tab returns 403.
+     */
+    #[Unexposed]
+    public function getSubNavigation(): array
+    {
+        if (!UserResource::canAccess()) {
+            return [];
+        }
+
+        return parent::getSubNavigation();
     }
 
     protected function getHeaderActions(): array

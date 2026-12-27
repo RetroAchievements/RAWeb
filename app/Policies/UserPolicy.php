@@ -415,12 +415,11 @@ class UserPolicy
 
     private function canGrantDeveloperRoles(User $user, User $model): bool
     {
-        if (!$this->manageDeveloperRoles($user) && !$this->manage($user)) {
-            return false;
-        }
-
-        // Granting a role also overwrites the legacy Permissions, which would lift a ban.
-        return !$model->isBanned() && !$model->isMuted() && !$model->trashed();
+        return
+            $this->manageDeveloperRoles($user)
+            && !$model->isBanned()
+            && !$model->isMuted()
+            && !$model->trashed();
     }
 
     private function requireAdministrativePrivileges(User $user, ?User $model = null): bool

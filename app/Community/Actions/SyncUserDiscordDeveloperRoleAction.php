@@ -11,10 +11,7 @@ class SyncUserDiscordDeveloperRoleAction
     public function execute(User $user, ?string $developerRole): void
     {
         /** @var array<string, string> $discordRoleIds */
-        $discordRoleIds = array_filter(
-            (array) config('services.discord.developer_roles', []),
-            fn ($id) => !empty($id),
-        );
+        $discordRoleIds = array_filter((array) config('services.discord.developer_roles', []));
 
         if (empty($discordRoleIds)) {
             return;

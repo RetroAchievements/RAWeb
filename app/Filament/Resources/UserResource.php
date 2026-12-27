@@ -42,24 +42,10 @@ class UserResource extends Resource
 
     protected static int $globalSearchResultsLimit = 5;
 
-    /**
-     * Code reviewers must not learn who is a cheat investigator.
-     *
-     * @return string[]
-     */
-    private static function visibleRoleNames(User $record): array
-    {
-        $roleNames = $record->roles->pluck('name');
-
-        return static::can('manage')
-            ? $roleNames->all()
-            : $roleNames->reject(Role::CHEAT_INVESTIGATOR)->values()->all();
-    }
-
     private static function grantDeveloperRoleAction(string $name, string $developerRole, string $ability): Actions\Action
     {
         return Actions\Action::make($name)
-            ->authorize(fn (User $record): bool => static::can($ability, $record))
+            ->authorize($ability)
             ->requiresConfirmation()
             ->modalDescription(fn (User $record): string => "Give {$record->display_name} the " . __('permission.role.' . $developerRole) . ' role? Code reviewers cannot undo this. If needed, contact a moderator.')
             ->action(function (User $record) use ($developerRole): void {
@@ -142,12 +128,14 @@ class UserResource extends Resource
 
                         Infolists\Components\TextEntry::make('roles.name')
                             ->label('Roles')
-                            ->getStateUsing(fn (User $record): array => self::visibleRoleNames($record))
+                            ->getStateUsing(fn (User $record): array => (static::canAccess() ? $record->roles() : $record->displayableRoles())
+                                ->pluck('name')
+                                ->all())
                             ->badge()
                             ->wrap()
                             ->formatStateUsing(fn (string $state): string => __('permission.role.' . $state))
                             ->color(fn (string $state): string => Role::toFilamentColor($state))
-                            ->hidden(fn (User $record) => self::visibleRoleNames($record) === []),
+                            ->hidden(fn (?array $state): bool => empty($state)),
 
                         Infolists\Components\TextEntry::make('Permissions')
                             ->label('Permissions (legacy)')
@@ -463,11 +451,6 @@ class UserResource extends Resource
 
     public static function getRecordSubNavigation(Page $page): array
     {
-        // Code reviewers can only open the details page.
-        if (!static::canAccess()) {
-            return [];
-        }
-
         return $page->generateNavigationItems([
             Pages\Details::class,
             Pages\Roles::class,

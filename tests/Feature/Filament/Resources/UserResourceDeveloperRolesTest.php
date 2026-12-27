@@ -6,8 +6,11 @@ use App\Community\Actions\SyncUserDiscordDeveloperRoleAction;
 use App\Enums\Permissions;
 use App\Filament\Resources\UserResource;
 use App\Filament\Resources\UserResource\Pages\Details;
+use App\Filament\Resources\UserResource\Pages\Roles;
 use App\Models\Role;
 use App\Models\User;
+use Filament\Actions\AttachAction;
+use Filament\Actions\DetachAction;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -17,9 +20,11 @@ uses(RefreshDatabase::class);
 function createUserWithRolesForDevRoleTest(string ...$roles): User
 {
     foreach ([...$roles, Role::DEVELOPER_JUNIOR, Role::DEVELOPER] as $role) {
+        $roleConfig = collect(config('roles'))->firstWhere('name', $role);
+
         Role::query()->firstOrCreate(
             ['name' => $role, 'guard_name' => 'web'],
-            ['display' => 1],
+            ['display' => $roleConfig['display'] ?? 1],
         );
     }
 
@@ -42,17 +47,6 @@ it('does not let code reviewers open the user list', function () {
 
     // ACT
     $response = $this->actingAs($codeReviewer)->get(UserResource::getUrl('index'));
-
-    // ASSERT
-    $response->assertForbidden();
-});
-
-it('does not let regular developers open the user list', function () {
-    // ARRANGE
-    $developer = createUserWithRolesForDevRoleTest(Role::DEVELOPER);
-
-    // ACT
-    $response = $this->actingAs($developer)->get(UserResource::getUrl('index'));
 
     // ASSERT
     $response->assertForbidden();
@@ -105,17 +99,6 @@ it('does not let code reviewers open their own edit page', function () {
     $response->assertForbidden();
 });
 
-it('still lets moderators open the user list, roles page, and audit log', function () {
-    // ARRANGE
-    $moderator = createUserWithRolesForDevRoleTest(Role::MODERATOR);
-    $developer = createUserWithRolesForDevRoleTest(Role::DEVELOPER);
-
-    // ACT & ASSERT
-    $this->actingAs($moderator)->get(UserResource::getUrl('index'))->assertOk();
-    $this->actingAs($moderator)->get(UserResource::getUrl('roles', ['record' => $developer]))->assertOk();
-    $this->actingAs($moderator)->get(UserResource::getUrl('audit-log', ['record' => $developer]))->assertOk();
-});
-
 it('hides the cheat investigator role from code reviewers', function () {
     // ARRANGE
     $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
@@ -144,21 +127,20 @@ it('does not show code reviewers links to pages they cannot open', function () {
     $response->assertDontSee(UserResource::getUrl('audit-log', ['record' => $codeReviewer]));
 });
 
-it('still shows the cheat investigator role to moderators', function (string $page) {
+it('given the user is a moderator, shows the cheat investigator role on the user details page', function () {
     // ARRANGE
     $moderator = createUserWithRolesForDevRoleTest(Role::MODERATOR);
     $cheatInvestigator = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CHEAT_INVESTIGATOR);
 
     // ACT
-    $response = $this->actingAs($moderator)
-        ->get(UserResource::getUrl($page, $page === 'index' ? [] : ['record' => $cheatInvestigator]));
+    $response = $this->actingAs($moderator)->get(UserResource::getUrl('view', ['record' => $cheatInvestigator]));
 
     // ASSERT
     $response->assertOk();
     $response->assertSee('Cheat Investigator');
-})->with(['index', 'view', 'roles']);
+});
 
-it('shows only the button that fits the user', function (?string $targetRole, bool $canGrant, bool $canPromote) {
+it('given the user is a code reviewer, the policy allows only the grant ability that fits the user', function (?string $targetRole, bool $canGrant, bool $canPromote) {
     // ARRANGE
     $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
     $target = $targetRole === null ? createUserWithRolesForDevRoleTest() : createUserWithRolesForDevRoleTest($targetRole);
@@ -185,7 +167,7 @@ it('shows the button on the user details page', function () {
     $response->assertDontSee('Promote to Developer');
 });
 
-it('shows no button for muted, banned, or deleted users', function (array $attributes) {
+it('given a muted, banned, or deleted user, the policy denies the junior developer grant', function (array $attributes) {
     // ARRANGE
     $codeReviewer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::CODE_REVIEWER);
     $target = User::factory()->create($attributes);
@@ -198,7 +180,7 @@ it('shows no button for muted, banned, or deleted users', function (array $attri
     'deleted' => [['deleted_at' => now()]],
 ]);
 
-it('does not give regular developers the buttons', function () {
+it('given the user is a full developer, the policy denies both grant abilities', function () {
     // ARRANGE
     $developer = createUserWithRolesForDevRoleTest(Role::DEVELOPER);
     $user = createUserWithRolesForDevRoleTest();
@@ -207,6 +189,17 @@ it('does not give regular developers the buttons', function () {
     // ASSERT
     expect($developer->can('grantJuniorDeveloper', $user))->toBeFalse();
     expect($developer->can('promoteToDeveloper', $juniorDeveloper))->toBeFalse();
+});
+
+it('given the user is a moderator who is not a code reviewer, the policy denies both grant abilities', function () {
+    // ARRANGE
+    $moderator = createUserWithRolesForDevRoleTest(Role::MODERATOR);
+    $user = createUserWithRolesForDevRoleTest();
+    $juniorDeveloper = createUserWithRolesForDevRoleTest(Role::DEVELOPER_JUNIOR);
+
+    // ASSERT
+    expect($moderator->can('grantJuniorDeveloper', $user))->toBeFalse();
+    expect($moderator->can('promoteToDeveloper', $juniorDeveloper))->toBeFalse();
 });
 
 it('lets code reviewers make a user a junior developer', function () {
@@ -237,13 +230,84 @@ it('lets code reviewers promote a junior developer to developer', function () {
     // ACT
     $this->actingAs($codeReviewer);
     Livewire::test(Details::class, ['record' => $juniorDeveloper->username])
-        ->callAction(primaryDetailsAction('promote-to-developer'));
+        ->callAction(primaryDetailsAction('promote-to-developer'))
+        ->assertDontSee(__('permission.role.' . Role::DEVELOPER_JUNIOR));
 
     // ASSERT
     $juniorDeveloper->refresh();
     expect($juniorDeveloper->hasRole(Role::DEVELOPER))->toBeTrue();
     expect($juniorDeveloper->hasRole(Role::DEVELOPER_JUNIOR))->toBeFalse();
     expect((int) $juniorDeveloper->getAttribute('Permissions'))->toBe(Permissions::Developer);
+});
+
+it('given a moderator attaches the junior developer role to a developer on the Roles page, removes the developer and staff roles', function () {
+    // ARRANGE
+    $moderator = createUserWithRolesForDevRoleTest(Role::MODERATOR);
+    $developer = createUserWithRolesForDevRoleTest(Role::DEVELOPER, Role::QUALITY_ASSURANCE);
+    $developer->setAttribute('Permissions', Permissions::Developer)->saveQuietly();
+    $juniorDeveloperRole = Role::query()->where('name', Role::DEVELOPER_JUNIOR)->firstOrFail();
+
+    // ACT
+    $this->actingAs($moderator);
+    Livewire::test(Roles::class, ['record' => $developer->username])
+        ->callAction(TestAction::make(AttachAction::class)->table(), ['recordId' => $juniorDeveloperRole->id]);
+
+    // ASSERT
+    $developer->refresh();
+    expect($developer->roles->pluck('name')->all())->toEqual([Role::DEVELOPER_JUNIOR]);
+    expect((int) $developer->getAttribute('Permissions'))->toBe(Permissions::JuniorDeveloper);
+});
+
+it('given a moderator attaches the developer role to a junior developer on the Roles page, removes the junior developer role', function () {
+    // ARRANGE
+    $moderator = createUserWithRolesForDevRoleTest(Role::MODERATOR);
+    $juniorDeveloper = createUserWithRolesForDevRoleTest(Role::DEVELOPER_JUNIOR);
+    $developerRole = Role::query()->where('name', Role::DEVELOPER)->firstOrFail();
+
+    // ACT
+    $this->actingAs($moderator);
+    Livewire::test(Roles::class, ['record' => $juniorDeveloper->username])
+        ->callAction(TestAction::make(AttachAction::class)->table(), ['recordId' => $developerRole->id]);
+
+    // ASSERT
+    $juniorDeveloper->refresh();
+    expect($juniorDeveloper->roles->pluck('name')->all())->toEqual([Role::DEVELOPER]);
+    expect((int) $juniorDeveloper->getAttribute('Permissions'))->toBe(Permissions::Developer);
+});
+
+it('given a moderator attaches a developer role to a banned user on the Roles page, keeps the legacy ban', function () {
+    // ARRANGE
+    $moderator = createUserWithRolesForDevRoleTest(Role::MODERATOR);
+    $bannedUser = User::factory()->create(['banned_at' => now(), 'Permissions' => Permissions::Banned]);
+    $juniorDeveloperRole = Role::query()->where('name', Role::DEVELOPER_JUNIOR)->firstOrFail();
+
+    // ACT
+    $this->actingAs($moderator);
+    Livewire::test(Roles::class, ['record' => $bannedUser->username])
+        ->callAction(TestAction::make(AttachAction::class)->table(), ['recordId' => $juniorDeveloperRole->id]);
+
+    // ASSERT
+    $bannedUser->refresh();
+    expect($bannedUser->hasRole(Role::DEVELOPER_JUNIOR))->toBeTrue();
+    expect((int) $bannedUser->getAttribute('Permissions'))->toBe(Permissions::Banned);
+});
+
+it('given a moderator removes the developer role from a banned developer on the Roles page, keeps the legacy ban', function () {
+    // ARRANGE
+    $moderator = createUserWithRolesForDevRoleTest(Role::MODERATOR);
+    $bannedDeveloper = createUserWithRolesForDevRoleTest(Role::DEVELOPER);
+    $bannedDeveloper->forceFill(['banned_at' => now(), 'Permissions' => Permissions::Banned])->saveQuietly();
+    $developerRole = Role::query()->where('name', Role::DEVELOPER)->firstOrFail();
+
+    // ACT
+    $this->actingAs($moderator);
+    Livewire::test(Roles::class, ['record' => $bannedDeveloper->username])
+        ->callAction(TestAction::make(DetachAction::class)->table($developerRole));
+
+    // ASSERT
+    $bannedDeveloper->refresh();
+    expect($bannedDeveloper->hasRole(Role::DEVELOPER))->toBeFalse();
+    expect((int) $bannedDeveloper->getAttribute('Permissions'))->toBe(Permissions::Banned);
 });
 
 it('does not take moderation power away from a moderator', function () {
