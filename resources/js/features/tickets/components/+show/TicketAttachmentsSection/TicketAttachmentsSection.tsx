@@ -144,7 +144,7 @@ const AttachmentList: FC<AttachmentListProps> = ({ attachments }) => {
         <m.div
           key="attachment-list"
           initial={doesPreferReducedMotion ? false : { marginBottom: -SECTION_GAP_PX }}
-          animate={{ marginBottom: 0 }}
+          animate={{ marginBottom: 0, opacity: 1 }}
           transition={{ duration: 0.22, ease: attachmentMotion.ease }}
           exit={buildLeavingTarget({
             doesPreferReducedMotion,

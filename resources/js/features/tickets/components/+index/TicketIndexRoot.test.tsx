@@ -1000,26 +1000,20 @@ describe('Component: TicketIndexRoot', () => {
     await userEvent.type(inputEl, '3');
 
     // ASSERT
-    await waitFor(
-      () => {
-        expect(getSpy).toHaveBeenCalledWith([
-          'api.ticket.index',
-          {
-            scope: 'all',
-            sort: '-createdAt',
-            group: 'none',
-            'filter[status]': 'unresolved',
-            'filter[type]': '0',
-            'page[number]': 3,
-          },
-        ]);
+    expect(
+      await screen.findByRole('link', { name: 'Ticket #3001' }, { timeout: 2000 }),
+    ).toBeVisible();
+    expect(getSpy).toHaveBeenCalledWith([
+      'api.ticket.index',
+      {
+        scope: 'all',
+        sort: '-createdAt',
+        group: 'none',
+        'filter[status]': 'unresolved',
+        'filter[type]': '0',
+        'page[number]': 3,
       },
-      { timeout: 2000 },
-    );
-
-    await waitFor(() => {
-      expect(screen.getByRole('link', { name: 'Ticket #3001' })).toBeVisible();
-    });
+    ]);
   });
 
   it('given the URL has a filter and a sort, also sends those things to the API when the user paginates', async () => {

@@ -16,7 +16,7 @@ interface OAuthBackgroundGlowProps {
 }
 
 export const OAuthBackgroundGlow: FC<OAuthBackgroundGlowProps> = ({
-  initial,
+  initial = false,
   variant = 'default',
 }) => {
   const rgb = glowColors[variant];
