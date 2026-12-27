@@ -40,7 +40,9 @@ export const PlaytimeStatistics: FC = () => {
   const totalPlayers =
     currentMode === 'hardcore' ? playersHardcore : playersTotal - playersHardcore;
   const timesCompleted =
-    currentMode === 'hardcore' ? achievementSet.timesCompletedHardcore : achievementSet.timesCompleted;
+    currentMode === 'hardcore'
+      ? achievementSet.timesCompletedHardcore
+      : achievementSet.timesCompleted;
 
   const handleValueChange = (val?: PlayMode) => {
     if (!val) {

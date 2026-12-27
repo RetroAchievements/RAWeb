@@ -459,32 +459,29 @@ describe('Component: GameAchievementSet', () => {
       achievementSet: createAchievementSet({ id: 123 }),
     });
 
-    render(
-      <GameAchievementSet achievements={[]} gameAchievementSet={gameAchievementSet} />,
-      {
-        jotaiAtoms: [
-          [currentPlayableListSortAtom, 'normal'],
-          //
-        ],
-        pageProps: {
-          game,
-          achievementSetClaims: [],
-          auth: { user: createAuthenticatedUser() },
-          aggregateCredits: createAggregateAchievementSetCredits(),
-          backingGame: game,
-          ziggy: createZiggyProps(),
-          playerAchievementSets: {
-            123: createPlayerAchievementSet({
-              completedAt: '2024-05-15T14:30:00.000000Z', // !!
-              completedHardcoreAt: '2024-05-15T14:30:00.000000Z', // !!
-              timeTaken: 7200, // !!
-              timeTakenHardcore: null,
-            }),
-          },
-          isViewingPublishedAchievements: true,
+    render(<GameAchievementSet achievements={[]} gameAchievementSet={gameAchievementSet} />, {
+      jotaiAtoms: [
+        [currentPlayableListSortAtom, 'normal'],
+        //
+      ],
+      pageProps: {
+        game,
+        achievementSetClaims: [],
+        auth: { user: createAuthenticatedUser() },
+        aggregateCredits: createAggregateAchievementSetCredits(),
+        backingGame: game,
+        ziggy: createZiggyProps(),
+        playerAchievementSets: {
+          123: createPlayerAchievementSet({
+            completedAt: '2024-05-15T14:30:00.000000Z', // !!
+            completedHardcoreAt: '2024-05-15T14:30:00.000000Z', // !!
+            timeTaken: 7200, // !!
+            timeTakenHardcore: null,
+          }),
         },
+        isViewingPublishedAchievements: true,
       },
-    );
+    });
 
     // ASSERT
     expect(screen.getAllByText(/0%/i)[0]).toBeVisible();

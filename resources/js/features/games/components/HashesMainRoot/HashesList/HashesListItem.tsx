@@ -35,8 +35,10 @@ export const HashesListItem: FC<HashListingProps> = ({ hash }) => {
         {hash.source ? (
           <BaseTooltip>
             <BaseTooltipTrigger asChild>
-              <a aria-label={t('Additional information')}
-                 href={`/redirect?url=${escapedResourceUrl}`}>
+              <a
+                aria-label={t('Additional information')}
+                href={`/redirect?url=${escapedResourceUrl}`}
+              >
                 <LuInfo
                   className={cn(
                     'size-4 text-neutral-500 transition hover:text-neutral-300 sm:inline cursor-pointer',

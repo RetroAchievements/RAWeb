@@ -985,12 +985,10 @@ describe('Component: TicketCloseDialog', () => {
     await userEvent.click(screen.getByRole('radio', { name: /^Yes/ }));
 
     // ASSERT
-    expect(
-      screen.getByRole('radio', { name: /^Covered by another ticket/ }),
-    ).toHaveAccessibleName(/Suggested/);
-    expect(
-      screen.getByRole('radio', { name: /^Covered by another ticket/ }),
-    ).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Covered by another ticket/ })).toHaveAccessibleName(
+      /Suggested/,
+    );
+    expect(screen.getByRole('radio', { name: /^Covered by another ticket/ })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: /^Yes/ })).not.toHaveAccessibleName(/Suggested/);
     expect(screen.getByRole('radio', { name: /^It was already fixed/ })).not.toHaveAccessibleName(
       /Suggested/,
