@@ -6,7 +6,6 @@ namespace App\Models;
 
 use App\Support\Database\Eloquent\BaseModel;
 use Database\Factories\UserGameBadgePreferenceFactory;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -69,19 +68,6 @@ class UserGameBadgePreference extends BaseModel
             ->where('game_id', $gameId)
             ->whereIn('sha1', $sha1s)
             ->delete();
-    }
-
-    /**
-     * Prune preferences for a set of game_badges rows that are about to be deleted.
-     *
-     * @param Builder<GameBadge> $badges
-     */
-    public static function pruneForBadgeRows(Builder $badges): void
-    {
-        $badges->clone()
-            ->get(['game_id', 'sha1'])
-            ->groupBy('game_id')
-            ->each(fn ($rows, $gameId) => static::pruneForBadges((int) $gameId, $rows->pluck('sha1')->all()));
     }
 
     // == accessors

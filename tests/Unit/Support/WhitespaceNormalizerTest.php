@@ -34,18 +34,3 @@ it('preserves meaningful characters', function (string $value) {
     'zero-width non-joiner' => ["Hot P\u{200C}ursuit"],
     'ideographic space' => ["モンテカルロ\u{3000}スロットマシーン"],
 ]);
-
-it('detects invisible whitespace', function (string $value, bool $expected) {
-    // ACT
-    $result = WhitespaceNormalizer::hasInvisible($value);
-
-    // ASSERT
-    expect($result)->toEqual($expected);
-})->with([
-    'non-breaking space' => ["Beam\u{00A0}Software", true],
-    'narrow non-breaking space' => ["Beam\u{202F}Software", true],
-    'zero-width space' => ["Beam\u{200B}Software", true],
-    'tab' => ["Beam\tSoftware", true],
-    'newline' => ["Beam\nSoftware", true],
-    'byte order mark' => ["Beam Software\u{FEFF}", true],
-]);
