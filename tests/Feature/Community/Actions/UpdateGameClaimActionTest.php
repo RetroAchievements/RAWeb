@@ -116,7 +116,7 @@ it('given a set request and a new set claim, then it does not send a release not
 
     $claim = AchievementSetClaim::factory()->create([
         'game_id' => $game->id,
-        'set_type' => ClaimSetType::Revision,
+        'set_type' => ClaimSetType::NewSet,
         'status' => ClaimStatus::Active,
     ]);
 
