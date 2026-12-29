@@ -212,6 +212,8 @@ it('given a previous mastery and a revision claim with new achievements, then it
     // Arrange
     Notification::fake();
     Http::fake();
+    $now = Carbon::now();
+    Carbon::setTestNow($now);
 
     $admin = User::factory()->create();
     $this->actingAs($admin);
@@ -230,12 +232,19 @@ it('given a previous mastery and a revision claim with new achievements, then it
         'award_key' => $game->id,
     ]);
 
+    $now = $now->clone()->addMinutes(10);
+    Carbon::setTestNow($now);
     $claim = AchievementSetClaim::factory()->create([
         'game_id' => $game->id,
         'set_type' => ClaimSetType::Revision,
         'status' => ClaimStatus::Active,
     ]);
+
     Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+    $now = $now->clone()->addDays(1);
+    $achievementSet->updated_at = $now;
+    $achievementSet->save();
+    Carbon::setTestNow($now);
 
     // Act
     (new UpdateGameClaimAction())->execute($claim, ['status' => ClaimStatus::Complete->value]);
@@ -248,6 +257,8 @@ it('given a previous mastery and a revision claim without new achievements, then
     // Arrange
     Notification::fake();
     Http::fake();
+    $now = Carbon::now();
+    Carbon::setTestNow($now);
 
     $admin = User::factory()->create();
     $this->actingAs($admin);
@@ -266,6 +277,8 @@ it('given a previous mastery and a revision claim without new achievements, then
         'award_key' => $game->id,
     ]);
 
+    $now = $now->clone()->addMinutes(10);
+    Carbon::setTestNow($now);
     $claim = AchievementSetClaim::factory()->create([
         'game_id' => $game->id,
         'set_type' => ClaimSetType::Revision,
@@ -277,4 +290,54 @@ it('given a previous mastery and a revision claim without new achievements, then
 
     // Assert
     Notification::assertNotSentTo($masterer, SetRevisionNotification::class);
+});
+
+it('given a previous mastery and a revision claim with new achievements promoted days before the claim was completed, then it sends a revision notification', function () {
+    // Arrange
+    Notification::fake();
+    Http::fake();
+    $now = Carbon::now();
+    Carbon::setTestNow($now);
+
+    $admin = User::factory()->create();
+    $this->actingAs($admin);
+
+    $system = System::factory()->create(['name' => 'Genesis/Mega Drive']);
+    $game = Game::factory()->create(['title' => 'Ristar', 'system_id' => $system->id]);
+    Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+    (new UpsertGameCoreAchievementSetFromLegacyFlagsAction())->execute($game);
+    $achievementSet = $game->gameAchievementSets()->core()->first()?->achievementSet;
+    (new CheckForAchievementSetChangesAction())->execute($achievementSet);
+
+    $masterer = User::factory()->create();
+    PlayerBadge::factory()->create([
+        'user_id' => $masterer->id,
+        'award_type' => AwardType::Mastery,
+        'award_key' => $game->id,
+    ]);
+
+    $now = $now->clone()->addMinutes(10);
+    Carbon::setTestNow($now);
+    $claim = AchievementSetClaim::factory()->create([
+        'game_id' => $game->id,
+        'set_type' => ClaimSetType::Revision,
+        'status' => ClaimStatus::Active,
+    ]);
+
+    Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+    $now = $now->clone()->addDays(1);
+    $achievementSet->updated_at = $now;
+    $achievementSet->save();
+    Carbon::setTestNow($now);
+
+    // This simulates the daily job capturing the new achievements before the claim is completed
+    (new CheckForAchievementSetChangesAction())->execute($achievementSet);
+
+    // Act - the completed claim will see the version created above, but should still send the notification
+    $now = $now->addDays(1);
+    Carbon::setTestNow($now);
+    (new UpdateGameClaimAction())->execute($claim, ['status' => ClaimStatus::Complete->value]);
+
+    // Assert
+    Notification::assertSentTo($masterer, SetRevisionNotification::class);
 });

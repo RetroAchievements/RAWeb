@@ -10,13 +10,13 @@ use App\Platform\Support\AchievementSetDefinition;
 
 class CheckForAchievementSetChangesAction
 {
-    public function execute(AchievementSet $achievementSet): array
+    public function execute(AchievementSet $achievementSet): ?AchievementSetVersion
     {
         $latestVersion = $achievementSet->versions()->orderByDesc('version')->first();
 
         // an unversioned set with no published achievements isn't worth versioning - bail.
         if (!$latestVersion && !$achievementSet->achievements_published) {
-            return [null, null];
+            return null;
         }
 
         $currentDefinition = (new BuildAchievementSetDefinitionAction())->execute($achievementSet);
@@ -36,7 +36,7 @@ class CheckForAchievementSetChangesAction
                 $latestVersion->definition = $currentDefinition;
                 $latestVersion->save();
 
-                return [$latestVersion, $latestVersion];
+                return $latestVersion;
             }
 
             $latestVersion->save();
@@ -54,7 +54,7 @@ class CheckForAchievementSetChangesAction
             'created_at' => $achievementSet->updated_at,
         ]);
 
-        return [$latestVersion, $newVersion];
+        return $newVersion;
     }
 
     /**

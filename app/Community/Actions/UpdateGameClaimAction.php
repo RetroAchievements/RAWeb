@@ -116,16 +116,18 @@ class UpdateGameClaimAction
         $game->achievementSetClaims()->active()->update(['status' => $claim->status, 'finished_at' => $claim->finished_at]);
 
         // create a new AchievementSetVersion
-        $versionBefore = null;
         $versionAfter = null;
         $achievementSet = $game->gameAchievementSets()->core()->first()?->achievementSet;
         if ($achievementSet) {
-            [$versionBefore, $versionAfter] = (new CheckForAchievementSetChangesAction())->execute($achievementSet);
+            $versionAfter = (new CheckForAchievementSetChangesAction())->execute($achievementSet);
         }
 
         if ($claim->set_type === ClaimSetType::Revision) {
             $newAchievementsAdded = false;
             if ($versionAfter !== null) {
+                // Always compare to the version prior to making the claim as new achievements published during
+                // the claim may have been captured by the daily CheckForAchievementSetChanges job.
+                $versionBefore = $achievementSet->versions()->where('created_at', '<', $claim->created_at)->orderByDesc('version')->first();
                 if ($versionBefore === null || $versionAfter->achievements_published > $versionBefore->achievements_published) {
                     $newAchievementsAdded = true;
                 }
