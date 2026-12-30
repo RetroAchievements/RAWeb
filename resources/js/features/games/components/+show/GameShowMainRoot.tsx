@@ -38,7 +38,11 @@ export const GameShowMainRoot: FC = () => {
     game.gameAchievementSets!,
     targetAchievementSetId,
   );
-  const canManageProgress = getCanManageProgress(targetAchievementSetId, allPageAchievements, playerAchievementSets);
+  const canManageProgress = getCanManageProgress(
+    targetAchievementSetId,
+    allPageAchievements,
+    playerAchievementSets,
+  );
 
   return (
     <div data-testid="game-show" className="flex flex-col gap-3">

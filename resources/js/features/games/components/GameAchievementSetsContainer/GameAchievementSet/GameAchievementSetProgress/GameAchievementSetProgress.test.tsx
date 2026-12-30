@@ -156,10 +156,7 @@ describe('Component: GameAchievementSetProgress', () => {
     });
 
     render(
-      <GameAchievementSetProgress
-        achievements={[]}
-        gameAchievementSet={gameAchievementSet}
-      />,
+      <GameAchievementSetProgress achievements={[]} gameAchievementSet={gameAchievementSet} />,
       {
         pageProps: {
           auth: { user: createAuthenticatedUser() },

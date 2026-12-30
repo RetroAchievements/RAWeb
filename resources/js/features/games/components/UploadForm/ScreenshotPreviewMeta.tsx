@@ -51,9 +51,7 @@ export const ScreenshotPreviewMeta: FC<ScreenshotPreviewMetaProps> = ({
           </span>
         )}
 
-        <span className="text-neutral-400">
-          {`${width}x${height}`}
-        </span>
+        <span className="text-neutral-400">{`${width}x${height}`}</span>
       </div>
 
       {!isResolutionValid ? (

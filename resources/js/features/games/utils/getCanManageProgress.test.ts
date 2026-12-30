@@ -1,7 +1,4 @@
-import {
-  createAchievement,
-  createPlayerAchievementSet,
-} from '@/test/factories';
+import { createAchievement, createPlayerAchievementSet } from '@/test/factories';
 
 import { getCanManageProgress } from './getCanManageProgress';
 
@@ -31,7 +28,10 @@ describe('Hook: useCanManageProgress', () => {
   it('given the user has progress, returns true', () => {
     // ARRANGE
     const achievements = [
-      createAchievement({ unlockedAt: '2024-01-01T00:00:00Z', unlockedHardcoreAt: '2024-01-01T00:00:00Z' }),
+      createAchievement({
+        unlockedAt: '2024-01-01T00:00:00Z',
+        unlockedHardcoreAt: '2024-01-01T00:00:00Z',
+      }),
       createAchievement({ unlockedAt: '2024-01-01T00:00:00Z', unlockedHardcoreAt: undefined }),
       createAchievement({ unlockedAt: undefined, unlockedHardcoreAt: undefined }),
     ];

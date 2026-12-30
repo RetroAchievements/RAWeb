@@ -43,7 +43,7 @@ describe('Component: TicketStateGlyph', () => {
 
     // ACT
     await userEvent.hover(screen.getByRole('img', { name: 'Resolved' }));
-    await act(() => vi.advanceTimersByTimeAsync(1500)); // past Radix's 700ms tooltip delay
+    await act(() => vi.advanceTimersByTimeAsync(1500));
 
     // ASSERT
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
