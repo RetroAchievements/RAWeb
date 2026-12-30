@@ -19,7 +19,6 @@ export const GameShowMainRoot: FC = () => {
     game,
     hasMatureContent,
     isViewingPublishedAchievements,
-    numScreenshots,
     playerGameProgressionAwards,
     playerAchievementSets,
     screenshots,
@@ -39,7 +38,11 @@ export const GameShowMainRoot: FC = () => {
     game.gameAchievementSets!,
     targetAchievementSetId,
   );
-  const canManageProgress = getCanManageProgress(targetAchievementSetId, allPageAchievements, playerAchievementSets);
+  const canManageProgress = getCanManageProgress(
+    targetAchievementSetId,
+    allPageAchievements,
+    playerAchievementSets,
+  );
 
   return (
     <div data-testid="game-show" className="flex flex-col gap-3">
@@ -54,7 +57,6 @@ export const GameShowMainRoot: FC = () => {
         imageTitleDimensions={game.imageTitleDimensions}
         imageTitleUrl={game.imageTitleUrl!}
         isPixelated={!game.system!.supportsUpscaledScreenshots}
-        numScreenshots={numScreenshots}
         screenshots={screenshots}
       />
 

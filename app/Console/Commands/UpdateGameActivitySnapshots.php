@@ -266,8 +266,10 @@ class UpdateGameActivitySnapshots extends Command
 
     /**
      * Find active time-bounded events for the given game IDs.
-     * Excludes evergreen events (where dates are null) since those
+     * Excludes evergreen events (where end date is null) since those
      * don't indicate a specific trending catalyst.
+     * Events with an end date but no start date are still
+     * time-restricted. They just allow prior credit.
      *
      * @param array<int> $gameIds
      * @return array<int, Event> keyed by game_id
@@ -279,7 +281,6 @@ class UpdateGameActivitySnapshots extends Command
         }
 
         return EventAchievement::active($this->targetDate)
-            ->whereNotNull('active_from')
             ->whereNotNull('active_until')
             ->with(['sourceAchievement:id,game_id', 'event'])
             ->whereHas('sourceAchievement', fn ($q) => $q->whereIn('game_id', $gameIds))

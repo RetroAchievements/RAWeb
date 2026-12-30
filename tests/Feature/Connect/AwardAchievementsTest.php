@@ -16,6 +16,7 @@ use App\Platform\Actions\AssociateAchievementSetToGameAction;
 use App\Platform\Enums\AchievementSetType;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Feature\Concerns\TestsEmulatorUserAgent;
 use Tests\Feature\Platform\Concerns\TestsPlayerAchievements;
@@ -1264,5 +1265,135 @@ describe('validation', function () {
             'user_id' => $this->user->id,
             'game_id' => $game->id,
         ]);
+    });
+});
+
+describe('player counts', function () {
+    test('adds the player to the player counts for their first unlock', function (int $hardcore, int $expectedPlayersHardcore) {
+        $data = AwardAchievementsTestHelpers::createStandaloneGame();
+        $game = $data['game'];
+        $achievement1 = $data['achievements'][0];
+        $delegatedUser = $data['delegatedUser'];
+        $integrationUser = $data['integrationUser'];
+
+        $params = [
+            'u' => $integrationUser->username,
+            't' => $integrationUser->connect_token,
+            'r' => 'awardachievements',
+            'k' => $delegatedUser->username,
+        ];
+        $payload = [
+            'a' => $achievement1->id,
+            'h' => $hardcore,
+            'v' => AwardAchievementsTestHelpers::buildValidationHash(strval($achievement1->id), $delegatedUser, $hardcore),
+        ];
+
+        $this->post(sprintf('dorequest.php?%s', http_build_query($params)), $payload)
+            ->assertSuccessful()
+            ->assertJsonPath('AchievementsRemaining', 5);
+
+        $game->refresh();
+        expect($game->players_total)->toEqual(1);
+        expect($game->players_hardcore)->toEqual($expectedPlayersHardcore);
+
+        $coreSet = $game->gameAchievementSets()->core()->first()->achievementSet;
+        expect($coreSet->players_total)->toEqual(1);
+        expect($coreSet->players_hardcore)->toEqual($expectedPlayersHardcore);
+    })->with([
+        'hardcore' => [1, 1],
+        'softcore' => [0, 0],
+    ]);
+
+    test('adds the player to the hardcore player count when transitioning a casual unlock to hardcore', function () {
+        $data = AwardAchievementsTestHelpers::createStandaloneGame();
+        $game = $data['game'];
+        $achievement1 = $data['achievements'][0];
+        $delegatedUser = $data['delegatedUser'];
+        $integrationUser = $data['integrationUser'];
+
+        $this->addCasualUnlock($delegatedUser, $achievement1, Carbon::now()->subMinutes(65));
+
+        $params = [
+            'u' => $integrationUser->username,
+            't' => $integrationUser->connect_token,
+            'r' => 'awardachievements',
+            'k' => $delegatedUser->username,
+        ];
+        $payload = [
+            'a' => $achievement1->id,
+            'h' => 1,
+            'v' => AwardAchievementsTestHelpers::buildValidationHash(strval($achievement1->id), $delegatedUser, 1),
+        ];
+
+        $this->post(sprintf('dorequest.php?%s', http_build_query($params)), $payload)
+            ->assertSuccessful()
+            ->assertJsonPath('AchievementsRemaining', 5);
+
+        $game->refresh();
+        expect($game->players_total)->toEqual(1);
+        expect($game->players_hardcore)->toEqual(1);
+    });
+
+    test('keeps the stored unlock counts at zero for the unlock job on the first hardcore unlock', function () {
+        $data = AwardAchievementsTestHelpers::createStandaloneGame();
+        $game = $data['game'];
+        $achievement1 = $data['achievements'][0];
+        $delegatedUser = $data['delegatedUser'];
+        $integrationUser = $data['integrationUser'];
+
+        Queue::fake();
+
+        $params = [
+            'u' => $integrationUser->username,
+            't' => $integrationUser->connect_token,
+            'r' => 'awardachievements',
+            'k' => $delegatedUser->username,
+        ];
+        $payload = [
+            'a' => $achievement1->id,
+            'h' => 1,
+            'v' => AwardAchievementsTestHelpers::buildValidationHash(strval($achievement1->id), $delegatedUser, 1),
+        ];
+
+        $this->post(sprintf('dorequest.php?%s', http_build_query($params)), $payload)
+            ->assertSuccessful()
+            ->assertJsonPath('AchievementsRemaining', 5);
+
+        $playerGame = PlayerGame::where('user_id', $delegatedUser->id)->where('game_id', $game->id)->first();
+        expect($playerGame->achievements_unlocked)->toEqual(0);
+        expect($playerGame->achievements_unlocked_hardcore)->toEqual(0);
+    });
+
+    test('saves both increased unlock counts before the unlock job executes for a player with a hardcore unlock', function () {
+        $data = AwardAchievementsTestHelpers::createStandaloneGame();
+        $game = $data['game'];
+        $achievement1 = $data['achievements'][0];
+        $achievement2 = $data['achievements'][1];
+        $delegatedUser = $data['delegatedUser'];
+        $integrationUser = $data['integrationUser'];
+
+        $this->addHardcoreUnlock($delegatedUser, $achievement1, Carbon::now()->subMinutes(65));
+
+        Queue::fake();
+
+        $params = [
+            'u' => $integrationUser->username,
+            't' => $integrationUser->connect_token,
+            'r' => 'awardachievements',
+            'k' => $delegatedUser->username,
+        ];
+        $payload = [
+            'a' => $achievement2->id,
+            'h' => 1,
+            'v' => AwardAchievementsTestHelpers::buildValidationHash(strval($achievement2->id), $delegatedUser, 1),
+        ];
+
+        $this->post(sprintf('dorequest.php?%s', http_build_query($params)), $payload)
+            ->assertSuccessful()
+            ->assertJsonPath('AchievementsRemaining', 4);
+
+        $playerGame = PlayerGame::where('user_id', $delegatedUser->id)->where('game_id', $game->id)->first();
+        expect($playerGame->achievements_unlocked)->toEqual(2);
+        expect($playerGame->achievements_unlocked_hardcore)->toEqual(2);
     });
 });

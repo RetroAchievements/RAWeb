@@ -279,6 +279,69 @@ class TicketControllerTest extends TestCase
         );
     }
 
+    public function testCreateGivenAttachmentsAreEnabledReturnsPermissionAndUploadRules(): void
+    {
+        // Arrange
+        config(['feature.ticket_attachments' => true]);
+
+        $system = System::factory()->create(['name' => 'Nintendo 64', 'active' => true]);
+        $game = Game::factory()->create(['title' => 'StarCraft 64', 'system_id' => $system->id]);
+        GameHash::factory()->create(['game_id' => $game->id]);
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $system->emulators()->attach(Emulator::factory()->create()->id);
+
+        /** @var User $user */
+        $user = User::factory()->create([
+            'created_at' => Carbon::now()->subWeeks(2),
+            'email_verified_at' => Carbon::parse('2013-01-01'),
+        ]);
+        $this->actingAs($user);
+
+        PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $game->id]);
+
+        // Act
+        $response = $this->get(route('achievement.tickets.create', ['achievement' => $achievement]));
+
+        // Assert
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('can.createTicketAttachments', true)
+            ->where('attachmentRules.maxFiles', (int) config('attachments.max_files_per_attachable'))
+            ->where('attachmentRules.batterySaveFileNamePatterns', fn ($patterns) => collect($patterns)->contains('\.sav$'))
+            ->where('savSaveStateAttachmentRules.batterySaveFileNamePatterns', fn ($patterns) => !collect($patterns)->contains('\.sav$'))
+            ->where('savSaveStateEmulatorIds', Emulator::SavSaveStateEmulatorIds)
+            ->where('rapFileEmulatorIds', Emulator::RapFileEmulatorIds)
+        );
+    }
+
+    public function testCreateGivenAttachmentsAreDisabledDoesNotAllowAttachments(): void
+    {
+        // Arrange
+        config(['feature.ticket_attachments' => false]);
+
+        $system = System::factory()->create(['name' => 'Nintendo 64', 'active' => true]);
+        $game = Game::factory()->create(['title' => 'StarCraft 64', 'system_id' => $system->id]);
+        GameHash::factory()->create(['game_id' => $game->id]);
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $system->emulators()->attach(Emulator::factory()->create()->id);
+
+        /** @var User $user */
+        $user = User::factory()->create([
+            'created_at' => Carbon::now()->subWeeks(2),
+            'email_verified_at' => Carbon::parse('2013-01-01'),
+        ]);
+        $this->actingAs($user);
+
+        PlayerGame::factory()->create(['user_id' => $user->id, 'game_id' => $game->id]);
+
+        // Act
+        $response = $this->get(route('achievement.tickets.create', ['achievement' => $achievement]));
+
+        // Assert
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('can.createTicketAttachments', false)
+        );
+    }
+
     public function testCreateGivenUserHasPlayerSessionReturnsCorrectProps(): void
     {
         // Arrange

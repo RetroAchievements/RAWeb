@@ -10,6 +10,7 @@ use App\Models\PlayerProgressReset;
 use App\Models\System;
 use App\Models\User;
 use App\Platform\Actions\ResetPlayerProgressAction;
+use App\Platform\Enums\AchievementSetType;
 use App\Platform\Enums\AchievementType;
 use App\Platform\Enums\PlayerProgressResetType;
 use App\Platform\Enums\UnlockMode;
@@ -474,6 +475,31 @@ class ResetPlayerProgressActionTest extends TestCase
             $this->assertHasHardcoreUnlock($user2, $achievement);
         }
         $this->assertHasMasteryBadge($user2, $game);
+    }
+
+    public function testResetAllUpdatesStoredMasteryCount(): void
+    {
+        $game = $this->seedGame(withHash: false);
+        $achievements = Achievement::factory()->promoted()
+            ->count(PlayerBadge::MINIMUM_ACHIEVEMENTS_COUNT_FOR_MASTERY)
+            ->create(['game_id' => $game->id]);
+
+        /** @var User $user */
+        $user = User::factory()->create();
+        /** @var User $user2 */
+        $user2 = User::factory()->create();
+        foreach ($achievements as $achievement) {
+            $this->addHardcoreUnlock($user, $achievement);
+            $this->addHardcoreUnlock($user2, $achievement);
+        }
+
+        $coreSet = $game->achievementSets()->where('type', AchievementSetType::Core)->first();
+        $this->assertEquals(2, $coreSet->times_completed_hardcore);
+
+        (new ResetPlayerProgressAction())->execute($user);
+
+        $coreSet->refresh();
+        $this->assertEquals(1, $coreSet->times_completed_hardcore);
     }
 
     public function testResetAllMultipleAuthors(): void

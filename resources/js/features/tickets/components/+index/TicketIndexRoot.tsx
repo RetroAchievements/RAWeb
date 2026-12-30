@@ -201,6 +201,7 @@ export const TicketIndexRoot: FC = () => {
       <TicketListTable
         shouldShowGameTitle={shouldShowGameTitle}
         shouldShowTicketable={shouldShowTicketable}
+        hasAttachmentSlot={!!can.viewAnyAttachments}
         hasVerdictSlot={!!can.viewTriageSignals}
         columnDefinitions={columnDefinitions}
         columnVisibility={ticketListTableProps.columnVisibility}

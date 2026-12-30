@@ -66,6 +66,7 @@ export const TicketInboxSection: FC<TicketInboxSectionProps> = ({
       <TicketListTable
         columnDefinitions={columnDefinitions}
         columnVisibility={columnVisibility}
+        hasAttachmentSlot={!!can.viewAnyAttachments}
         hasVerdictSlot={!!can.viewTriageSignals}
         paginatedTickets={{
           items: section.tickets,

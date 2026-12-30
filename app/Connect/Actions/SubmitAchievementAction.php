@@ -251,6 +251,7 @@ class SubmitAchievementAction extends BaseAuthenticatedApiAction
             if ($recalculateBeatTimes) {
                 // changing the type of an achievement or promoting/demoting it can affect
                 // the time to beat a game. recalculate them for anyone who has beaten the game.
+                // this also recalculates whether the player has earned a completion badge.
                 $affectedUserIds = PlayerGame::query()
                     ->where('game_id', $achievement->game_id)
                     ->whereNotNull('beaten_at')

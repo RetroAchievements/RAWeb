@@ -61,15 +61,11 @@ class GameShowPagePropsData extends Data
         public Lazy|Collection $allLeaderboards,
         public int $numComments,
         public int $numCompatibleHashes,
-        public int $numCompletions,
         public ?int $numInterestedDevelopers,
         public int $numLeaderboards,
         public int $numMasters,
         public int $numOpenTickets,
-        public int $numScreenshots,
-        /** @var Lazy|Collection<int, GameScreenshotData> */
-        #[AutoInertiaDeferred]
-        public Lazy|Collection $screenshots,
+        public Collection $screenshots,
         public Collection $recentPlayers,
         public Collection $recentVisibleComments,
         /** @var GameData[] */

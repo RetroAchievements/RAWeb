@@ -6,6 +6,7 @@ use App\Community\Enums\TicketResolution;
 use App\Community\Enums\TicketSignalVerdict;
 use App\Community\Enums\TicketState;
 use App\Models\Achievement;
+use App\Models\Attachment;
 use App\Models\Emulator;
 use App\Models\Game;
 use App\Models\Leaderboard;
@@ -15,6 +16,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use App\Platform\Actions\BuildTicketListAction;
 use App\Platform\Data\TicketListEntryData;
+use App\Platform\Enums\AttachmentKind;
 use App\Platform\Enums\TicketListFilterKind;
 use App\Platform\Enums\TicketListGroupField;
 use App\Platform\Enums\TicketListScope;
@@ -606,6 +608,59 @@ it('given a viewer who can see signal verdicts, the signal filter is available a
     expect(entryIds($result))->toEqual([$flaggedTicket->id]);
     expect($result['facetCounts']['signal'])->toEqual(['all' => 2, 'probably-not-defect' => 1, 'none' => 1]);
     expect(collect($filters)->pluck('kind'))->toContain(TicketListFilterKind::Signal);
+});
+
+it('given a viewer who can see every attachment, the attachment filter is available and usable', function () {
+    // ARRANGE
+    $this->seed(RolesTableSeeder::class);
+    config(['feature.ticket_attachments' => true]);
+    $viewer = User::factory()->create();
+    $viewer->assignRole(Role::TICKET_MANAGER);
+    $fixture = createTicketListFixture(0);
+    $ticketWithSaveState = Ticket::factory()->forAchievement($fixture['achievement'])->open()->create();
+    Attachment::factory()->forTicket($ticketWithSaveState)->create(['kind' => AttachmentKind::SaveState]);
+    Ticket::factory()->forAchievement($fixture['achievement'])->open()->create();
+    $action = new BuildTicketListAction();
+
+    // ACT
+    $result = $action->execute(
+        TicketListScope::All,
+        null,
+        TicketListRequest::create('/tickets', 'GET', ['filter' => ['attachment' => 'save_state']]),
+        viewer: $viewer,
+    );
+    $filters = $action->getAvailableFilters(TicketListScope::All, $viewer);
+
+    // ASSERT
+    expect(entryIds($result))->toEqual([$ticketWithSaveState->id]);
+    expect($result['facetCounts'])->toHaveKey('attachment');
+    expect(collect($filters)->pluck('kind'))->toContain(TicketListFilterKind::Attachment);
+});
+
+it('given a viewer who cannot see every attachment, the attachment filter and row attachment kinds are hidden', function () {
+    // ARRANGE
+    config(['feature.ticket_attachments' => true]);
+    $viewer = User::factory()->create();
+    $fixture = createTicketListFixture(0);
+    $ticketWithSaveState = Ticket::factory()->forAchievement($fixture['achievement'])->open()->create();
+    Attachment::factory()->forTicket($ticketWithSaveState)->create(['kind' => AttachmentKind::SaveState]);
+    $ticketWithoutAttachments = Ticket::factory()->forAchievement($fixture['achievement'])->open()->create();
+    $action = new BuildTicketListAction();
+
+    // ACT
+    $result = $action->execute(
+        TicketListScope::All,
+        null,
+        TicketListRequest::create('/tickets', 'GET', ['filter' => ['attachment' => 'save_state']]),
+        viewer: $viewer,
+    );
+    $filters = $action->getAvailableFilters(TicketListScope::All, $viewer);
+
+    // ASSERT
+    expect(entryIds($result))->toEqualCanonicalizing([$ticketWithSaveState->id, $ticketWithoutAttachments->id]);
+    expect($result['paginatedTickets']->items[0]->toArray())->not->toHaveKey('attachmentKinds');
+    expect($result['facetCounts'])->not->toHaveKey('attachment');
+    expect(collect($filters)->pluck('kind'))->not->toContain(TicketListFilterKind::Attachment);
 });
 
 it('given a viewer who cannot see signal verdicts, the signal filter is not available or usable', function () {

@@ -31,6 +31,12 @@ describe('Component: TicketChangelogEntry', () => {
     ['approved', null, 'Scott approved this ticket.', 'Open'],
     ['reopened', null, 'Scott reopened this ticket.', 'Open'],
     ['reminded', null, 'We reminded the reporter to reply.', 'Request'],
+    [
+      'reporter-unlocked',
+      null,
+      'We asked the reporter whether this ticket is still needed.',
+      'Open',
+    ],
     ['claimed', null, 'Scott claimed this ticket.', 'Open'],
     ['claim-released', null, 'Scott released their claim on this ticket.', 'Open'],
     [

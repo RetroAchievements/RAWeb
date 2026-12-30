@@ -146,6 +146,52 @@ describe('Component: ChangeEmailAddressSectionCard', () => {
     );
   });
 
+  it('given the user only has the supporter role, does not warn them about losing privileges', async () => {
+    // ARRANGE
+    const confirmSpy = vi.spyOn(window, 'confirm').mockImplementationOnce(() => true);
+    vi.spyOn(axios, 'put').mockResolvedValueOnce({ success: true });
+
+    render(<ChangeEmailAddressSectionCard />, {
+      pageProps: {
+        auth: { user: createAuthenticatedUser({ roles: ['supporter'] }) },
+        userSettings: { email: 'foo@bar.com' },
+      },
+    });
+
+    // ACT
+    await userEvent.type(screen.getByLabelText('New Email Address'), 'valid@email.com');
+    await userEvent.type(screen.getByLabelText('Confirm New Email Address'), 'valid@email.com');
+
+    await userEvent.click(screen.getByRole('button', { name: /update/i }));
+
+    // ASSERT
+    expect(confirmSpy).toHaveBeenCalledWith('Are you sure you want to change your email address?');
+  });
+
+  it('given the user has the supporter role as well as some other role, still warns them about losing privileges', async () => {
+    // ARRANGE
+    const confirmSpy = vi.spyOn(window, 'confirm').mockImplementationOnce(() => true);
+    vi.spyOn(axios, 'put').mockResolvedValueOnce({ success: true });
+
+    render(<ChangeEmailAddressSectionCard />, {
+      pageProps: {
+        auth: { user: createAuthenticatedUser({ roles: ['supporter', 'developer'] }) },
+        userSettings: { email: 'foo@bar.com' },
+      },
+    });
+
+    // ACT
+    await userEvent.type(screen.getByLabelText('New Email Address'), 'valid@email.com');
+    await userEvent.type(screen.getByLabelText('Confirm New Email Address'), 'valid@email.com');
+
+    await userEvent.click(screen.getByRole('button', { name: /update/i }));
+
+    // ASSERT
+    expect(confirmSpy).toHaveBeenCalledWith(
+      'Changing your email address will revoke your privileges and you will need to have them restored by staff. Are you sure you want to do this?',
+    );
+  });
+
   it('given the API returns a disposable email error, shows the appropriate error message', async () => {
     // ARRANGE
     vi.spyOn(window, 'confirm').mockImplementationOnce(() => true);

@@ -29,6 +29,9 @@ interface UseAttachmentUploadQueueProps {
   requestUpload: (file: File) => Promise<AttachmentUploadTarget>;
 
   rules: App.Platform.Data.AttachmentRules;
+
+  /** When false, keeps added files queued until the upload target exists (such as a ticket before submission). */
+  shouldStartUploads?: boolean;
 }
 
 /**
@@ -42,6 +45,7 @@ export function useAttachmentUploadQueue({
   register,
   requestUpload,
   rules,
+  shouldStartUploads = true,
 }: UseAttachmentUploadQueueProps): AttachmentUploadQueue {
   const [items, setItems] = useState<AttachmentUploadItem[]>([]);
   const [pickError, setPickError] = useState<AttachmentPickError | null>(null);
@@ -157,15 +161,16 @@ export function useAttachmentUploadQueue({
     abortControllersRef.current.delete(item.id);
   });
 
-  const nextItemId = findNextItemToUpload(items)?.id;
+  const nextItemId = shouldStartUploads ? findNextItemToUpload(items)?.id : undefined;
   useEffect(() => {
     void startNextUpload();
   }, [nextItemId]);
 
   const addFiles = (pickedFiles: File[]) => {
     const result = addPickedAttachmentFiles(pickedFiles, {
-      takenSlotCount: existingFileCount + items.length,
+      existingFileCount,
       rules,
+      queuedFiles: items.map((item) => item.file),
     });
     if (result.error) {
       setPickError(result.error);
@@ -186,6 +191,7 @@ export function useAttachmentUploadQueue({
     }
 
     setItems((previous) => previous.filter((item) => item.id !== itemId));
+    setPickError(null);
     setAnnouncement(null);
   };
 

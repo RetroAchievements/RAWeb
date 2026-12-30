@@ -225,18 +225,20 @@ class AwardAchievementsAction extends BaseAuthenticatedApiAction
                 if ($this->hardcore) {
                     $this->user->points_hardcore += $achievement->points;
 
-                    if ($playerGame && $playerGame->game_id === $achievement->game->id) {
-                        $playerGame->achievements_unlocked_hardcore++;
-                    }
-
                     $foundPlayerAchievement = $foundPlayerAchievements->firstWhere('achievement_id', $achievement->id);
                     if ($foundPlayerAchievement) {
                         // if there's a found PlayerAchievement and we're doing a hardcore unlock,
                         // it must be an upgrade from casual.
                         $this->user->points -= $achievement->points;
+                    }
 
-                        if ($playerGame && $playerGame->game_id === $achievement->game->id) {
-                            $playerGame->achievements_unlocked--;
+                    if ($playerGame && $playerGame->game_id === $achievement->game->id) {
+                        $playerGame->achievements_unlocked_hardcore++;
+
+                        // achievements_unlocked includes hardcore unlocks.
+                        // An upgrade from casual leaves the total unchanged.
+                        if (!$foundPlayerAchievement) {
+                            $playerGame->achievements_unlocked++;
                         }
                     }
                 } else {
@@ -255,6 +257,17 @@ class AwardAchievementsAction extends BaseAuthenticatedApiAction
             // return the correct number of remaining achievements. It will be accurately recalculated by the
             // UpdatePlayerGameMetricsAction triggered by an asynchronous UnlockPlayerAchievementJob.
             if ($playerGame) {
+                foreach (['achievements_unlocked', 'achievements_unlocked_hardcore'] as $column) {
+                    // UpdatePlayerGameMetricsAction only adds the player to the game's player counts
+                    // when the stored count transitions from zero to non-zero. We'll leave the stored
+                    // count at 0 on a player's first unlock.
+                    $isFirstUnlock = !$playerGame->getOriginal($column);
+                    if ($isFirstUnlock) {
+                        // Mark the column unchanged to keep save() from persisting the new count.
+                        // The response still uses the in-memory value.
+                        $playerGame->syncOriginalAttribute($column);
+                    }
+                }
                 $playerGame->save();
             }
 

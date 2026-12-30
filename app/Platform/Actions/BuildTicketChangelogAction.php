@@ -42,6 +42,7 @@ class BuildTicketChangelogAction
             ->whereIn('event', [
                 'updated',
                 Ticket::REPORTER_REMINDED_EVENT,
+                Ticket::REPORTER_UNLOCKED_EVENT,
                 Ticket::CLAIMED_EVENT,
                 Ticket::CLAIM_RELEASED_EVENT,
                 Ticket::CLAIM_EXPIRED_EVENT,
@@ -113,6 +114,7 @@ class BuildTicketChangelogAction
 
         $type = match ($activity->event) {
             Ticket::REPORTER_REMINDED_EVENT => TicketChangelogEntryType::Reminded,
+            Ticket::REPORTER_UNLOCKED_EVENT => TicketChangelogEntryType::ReporterUnlocked,
             Ticket::CLAIMED_EVENT => TicketChangelogEntryType::Claimed,
             Ticket::CLAIM_RELEASED_EVENT => TicketChangelogEntryType::ClaimReleased,
             Ticket::CLAIM_EXPIRED_EVENT => TicketChangelogEntryType::ClaimExpired,

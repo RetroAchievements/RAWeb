@@ -48,11 +48,7 @@ class LoadGameWithRelationsAction
             'hubs' => function ($query) {
                 $query->with(['viewRoles']);
             },
-            'leaderboards' => function ($query) {
-                $query->where('order_column', '>=', 0) // only show visible leaderboards on the page
-                    ->orderBy('order_column')
-                    ->with(['topEntry.user']);
-            },
+            'leaderboards' => fn ($query) => $query->forGamePage(),
             'releases',
             'visibleComments' => function ($query) {
                 $query->latest('created_at')

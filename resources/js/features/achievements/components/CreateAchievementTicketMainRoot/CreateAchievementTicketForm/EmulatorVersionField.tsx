@@ -38,7 +38,7 @@ export const EmulatorVersionField: FC = () => {
               />
             </BaseFormControl>
 
-            <BaseFormDescription className="light:text-neutral-800">
+            <BaseFormDescription className="text-neutral-400 light:text-neutral-800">
               {t(
                 'Including your correct emulator version helps developers more quickly identify and resolve issues.',
               )}

@@ -69,6 +69,7 @@ class BuildTicketShowPagePropsAction
         $ticketEntry = $this->resolveTicketListEntries(
             $singleTicketCollection,
             $this->resolveTicketSignalsForViewer($singleTicketCollection, $user),
+            attachmentKindsForTickets: null,
         )[0];
 
         $canViewReporterHistory = $user->can('viewHistory', Ticket::class);

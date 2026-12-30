@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Platform\Actions;
 
 use App\Models\Ticket;
+use App\Platform\Data\TicketSignalsData;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -14,8 +15,9 @@ class RefreshTicketSignalVerdictsAction
 {
     /**
      * @param Collection<int, Ticket> $tickets
+     * @return array<int, TicketSignalsData|null>
      */
-    public function execute(Collection $tickets): void
+    public function execute(Collection $tickets): array
     {
         $signalsForTickets = (new BuildTicketSignalsAction())->execute($tickets);
 
@@ -26,5 +28,7 @@ class RefreshTicketSignalVerdictsAction
                 $ticket->save();
             }
         });
+
+        return $signalsForTickets;
     }
 }

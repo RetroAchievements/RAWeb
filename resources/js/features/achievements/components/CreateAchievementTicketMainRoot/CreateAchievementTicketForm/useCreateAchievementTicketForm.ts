@@ -1,14 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from '@inertiajs/react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { route } from 'ziggy-js';
 import { z } from 'zod';
 
 import { toastMessage } from '@/common/components/+vendor/BaseToaster';
 import { usePageProps } from '@/common/hooks/usePageProps';
 import { useCreateTicketMutation } from '@/features/achievements/hooks/mutations/useCreateTicketMutation';
-import { shouldTicketTypeOfferManualUnlock } from '@/features/achievements/utils/shouldTicketTypeOfferManualUnlock';
 
 export interface CreateAchievementTicketFormValues {
   /** @see TicketType.php */
@@ -82,13 +79,7 @@ export function useCreateAchievementTicketForm(
       }),
       {
         loading: t('Submitting...'),
-        success: (submitResponse) => {
-          if (!shouldTicketTypeOfferManualUnlock(ticketType)) {
-            router.visit(route('ticket.show', { ticket: submitResponse.data.ticketId }));
-          }
-
-          return t('Submitted!');
-        },
+        success: t('Submitted!'),
         error: t('Something went wrong.'),
       },
     );

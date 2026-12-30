@@ -50,7 +50,6 @@ export const GameShowMobileRoot: FC = () => {
     hubs,
     isViewingPublishedAchievements,
     numMasters,
-    numScreenshots,
     playerAchievementChartBuckets,
     playerAchievementSets,
     playerGame,
@@ -80,7 +79,11 @@ export const GameShowMobileRoot: FC = () => {
     game.gameAchievementSets!,
     targetAchievementSetId,
   );
-  const canManageProgress = getCanManageProgress(targetAchievementSetId, allPageAchievements, playerAchievementSets);
+  const canManageProgress = getCanManageProgress(
+    targetAchievementSetId,
+    allPageAchievements,
+    playerAchievementSets,
+  );
 
   return (
     <div data-testid="game-mobile" className="flex flex-col gap-3">
@@ -154,7 +157,6 @@ export const GameShowMobileRoot: FC = () => {
               imageTitleDimensions={game.imageTitleDimensions}
               imageTitleUrl={game.imageTitleUrl!}
               isPixelated={!game.system!.supportsUpscaledScreenshots}
-              numScreenshots={numScreenshots}
               screenshots={screenshots}
             />
           </div>

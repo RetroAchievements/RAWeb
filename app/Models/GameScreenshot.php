@@ -226,7 +226,7 @@ class GameScreenshot extends BaseModel
      */
     public function scopeOrderByType(Builder $query): Builder
     {
-        return $query->orderByRaw("FIELD(type, ?, ?, ?)", [
+        return $query->orderByRaw("CASE type WHEN ? THEN 1 WHEN ? THEN 2 WHEN ? THEN 3 ELSE 0 END", [
             ScreenshotType::Title->value,
             ScreenshotType::Ingame->value,
             ScreenshotType::Completion->value,

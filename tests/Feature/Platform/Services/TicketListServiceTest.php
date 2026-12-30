@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Community\Enums\TicketResolution;
 use App\Community\Enums\TicketSignalVerdict;
 use App\Models\Achievement;
+use App\Models\Attachment;
 use App\Models\Emulator;
 use App\Models\Game;
 use App\Models\Leaderboard;
@@ -12,6 +13,7 @@ use App\Models\Role;
 use App\Models\System;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Platform\Enums\AttachmentKind;
 use App\Platform\Enums\LeaderboardState;
 use App\Platform\Enums\TicketListFilterKind;
 use App\Platform\Enums\TicketListStatusFilter;
@@ -37,6 +39,7 @@ function defaultTicketListFilterOptions(array $overrides = []): array
         'system' => 'all',
         'resolution' => 'all',
         'signal' => 'all',
+        'attachment' => 'all',
     ], $overrides);
 }
 
@@ -353,6 +356,31 @@ it('given tickets with and without a signal verdict, the signal facet counts mat
     foreach (TicketListFilterKind::Signal->values() as $value) {
         $filteredCount = $service->applyFilters(Ticket::query(), array_merge($options, ['signal' => $value]))->count();
         expect($counts['signal'][$value])->toEqual($filteredCount);
+    }
+});
+
+it('given tickets with and without attachments, the attachment facet counts match the list filter', function () {
+    // ARRANGE
+    $achievement = createTicketableAchievement();
+    $saveStateTicket = Ticket::factory()->forAchievement($achievement)->open()->create();
+    Attachment::factory()->forTicket($saveStateTicket)->create(['kind' => AttachmentKind::SaveState]);
+    $archiveTicket = Ticket::factory()->forAchievement($achievement)->open()->create();
+    Attachment::factory()->forTicket($archiveTicket)->create(['kind' => AttachmentKind::Archive]);
+    $multiAttachmentTicket = Ticket::factory()->forAchievement($achievement)->open()->create();
+    Attachment::factory()->forTicket($multiAttachmentTicket)->create(['kind' => AttachmentKind::SaveState]);
+    Attachment::factory()->forTicket($multiAttachmentTicket)->create(['kind' => AttachmentKind::BatterySave]);
+    Ticket::factory()->forAchievement($achievement)->open()->count(2)->create();
+    $service = new TicketListService();
+    $options = defaultTicketListFilterOptions(['attachment' => 'save_state']);
+
+    // ACT
+    $counts = $service->getFacetCounts($options, Ticket::query(), [TicketListFilterKind::Attachment]);
+
+    // ASSERT
+    expect($counts['attachment'])->toEqual(['all' => 5, 'any' => 3, 'save_state' => 2, 'battery_save' => 1, 'archive' => 1, 'none' => 2]);
+    foreach (TicketListFilterKind::Attachment->values() as $value) {
+        $filteredCount = $service->applyFilters(Ticket::query(), array_merge($options, ['attachment' => $value]))->count();
+        expect($counts['attachment'][$value])->toEqual($filteredCount);
     }
 });
 
