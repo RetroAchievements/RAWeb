@@ -24,7 +24,6 @@ use App\Platform\Data\GameData;
 use App\Platform\Data\TicketListPagePropsData;
 use App\Platform\Data\TicketNoLongerAProblemPagePropsData;
 use App\Platform\Requests\TicketListRequest;
-use App\Support\Concerns\HandlesResources;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -34,13 +33,6 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class TicketController extends Controller
 {
-    use HandlesResources;
-
-    public function resourceName(): string
-    {
-        return 'ticket';
-    }
-
     public function index(TicketListRequest $request): InertiaResponse
     {
         return $this->renderTicketList($request, 'tickets', null);
@@ -147,10 +139,6 @@ class TicketController extends Controller
         return Inertia::render('achievement/[achievement]/tickets/create', $props);
     }
 
-    public function store(Request $request): void
-    {
-    }
-
     public function show(
         Request $request,
         Ticket $ticket,
@@ -195,18 +183,6 @@ class TicketController extends Controller
         $changeTicketStateAction->execute($ticket, TicketAction::ClosedMistaken, $ticket->reporter);
 
         return response()->json(['success' => true]);
-    }
-
-    public function edit(Ticket $ticket): void
-    {
-    }
-
-    public function update(Request $request, Ticket $ticket): void
-    {
-    }
-
-    public function destroy(Ticket $ticket): void
-    {
     }
 
     private function renderTicketList(

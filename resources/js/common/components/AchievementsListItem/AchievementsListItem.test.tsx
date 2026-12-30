@@ -113,9 +113,9 @@ describe('Component: AchievementsListItem', () => {
 
     // ASSERT
     await waitFor(() => {
-      expect(screen.getByText(/50/i)).toBeVisible();
+      expect(screen.getByText('(50)')).toBeVisible();
     });
-    expect(screen.getByText(/100/i)).toBeVisible();
+    expect(screen.getByText('(100)')).toBeVisible();
   });
 
   it('given an achievement is worth 0 points, does not display points', async () => {
@@ -243,7 +243,7 @@ describe('Component: AchievementsListItem', () => {
 
     // ASSERT
     await waitFor(() => {
-      expect(screen.getByText(/50/i)).toBeVisible();
+      expect(screen.getByText('(50)')).toBeVisible();
     });
     expect(screen.queryByText(/100/i)).not.toBeInTheDocument();
   });

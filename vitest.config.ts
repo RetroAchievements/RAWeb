@@ -7,7 +7,7 @@ export default defineConfig({
 
   resolve: {
     alias: {
-      '@': resolve(__dirname, './resources/js'),
+      '@': resolve(import.meta.dirname, './resources/js'),
     },
   },
 
@@ -17,47 +17,14 @@ export default defineConfig({
     include: ['resources/js/**/*.{test,spec}.{ts,tsx}'],
     globals: true,
 
-    pool: 'threads',
+    pool: 'vmThreads',
 
-    /**
-     * @see https://main.vitest.dev/config/experimental.html#experimental-fsmodulecache
-     */
-    experimental: {
-      fsModuleCache: true,
-    },
+    // VM workers keep the memory of finished test files until they restart. Without a
+    // low limit, a coverage run uses about 14 GB and is slower than the `threads` pool.
+    vmMemoryLimit: '400MB',
 
-    // Filter out harmless happy-dom errors from stderr.
-    onConsoleLog(log, type) {
-      if (type === 'stderr') {
-        // Filter DOMException errors from iframes.
-        if (
-          log.includes('DOMException') &&
-          (log.includes('AbortError') || log.includes('NetworkError')) &&
-          (log.includes('Fetch') ||
-            log.includes('iframe') ||
-            log.includes('youtube') ||
-            log.includes('twitch'))
-        ) {
-          return false;
-        }
-
-        // Filter ECONNREFUSED network errors.
-        if (
-          log.includes('ECONNREFUSED') ||
-          log.includes('AggregateError') ||
-          log.includes('internalConnectMultiple') ||
-          log.includes('afterConnectMultiple') ||
-          log.includes('createConnectionError') ||
-          log.includes('[errors]:') ||
-          log.includes('errno:') ||
-          log.includes('syscall:') ||
-          (log.includes('::1:') && log.includes('connect')) ||
-          (log.includes('127.0.0.1:') && log.includes('connect'))
-        ) {
-          return false;
-        }
-      }
-    },
+    // A local .env can enable React Query devtools and load them in every test file.
+    env: { VITE_REACT_QUERY_DEVTOOLS_ENABLED: 'false' },
 
     coverage: {
       provider: 'v8',
@@ -75,11 +42,10 @@ export default defineConfig({
         'resources/js/utils',
       ],
       exclude: [
-        'resources/js/common/components/+vendor', // shadcn/ui lib code
-        'resources/js/common/components/GlobalSearchProvider', // has to pierce the global window context
+        'resources/js/common/components/+vendor/**', // shadcn/ui lib code
+        'resources/js/common/components/GlobalSearchProvider/**', // has to pierce the global window context
         'resources/js/common/hooks/useIsHydrated.ts', // the 3rd arg is not coverable under test
-        'resources/js/common/utils/+vendor', // 3rd party utils
-        'resources/js/tools/eslint-rules', // custom ESLint rules
+        'resources/js/common/utils/+vendor/**', // 3rd party utils
         '**/index.ts',
         '**/*.model.ts',
         '**/*.test.ts',

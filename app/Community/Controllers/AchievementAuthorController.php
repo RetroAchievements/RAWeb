@@ -13,32 +13,6 @@ use Inertia\Response as InertiaResponse;
 
 class AchievementAuthorController extends Controller
 {
-    // TODO developerstats.php?
-    public function index(): void
-    {
-    }
-
-    // TODO individualdevstats.php?
-    public function show(): void
-    {
-    }
-
-    public function create(): void
-    {
-    }
-
-    public function edit(): void
-    {
-    }
-
-    public function update(): void
-    {
-    }
-
-    public function destroy(): void
-    {
-    }
-
     public function feed(Request $request, User $user): InertiaResponse
     {
         abort_if($user->yield_unlocks === 0, 404);

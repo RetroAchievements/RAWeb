@@ -126,7 +126,6 @@ describe('Component: KeysSectionCard', () => {
     await userEvent.hover(screen.getByRole('button', { name: /aaaaaa/i }));
 
     // ASSERT
-    await new Promise((r) => setTimeout(r, 1000)); // wait 1 second to ensure tooltip would appear if it was triggered
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 

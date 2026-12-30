@@ -13,10 +13,6 @@ use Illuminate\Support\Facades\Auth;
 
 class LeaderboardCommentApiController extends Controller
 {
-    public function index(): void
-    {
-    }
-
     public function store(StoreCommentRequest $request, Leaderboard $leaderboard): JsonResponse
     {
         $this->authorize('create', [Comment::class, $leaderboard]);
@@ -31,14 +27,6 @@ class LeaderboardCommentApiController extends Controller
         addArticleComment($user->username, $data->commentableType, $data->commentableId, $data->body);
 
         return response()->json(['success' => true]);
-    }
-
-    public function show(): void
-    {
-    }
-
-    public function update(): void
-    {
     }
 
     public function destroy(Leaderboard $leaderboard, Comment $comment): JsonResponse

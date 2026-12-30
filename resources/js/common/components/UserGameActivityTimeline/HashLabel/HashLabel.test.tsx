@@ -1,6 +1,5 @@
 import userEvent from '@testing-library/user-event';
 
-import { BaseTooltipProvider } from '@/common/components/+vendor/BaseTooltip';
 import { render, screen, waitFor } from '@/test';
 import { createGameHash, createPlayerGameActivitySession } from '@/test/factories';
 
@@ -9,11 +8,7 @@ import { HashLabel } from './HashLabel';
 describe('Component: HashLabel', () => {
   it('given the session has no game hash, shows the unknown hash message', () => {
     // ARRANGE
-    render(
-      <BaseTooltipProvider>
-        <HashLabel session={createPlayerGameActivitySession({ gameHash: null })} />
-      </BaseTooltipProvider>,
-    );
+    render(<HashLabel session={createPlayerGameActivitySession({ gameHash: null })} />);
 
     // ASSERT
     expect(screen.getByText(/unknown hash/i)).toBeVisible();
@@ -22,13 +17,11 @@ describe('Component: HashLabel', () => {
   it('given the session hash has no name, shows only the hash md5', () => {
     // ARRANGE
     render(
-      <BaseTooltipProvider>
-        <HashLabel
-          session={createPlayerGameActivitySession({
-            gameHash: createGameHash({ name: null, md5: '123412341234' }),
-          })}
-        />
-      </BaseTooltipProvider>,
+      <HashLabel
+        session={createPlayerGameActivitySession({
+          gameHash: createGameHash({ name: null, md5: '123412341234' }),
+        })}
+      />,
     );
 
     // ASSERT
@@ -38,13 +31,11 @@ describe('Component: HashLabel', () => {
   it('given the session hash has a name, shows it with an md5 tooltip', async () => {
     // ARRANGE
     render(
-      <BaseTooltipProvider>
-        <HashLabel
-          session={createPlayerGameActivitySession({
-            gameHash: createGameHash({ name: 'Final Fantasy III (USA)', md5: '123412341234' }),
-          })}
-        />
-      </BaseTooltipProvider>,
+      <HashLabel
+        session={createPlayerGameActivitySession({
+          gameHash: createGameHash({ name: 'Final Fantasy III (USA)', md5: '123412341234' }),
+        })}
+      />,
     );
 
     // ACT
@@ -59,17 +50,15 @@ describe('Component: HashLabel', () => {
   it('given the session hash is from a multi-disc game, shows an indicator', () => {
     // ARRANGE
     render(
-      <BaseTooltipProvider>
-        <HashLabel
-          session={createPlayerGameActivitySession({
-            gameHash: createGameHash({
-              name: 'Final Fantasy VII (USA) (Disc 1)',
-              md5: '123412341234',
-              isMultiDisc: true,
-            }),
-          })}
-        />
-      </BaseTooltipProvider>,
+      <HashLabel
+        session={createPlayerGameActivitySession({
+          gameHash: createGameHash({
+            name: 'Final Fantasy VII (USA) (Disc 1)',
+            md5: '123412341234',
+            isMultiDisc: true,
+          }),
+        })}
+      />,
     );
 
     // ASSERT

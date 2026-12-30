@@ -11,15 +11,12 @@ import { LocaleSectionCard } from './LocaleSectionCard';
 console.error = vi.fn();
 
 describe('Component: LocaleSectionCard', () => {
-  const originalLocation = window.location;
-
   beforeEach(() => {
     window.HTMLElement.prototype.hasPointerCapture = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
   afterEach(() => {
-    (window as any).location = originalLocation;
     vi.clearAllTimers();
   });
 
@@ -98,12 +95,7 @@ describe('Component: LocaleSectionCard', () => {
     // ARRANGE
     vi.useFakeTimers({ shouldAdvanceTime: true });
 
-    delete (window as any).location;
-    (window as any).location = {
-      ...originalLocation,
-      reload: vi.fn(),
-    };
-
+    const reloadSpy = vi.spyOn(window.location, 'reload').mockImplementation(() => {});
     vi.spyOn(axios, 'put').mockResolvedValueOnce({ success: true });
 
     render(<LocaleSectionCard />, {
@@ -120,7 +112,7 @@ describe('Component: LocaleSectionCard', () => {
 
     // ASSERT
     await waitFor(() => {
-      expect(window.location.reload).toHaveBeenCalledOnce();
+      expect(reloadSpy).toHaveBeenCalledOnce();
     });
   });
 });

@@ -136,7 +136,7 @@ class Media extends EditRecord
         return $missing;
     }
 
-    public function getRelationManagers(): array
+    protected function getAllRelationManagers(): array
     {
         /** @var Game $game */
         $game = $this->getRecord();

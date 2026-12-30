@@ -1,7 +1,5 @@
 <?php
 
-// TODO migrate to UserController::show()
-
 use App\Community\Enums\CommentableType;
 use App\Community\Enums\ClaimFilters;
 use App\Community\Enums\ClaimSorting;

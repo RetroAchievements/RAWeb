@@ -24,11 +24,14 @@ describe('Hook: useActivePlayersInfiniteQuery', () => {
 
     const getSpy = vi.spyOn(axios, 'get').mockResolvedValueOnce({ data: mockInitialData });
 
-    renderHook(() =>
+    const { result } = renderHook(() =>
       useActivePlayersInfiniteQuery({ isEnabled: true, search: 'test', perPage: 100 }),
     );
 
     // ASSERT
+    await waitFor(() => {
+      expect(result.current.data).toBeDefined();
+    });
     expect(getSpy).toHaveBeenCalledWith([
       'api.active-player.index',
       { page: 1, perPage: 100, search: 'test' },
@@ -93,6 +96,9 @@ describe('Hook: useActivePlayersInfiniteQuery', () => {
     await result.current.fetchNextPage();
 
     // ASSERT
+    await waitFor(() => {
+      expect(result.current.data?.pages).toHaveLength(2);
+    });
     expect(getSpy).toHaveBeenCalledTimes(2);
     expect(getSpy).toHaveBeenLastCalledWith(['api.active-player.index', { page: 2, perPage: 100 }]);
   });

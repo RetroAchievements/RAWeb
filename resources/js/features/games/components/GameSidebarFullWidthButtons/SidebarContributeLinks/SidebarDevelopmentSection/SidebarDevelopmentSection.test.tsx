@@ -33,11 +33,6 @@ vi.mock('@/common/components/InertiaLink', () => ({
   ),
 }));
 
-Object.defineProperty(window, 'location', {
-  value: { href: '' },
-  writable: true,
-});
-
 describe('Component: SidebarDevelopmentSection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -338,16 +333,6 @@ describe('Component: SidebarDevelopmentSection', () => {
 
   it('given the user taps the link to view unpublished achievements, scrolls to the top of the screen', async () => {
     // ARRANGE
-    Object.defineProperty(window, 'location', {
-      value: {
-        ...window.location,
-        href: 'https://retroachievements.org/game/1',
-        pathname: '/game/1',
-        search: '',
-      },
-      writable: true,
-    });
-
     const game = createGame({ id: 1, gameAchievementSets: [] });
     const backingGame = createGame({
       id: 2,
