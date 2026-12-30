@@ -20,9 +20,4 @@ final class WhitespaceNormalizer
 
         return trim((string) $value);
     }
-
-    public static function hasInvisible(string $value): bool
-    {
-        return (bool) preg_match('/[' . self::ZERO_WIDTH . self::INVISIBLE . ']/u', $value);
-    }
 }
