@@ -10,7 +10,7 @@
  *  int        TotalRanked     total number of ranked users
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Support\Rules\ValidUserIdentifier;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -19,7 +19,7 @@ $input = Validator::validate(Arr::wrap(request()->query()), [
     'u' => ['required', new ValidUserIdentifier()],
 ]);
 
-$user = (new FindUserByIdentifierAction())->execute($input['u']);
+$user = TargetUser::fromRequest(request());
 
 $points = 0;
 $casualPoints = 0;
@@ -32,6 +32,6 @@ if ($user) {
 return response()->json([
     'Score' => $points,
     'SoftcoreScore' => $casualPoints,
-    'Rank' => $user ? getUserRank($user->display_name) : null,
+    'Rank' => $user ? getUserRank($user) : null,
     'TotalRanked' => countRankedUsers(),
 ]);

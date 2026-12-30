@@ -26,7 +26,7 @@
  *      string     DateUpdated              an ISO8601 timestamp string for when the entry was updated
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Models\Game;
 use App\Models\LeaderboardEntry;
 use App\Platform\Enums\ValueFormat;
@@ -45,7 +45,7 @@ $input = Validator::validate(Arr::wrap(request()->query()), [
 $offset = $input['o'] ?? 0;
 $count = $input['c'] ?? 200;
 
-$user = (new FindUserByIdentifierAction())->execute($input['u']);
+$user = TargetUser::fromRequest(request());
 if (!$user) {
     return response()->json(['User not found'], 404);
 }
