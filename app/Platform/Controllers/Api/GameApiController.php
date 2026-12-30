@@ -34,22 +34,6 @@ class GameApiController extends Controller
         return response()->json($paginatedData);
     }
 
-    public function store(): void
-    {
-    }
-
-    public function show(): void
-    {
-    }
-
-    public function update(): void
-    {
-    }
-
-    public function destroy(): void
-    {
-    }
-
     public function random(GameListRequest $request): JsonResponse
     {
         $this->authorize('viewAny', Game::class);

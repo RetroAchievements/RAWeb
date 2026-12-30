@@ -28,18 +28,6 @@ use Inertia\Response as InertiaResponse;
 
 class HubController extends Controller
 {
-    public function index(): void
-    {
-    }
-
-    public function store(): void
-    {
-    }
-
-    public function create(): void
-    {
-    }
-
     public function show(GameListRequest $request, ?GameSet $gameSet): InertiaResponse|RedirectResponse
     {
         // On "/hubs", $gameSet will initially be null. We're trying to
@@ -118,13 +106,5 @@ class HubController extends Controller
         );
 
         return Inertia::render('hub/[gameSet]', $props);
-    }
-
-    public function update(): void
-    {
-    }
-
-    public function destroy(): void
-    {
     }
 }
