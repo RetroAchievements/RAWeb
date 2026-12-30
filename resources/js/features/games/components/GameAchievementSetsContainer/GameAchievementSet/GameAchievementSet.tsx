@@ -40,8 +40,14 @@ export const GameAchievementSet: FC<GameAchievementSetProps> = ({
   achievements,
   gameAchievementSet,
 }) => {
-  const { allLeaderboards, auth, isViewingPublishedAchievements, playerAchievementSets, numLeaderboards, activeEventAchievements } =
-    usePageProps<App.Platform.Data.GameShowPageProps>();
+  const {
+    allLeaderboards,
+    auth,
+    isViewingPublishedAchievements,
+    playerAchievementSets,
+    numLeaderboards,
+    activeEventAchievements,
+  } = usePageProps<App.Platform.Data.GameShowPageProps>();
   const { t } = useTranslation();
 
   const currentAchievementSort = useAtomValue(currentPlayableListSortAtom);
@@ -109,7 +115,11 @@ export const GameAchievementSet: FC<GameAchievementSetProps> = ({
     disabledLeaderboards.length > 0 &&
     isViewingPublishedAchievements;
 
-  const canShowAwardIndicators = getCanManageProgress(gameAchievementSet.achievementSet.id, achievements, playerAchievementSets);
+  const canShowAwardIndicators = getCanManageProgress(
+    gameAchievementSet.achievementSet.id,
+    achievements,
+    playerAchievementSets,
+  );
 
   return (
     <div className="flex flex-col gap-2.5">

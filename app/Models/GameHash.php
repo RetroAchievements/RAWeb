@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -85,45 +84,6 @@ class GameHash extends BaseModel
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
-    }
-
-    // == actions
-
-    public function addFileName(string $gameHashName): self
-    {
-        if (empty($gameHashName)) {
-            return $this;
-        }
-        $fileNames = $this->file_names;
-        if (empty($fileNames)) {
-            $fileNames = Arr::wrap($gameHashName);
-        } else {
-            if (!in_array($gameHashName, $fileNames)) {
-                $fileNames[] = $gameHashName;
-            }
-        }
-        $this->file_names = $fileNames;
-
-        return $this;
-    }
-
-    public function addRegion(string $region): self
-    {
-        if (empty($region)) {
-            return $this;
-        }
-        $regions = $this->regions;
-        $region = mb_strtolower($region);
-        if (empty($regions)) {
-            $regions = Arr::wrap($region);
-        } else {
-            if (!in_array($region, $regions)) {
-                $regions[] = $region;
-            }
-        }
-        $this->regions = $regions;
-
-        return $this;
     }
 
     // == accessors
