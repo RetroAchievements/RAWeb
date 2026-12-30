@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Community\Actions\ProcessDeveloperRoleChangeAction;
+use App\Community\Actions\SyncUserDiscordDeveloperRoleAction;
 use App\Community\Enums\ClaimStatus;
 use App\Community\Enums\ClaimType;
 use App\Community\Enums\CommentableType;
@@ -230,4 +231,32 @@ it('given a developer who holds a ticket claim is demoted to junior developer, k
 
     // Assert
     expect($claimedTicket->fresh()->assignee_id)->toEqual($demotedDeveloper->id);
+});
+
+it('syncs the Discord role when the developer role changes', function (?string $before, ?string $after) {
+    // Arrange
+    $user = User::factory()->create();
+
+    // Assert
+    $this->mock(SyncUserDiscordDeveloperRoleAction::class)
+        ->shouldReceive('execute')->once()->with($user, $after);
+
+    // Act
+    (new ProcessDeveloperRoleChangeAction())->execute($user, $before, $after);
+})->with([
+    'granted' => [null, Role::DEVELOPER_JUNIOR],
+    'promoted' => [Role::DEVELOPER_JUNIOR, Role::DEVELOPER],
+    'demoted' => [Role::DEVELOPER, Role::DEVELOPER_JUNIOR],
+    'removed' => [Role::DEVELOPER, null],
+]);
+
+it('does not sync the Discord role when the developer role stays the same', function () {
+    // Arrange
+    $user = User::factory()->create();
+
+    // Assert
+    $this->mock(SyncUserDiscordDeveloperRoleAction::class)->shouldNotReceive('execute');
+
+    // Act
+    (new ProcessDeveloperRoleChangeAction())->execute($user, Role::DEVELOPER, Role::DEVELOPER);
 });
