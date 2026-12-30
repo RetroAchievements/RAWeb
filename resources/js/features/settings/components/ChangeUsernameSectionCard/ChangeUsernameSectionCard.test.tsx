@@ -12,12 +12,6 @@ import { ChangeUsernameSectionCard } from './ChangeUsernameSectionCard';
 console.error = vi.fn();
 
 describe('Component: ChangeUsernameSectionCard', () => {
-  const originalLocation = window.location;
-
-  afterEach(() => {
-    (window as any).location = originalLocation;
-  });
-
   it('renders without crashing', () => {
     // ARRANGE
     const { container } = render(<ChangeUsernameSectionCard />, {
@@ -412,12 +406,6 @@ describe('Component: ChangeUsernameSectionCard', () => {
 
   it('given the user submits a username that only differs in case, auto-approves without the dialog', async () => {
     // ARRANGE
-    delete (window as any).location;
-    (window as any).location = {
-      ...originalLocation,
-      reload: vi.fn(),
-    };
-
     const reloadSpy = vi.spyOn(window.location, 'reload').mockImplementation(() => {});
     const postSpy = vi.spyOn(axios, 'post').mockResolvedValueOnce({
       data: {
@@ -447,12 +435,6 @@ describe('Component: ChangeUsernameSectionCard', () => {
 
   it('given the API returns success for a case change, reloads the page', async () => {
     // ARRANGE
-    delete (window as any).location;
-    (window as any).location = {
-      ...originalLocation,
-      reload: vi.fn(),
-    };
-
     const reloadSpy = vi.spyOn(window.location, 'reload').mockImplementation(() => {});
     vi.spyOn(axios, 'post').mockResolvedValueOnce({
       data: {

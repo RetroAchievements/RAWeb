@@ -1,5 +1,5 @@
 import * as UseShortcodeBodyPreviewModule from '@/common/hooks/useShortcodeBodyPreview';
-import { render, screen } from '@/test';
+import { render, screen, waitFor } from '@/test';
 import {
   createForum,
   createForumCategory,
@@ -13,7 +13,7 @@ import { EditPostMainRoot } from './EditPostMainRoot';
 window.scrollTo = vi.fn();
 
 describe('Component: EditPostMainRoot', () => {
-  it('renders without crashing', () => {
+  it('renders without crashing', async () => {
     // ARRANGE
     const category = createForumCategory();
     const forum = createForum({ category });
@@ -28,9 +28,12 @@ describe('Component: EditPostMainRoot', () => {
 
     // ASSERT
     expect(container).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /submit/i })).toBeEnabled();
+    });
   });
 
-  it('displays breadcrumbs', () => {
+  it('displays breadcrumbs', async () => {
     // ARRANGE
     const category = createForumCategory();
     const forum = createForum({ category });
@@ -46,9 +49,12 @@ describe('Component: EditPostMainRoot', () => {
     // ASSERT
     expect(screen.getByRole('navigation', { name: /breadcrumb/i })).toBeVisible();
     expect(screen.getByRole('link', { name: /forum index/i })).toBeVisible();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /submit/i })).toBeEnabled();
+    });
   });
 
-  it('does not render the preview card when preview content is not present', () => {
+  it('does not render the preview card when preview content is not present', async () => {
     // ARRANGE
     const category = createForumCategory();
     const forum = createForum({ category });
@@ -62,10 +68,13 @@ describe('Component: EditPostMainRoot', () => {
     });
 
     // ASSERT
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /submit/i })).toBeEnabled();
+    });
     expect(screen.queryByTestId('preview-content')).not.toBeInTheDocument();
   });
 
-  it('given preview content exists, displays it', () => {
+  it('given preview content exists, displays it', async () => {
     // ARRANGE
     const category = createForumCategory();
     const forum = createForum({ category });
@@ -88,5 +97,8 @@ describe('Component: EditPostMainRoot', () => {
     // ASSERT
     expect(screen.getByTestId('preview-content')).toBeVisible();
     expect(screen.getByText(mockPreviewContent)).toBeVisible();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /submit/i })).toBeEnabled();
+    });
   });
 });
