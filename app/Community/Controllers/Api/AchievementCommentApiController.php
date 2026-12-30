@@ -13,10 +13,6 @@ use Illuminate\Support\Facades\Auth;
 
 class AchievementCommentApiController extends Controller
 {
-    public function index(): void
-    {
-    }
-
     public function store(StoreCommentRequest $request, Achievement $achievement): JsonResponse
     {
         $this->authorize('create', [AchievementComment::class, $achievement]);
@@ -29,14 +25,6 @@ class AchievementCommentApiController extends Controller
         addArticleComment($user->username, $data->commentableType, $data->commentableId, $data->body);
 
         return response()->json(['success' => true]);
-    }
-
-    public function show(): void
-    {
-    }
-
-    public function update(): void
-    {
     }
 
     public function destroy(Achievement $achievement, AchievementComment $comment): JsonResponse

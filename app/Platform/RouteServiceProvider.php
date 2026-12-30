@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Platform;
 
 use App\Models\GameHash;
-use App\Models\System;
 use App\Platform\Controllers\AchievementController;
 use App\Platform\Controllers\Api\AchievementApiController;
 use App\Platform\Controllers\Api\GameApiController;
@@ -103,25 +102,6 @@ class RouteServiceProvider extends ServiceProvider
                 Route::get('user/{user}/game/{game}/activity', [PlayerGameController::class, 'activity'])->name('user.game.activity.show');
             });
 
-            // Route::resource('achievements', AchievementController::class)->only('index')->names(['index' => 'achievement.index']);
-            // Route::get(
-            //     'achievement/{achievement}/players',
-            //     [AchievementPlayerController::class, 'index']
-            // )->name('achievement.player.index');
-
-            // Route::get('system/{system}{slug?}', [SystemController::class, 'show'])->name('system.show');
-            // Route::resource('systems', SystemController::class)->only('index')->names(['index' => 'system.index']);
-            /*
-             * Note: not allowing to filter achievements on the system level for now
-             * stick to games for now
-             */
-            // Route::get('system/{system}{slug?}/achievements', [SystemController::class, 'achievements'])
-            //     ->name('system.achievement.index');
-
-            // Route::get('game/{game}{slug?}', [GameController::class, 'show'])->name('game.show');
-            // Route::get('game/{game}/badges', [GameBadgeController::class, 'index'])->name('game.badge.index');
-            // Route::get('game/{game}/assets', [GameAssetsController::class, 'index'])->name('game.asset.index');
-            // Route::get('game/{game}/players', [GamePlayerController::class, 'index'])->name('game.player.index');
             Route::get('game/random', [GameController::class, 'random'])->name('game.random');
 
             /**
@@ -134,26 +114,6 @@ class RouteServiceProvider extends ServiceProvider
             Route::post('ticket/{ticket}/no-longer-a-problem', [TicketController::class, 'closeAsNoLongerAProblem'])
                 ->middleware('signed')
                 ->name('ticket.no-longer-a-problem.close');
-
-            // Route::get('create', CreateController::class)->name('create');
-            // Route::resource('developers', DeveloperController::class)->only('index');
-
-            // Route::resource('game-hashes', GameHashController::class)->only('index')->names(['index' => 'game-hash.index']);
-
-            // Route::resource('leaderboards', LeaderboardController::class)->only('index')->names(['index' => 'leaderboard.index']);
-            // Route::resource('leaderboard', LeaderboardController::class)->only('show');
-
-            // Route::get('user/{user}/history', [PlayerHistoryController::class, 'show'])->name('user.history');
-
-            // Route::resource('user.achievements', PlayerAchievementController::class)->only('index')->names(['index' => 'user.achievement.index']);
-            // Route::resource('user.games', PlayerGameController::class)->only('index')->names(['index' => 'user.game.index']);
-            // Route::resource('user.game', PlayerGameController::class)->only('show');
-
-            // Route::resource('user.badges', PlayerBadgeController::class)->only('index')->names(['index' => 'user.badge.index']);
-            // Route::resource('user.badge', PlayerBadgeController::class)->only('show');
-
-            // Route::get('tools', [ToolController::class, 'index'])->name('tool.index');
-            // Route::get('tool/hash-check', [ToolController::class, 'hashCheck'])->name('tool.hash-check');
 
             Route::group([
                 'middleware' => ['auth'], // TODO: 'verified'

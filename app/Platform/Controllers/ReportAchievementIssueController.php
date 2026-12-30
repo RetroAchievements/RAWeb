@@ -65,30 +65,6 @@ class ReportAchievementIssueController extends Controller
         return Inertia::render('achievement/[achievement]/report-issue', $props);
     }
 
-    public function create(): void
-    {
-    }
-
-    public function store(Request $request): void
-    {
-    }
-
-    public function show(User $user): void
-    {
-    }
-
-    public function edit(User $user): void
-    {
-    }
-
-    public function update(Request $request, User $user): void
-    {
-    }
-
-    public function destroy(User $user): void
-    {
-    }
-
     /**
      * @param Collection<int, PlayerAchievement> $allPlayerAchievements
      */

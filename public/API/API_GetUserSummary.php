@@ -88,7 +88,7 @@
  *  int        ContribYield            points awarded to others
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Support\Rules\ValidUserIdentifier;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -107,15 +107,15 @@ if ($recentGamesPlayed > 100) {
     $recentGamesPlayed = 100;
 }
 
-$userModel = (new FindUserByIdentifierAction())->execute($input['u']);
-$retVal = getUserPageInfo($userModel?->display_name ?? "", $recentGamesPlayed, $recentAchievementsEarned);
-
-if (empty($retVal)) {
+$userModel = TargetUser::fromRequest(request());
+if (!$userModel) {
     return response()->json([
         'ID' => null,
-        'User' => isset($input['i']) ? $input['i'] : $input['u'],
+        'User' => $input['u'],
     ], 404);
 }
+
+$retVal = getUserPageInfo($userModel, $recentGamesPlayed, $recentAchievementsEarned);
 
 $retVal['ULID'] = $userModel->ulid;
 $retVal['UserPic'] = "/UserPic/" . $userModel->username . ".png";

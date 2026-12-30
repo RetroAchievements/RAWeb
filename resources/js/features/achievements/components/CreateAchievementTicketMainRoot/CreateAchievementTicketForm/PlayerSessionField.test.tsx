@@ -121,7 +121,9 @@ describe('Component: PlayerSessionField', () => {
     );
 
     // ASSERT
-    expect(screen.queryByText(/developers may not be able to easily debug issues/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/developers may not be able to easily debug issues/i),
+    ).not.toBeInTheDocument();
   });
 
   it('given the setup hash has no name, shows its md5 instead', () => {

@@ -25,31 +25,4 @@ class LeaderboardCommentController extends CommentController
             createEntityData: fn ($lb) => LeaderboardData::fromLeaderboard($lb)->include('game.system', 'game.badgeUrl'),
         );
     }
-
-    /**
-     * @see UserCommentController::create()
-     */
-    public function create(): void
-    {
-    }
-
-    public function store(): void
-    {
-    }
-
-    public function edit(): void
-    {
-    }
-
-    protected function update(): void
-    {
-    }
-
-    protected function destroy(): void
-    {
-    }
-
-    public function destroyAll(): void
-    {
-    }
 }

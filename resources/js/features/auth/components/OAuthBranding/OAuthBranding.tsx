@@ -6,7 +6,7 @@ interface OAuthBrandingProps {
   initial?: boolean | TargetAndTransition | VariantLabels;
 }
 
-export const OAuthBranding: FC<OAuthBrandingProps> = ({ initial }) => {
+export const OAuthBranding: FC<OAuthBrandingProps> = ({ initial = false }) => {
   return (
     <motion.div
       className="mb-8 flex items-center gap-3"

@@ -26,6 +26,26 @@ class UserPolicy
         return true;
     }
 
+    public function manageDeveloperRoles(User $user): bool
+    {
+        return $user->hasRole(Role::CODE_REVIEWER);
+    }
+
+    public function grantJuniorDeveloper(User $user, User $model): bool
+    {
+        return
+            $this->canGrantDeveloperRoles($user, $model)
+            && !$model->hasAnyRole([Role::DEVELOPER_JUNIOR, Role::DEVELOPER]);
+    }
+
+    public function promoteToDeveloper(User $user, User $model): bool
+    {
+        return
+            $this->canGrantDeveloperRoles($user, $model)
+            && $model->hasRole(Role::DEVELOPER_JUNIOR)
+            && !$model->hasRole(Role::DEVELOPER);
+    }
+
     public function view(?User $user, User $model): bool
     {
         /*
@@ -391,6 +411,15 @@ class UserPolicy
             Role::GAME_EDITOR,
             Role::CHEAT_INVESTIGATOR,
         ]);
+    }
+
+    private function canGrantDeveloperRoles(User $user, User $model): bool
+    {
+        return
+            $this->manageDeveloperRoles($user)
+            && !$model->isBanned()
+            && !$model->isMuted()
+            && !$model->trashed();
     }
 
     private function requireAdministrativePrivileges(User $user, ?User $model = null): bool

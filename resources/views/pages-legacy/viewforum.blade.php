@@ -1,7 +1,5 @@
 <?php
 
-// TODO migrate to ForumController::show()
-
 use App\Community\Actions\GetMaskedForumAuthorIdsAction;
 use App\Enums\Permissions;
 use App\Models\Forum;
