@@ -10,23 +10,6 @@ import {
 import { BeatenCreditDialog } from './BeatenCreditDialog';
 
 describe('Component: BeatenCreditDialog', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BaseDialog open={true}>
-        <BeatenCreditDialog />
-      </BaseDialog>,
-      {
-        pageProps: {
-          game: createGame({ gameAchievementSets: [] }),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given only progression achievements, shows progression metric and list', () => {
     // ARRANGE
     const progressionAchievements = [

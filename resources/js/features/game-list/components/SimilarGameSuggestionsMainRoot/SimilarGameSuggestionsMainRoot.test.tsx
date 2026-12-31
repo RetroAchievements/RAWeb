@@ -17,22 +17,6 @@ import { SimilarGameSuggestionsMainRoot } from './SimilarGameSuggestionsMainRoot
 console.error = vi.fn();
 
 describe('Component: SimilarGameSuggestionsMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.GameSuggestPageProps>(
-      <SimilarGameSuggestionsMainRoot />,
-      {
-        pageProps: {
-          sourceGame: createGame(),
-          paginatedGameListEntries: createPaginatedData([]),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays default columns', async () => {
     // ARRANGE
     render<App.Platform.Data.GameSuggestPageProps>(<SimilarGameSuggestionsMainRoot />, {

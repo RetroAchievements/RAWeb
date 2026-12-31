@@ -4,16 +4,6 @@ import { createGame } from '@/test/factories';
 import { CommonPlayersReason } from './CommonPlayersReason';
 
 describe('Component: CommonPlayersReason', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <CommonPlayersReason relatedGame={createGame()} sourceGameKind="beaten" />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the source game was beaten, displays the correct label', () => {
     // ARRANGE
     render(<CommonPlayersReason relatedGame={createGame()} sourceGameKind="beaten" />);

@@ -26,18 +26,6 @@ const Wrapper: FC<WrapperProps> = ({ children, defaultValues }) => {
 };
 
 describe('Component: NotificationsTableRow', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <Wrapper>
-        <NotificationsTableRow t_label={i18n.t('Achievements')} emailFieldName="0" />
-      </Wrapper>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no email field name, does not render an email me checkbox', () => {
     // ARRANGE
     render(

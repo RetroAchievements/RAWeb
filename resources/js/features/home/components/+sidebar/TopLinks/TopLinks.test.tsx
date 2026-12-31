@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { TopLinks } from './TopLinks';
 
 describe('Component: TopLinks', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TopLinks />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible link to the emulator downloads page', () => {
     // ARRANGE
     render(<TopLinks />);

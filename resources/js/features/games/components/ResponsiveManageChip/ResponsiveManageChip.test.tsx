@@ -6,19 +6,6 @@ import { createGame } from '@/test/factories';
 import { ResponsiveManageChip } from './ResponsiveManageChip';
 
 describe('Component: ResponsiveManageChip', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ResponsiveManageChip />, {
-      pageProps: {
-        can: {},
-        backingGame: createGame(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('has an accessible label', () => {
     // ARRANGE
     const backingGame = createGame();

@@ -15,19 +15,6 @@ console.error = vi.fn();
 window.scrollTo = vi.fn();
 
 describe('Component: QuickReplyForm', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<QuickReplyForm onPreview={() => {}} />, {
-      pageProps: {
-        auth: { user: createAuthenticatedUser() },
-        forumTopic: createForumTopic(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no authenticated user, renders nothing', () => {
     // ARRANGE
     render(<QuickReplyForm onPreview={() => {}} />, {

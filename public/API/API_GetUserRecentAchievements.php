@@ -25,7 +25,7 @@
  *    string     GameURL                  site-relative path to the game page
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Platform\Enums\UnlockMode;
 use App\Support\Rules\ValidUserIdentifier;
 use Illuminate\Support\Arr;
@@ -37,7 +37,7 @@ $input = Validator::validate(Arr::wrap(request()->query()), [
     'm' => ['sometimes', 'integer', 'min:0', 'nullable'],
 ]);
 
-$user = (new FindUserByIdentifierAction())->execute($input['u']);
+$user = TargetUser::fromRequest(request());
 if (!$user) {
     return response()->json([]);
 }

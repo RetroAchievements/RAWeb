@@ -45,16 +45,6 @@ describe('Component: CreateTopicForm', () => {
     expect(screen.queryByDisplayValue('their body')).not.toBeInTheDocument();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<CreateTopicForm onPreview={vi.fn()} />, {
-      pageProps: { forum: createForum() },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user has not entered any text, disables the preview and submit buttons', () => {
     // ARRANGE
     render(<CreateTopicForm onPreview={vi.fn()} />, {

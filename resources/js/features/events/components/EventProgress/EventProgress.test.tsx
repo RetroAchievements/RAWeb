@@ -11,15 +11,6 @@ import {
 import { EventProgress } from './EventProgress';
 
 describe('Component: EventProgress', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent();
-    const { container } = render(<EventProgress event={event} playerGame={null} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is unauthenticated, shows a sign in call to action', () => {
     // ARRANGE
     const event = createRaEvent();

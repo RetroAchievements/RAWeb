@@ -10,14 +10,6 @@ import {
 import { RecentPostsTable } from './RecentPostsTable';
 
 describe('Component: RecentPostsTable', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<RecentPostsTable paginatedTopics={createPaginatedData([])} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders a table row for every given recent forum post', () => {
     // ARRANGE
     render(

@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { LoadingGameListItemContent } from './LoadingGameListItemContent';
 
 describe('Component: LoadingGameListItemContent', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<LoadingGameListItemContent />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays skeleton loaders with appropriate aria attributes', () => {
     // ARRANGE
     render(<LoadingGameListItemContent />);

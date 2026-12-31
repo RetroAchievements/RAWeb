@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { RaMissable } from './RaMissable';
 
 describe('Component: RaMissable', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<RaMissable />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given custom props are provided, applies them to the svg element', () => {
     // ARRANGE
     const testId = 'test-icon';

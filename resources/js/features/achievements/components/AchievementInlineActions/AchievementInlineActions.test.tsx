@@ -8,17 +8,6 @@ import { UpdatePromotedStatusDialog } from '../UpdatePromotedStatusDialog';
 import { AchievementInlineActions } from './AchievementInlineActions';
 
 describe('Component: AchievementInlineActions', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement();
-    const { container } = render(<AchievementInlineActions />, {
-      pageProps: { achievement },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays a link to report an issue', () => {
     // ARRANGE
     const achievement = createAchievement({ unlockedAt: undefined, unlockedHardcoreAt: undefined });

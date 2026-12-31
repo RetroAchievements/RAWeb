@@ -5,18 +5,6 @@ import { render, screen, waitFor } from '@/test';
 import { SearchModeSelector } from './SearchModeSelector';
 
 describe('Component: SearchModeSelector', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const mockOnChange = vi.fn();
-
-    const { container } = render(
-      <SearchModeSelector onChange={mockOnChange} rawQuery="" selectedMode="all" />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays all search mode options', async () => {
     // ARRANGE
     const mockOnChange = vi.fn();

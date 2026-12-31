@@ -10,15 +10,6 @@ import { ActiveEventsIndicator } from './ActiveEventsIndicator';
 dayjs.extend(utc);
 
 describe('Component: ActiveEventsIndicator', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ActiveEventsIndicator activeEvents={[createActiveEventAchievement()]} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
   it('given there are no active events, renders nothing', () => {
     // ARRANGE
     render(<ActiveEventsIndicator activeEvents={[]} />);

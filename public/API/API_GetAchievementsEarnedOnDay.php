@@ -25,7 +25,7 @@
  *    string     GameURL                  site-relative path to the game page
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Support\Rules\ValidUserIdentifier;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -35,7 +35,7 @@ $input = Validator::validate(Arr::wrap(request()->query()), [
     'd' => ['required', 'date'],
 ]);
 
-$user = (new FindUserByIdentifierAction())->execute($input['u']);
+$user = TargetUser::fromRequest(request());
 if (!$user) {
     return response()->json([]);
 }

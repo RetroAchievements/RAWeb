@@ -10,28 +10,6 @@ vi.mock('../../hooks/useVisibleEmulators', () => ({
 }));
 
 describe('Component: AvailableEmulatorsList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    vi.mocked(useVisibleEmulators).mockReturnValue({
-      visibleEmulators: [],
-    });
-
-    const { container } = render(<AvailableEmulatorsList />, {
-      pageProps: {
-        allPlatforms: [createPlatform()],
-        allSystems: [createSystem()],
-      },
-      jotaiAtoms: [
-        [selectedPlatformIdAtom, null],
-        [selectedSystemIdAtom, null],
-        //
-      ],
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no visible emulators are available, renders the empty state', () => {
     // ARRANGE
     vi.mocked(useVisibleEmulators).mockReturnValue({

@@ -24,16 +24,6 @@ describe('Component: GameMetadata', () => {
     ...overrides,
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <GameMetadata allMetaRowElements={createMockMetaRowElements() as any} game={createGame()} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given initial render, shows only the primary metadata rows', () => {
     // ARRANGE
     render(

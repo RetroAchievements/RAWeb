@@ -52,6 +52,7 @@ class CreateAchievementTicketPagePropsData extends Data
 
         return new self(
             achievement: AchievementData::fromAchievement($achievement, $playerAchievement)->include(
+                'description',
                 'game',
                 'game.system',
                 'unlockedAt',

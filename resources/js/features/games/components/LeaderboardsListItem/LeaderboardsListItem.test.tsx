@@ -6,18 +6,6 @@ import { createLeaderboard, createLeaderboardEntry, createUser } from '@/test/fa
 import { LeaderboardsListItem } from './LeaderboardsListItem';
 
 describe('Component: LeaderboardsListItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const leaderboard = createLeaderboard();
-
-    const { container } = render(
-      <LeaderboardsListItem index={0} isLargeList={false} leaderboard={leaderboard} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a leaderboard, displays the title and description', async () => {
     // ARRANGE
     const leaderboard = createLeaderboard({

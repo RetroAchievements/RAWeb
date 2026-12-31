@@ -8,7 +8,6 @@ import {
   createGame,
   createGameAchievementSet,
   createGameScreenshot,
-  createGameSet,
   createSystem,
   createZiggyProps,
 } from '@/test/factories';
@@ -17,39 +16,6 @@ import { currentListViewAtom } from '../../state/games.atoms';
 import { GameShowMainRoot } from './GameShowMainRoot';
 
 describe('Component: GameShowMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame({
-      badgeUrl: 'badge.jpg',
-      gameAchievementSets: [createGameAchievementSet({ achievementSet: createAchievementSet() })],
-      imageBoxArtUrl: faker.internet.url(),
-      imageTitleUrl: faker.internet.url(),
-      imageIngameUrl: faker.internet.url(),
-      system: createSystem({
-        iconUrl: 'icon.jpg',
-      }),
-    });
-
-    const { container } = render(<GameShowMainRoot />, {
-      pageProps: {
-        game,
-        achievementSetClaims: [],
-        aggregateCredits: createAggregateAchievementSetCredits(),
-        backingGame: game,
-        can: {},
-        hubs: [createGameSet()],
-        selectableGameAchievementSets: [],
-        isViewingPublishedAchievements: true,
-        recentPlayers: [],
-        recentVisibleComments: [],
-        ziggy: createZiggyProps(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game is missing required media, does not render', () => {
     // ARRANGE
     const game = createGame({

@@ -5,14 +5,6 @@ import type { TranslatedString } from '@/types/i18next';
 import { EventBreadcrumbs } from './EventBreadcrumbs';
 
 describe('Component: EventBreadcrumbs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<EventBreadcrumbs event={createRaEvent()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no breadcrumbs, falls back to simple All Events link', () => {
     // ARRANGE
     render(<EventBreadcrumbs event={createRaEvent()} />);

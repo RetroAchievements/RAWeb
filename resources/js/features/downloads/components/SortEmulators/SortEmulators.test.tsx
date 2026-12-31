@@ -11,14 +11,6 @@ describe('Component: SortEmulators', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SortEmulators />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a default sort order, shows it as the selected value', () => {
     // ARRANGE
     render(<SortEmulators />, {

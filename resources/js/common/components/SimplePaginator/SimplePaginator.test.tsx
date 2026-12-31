@@ -6,18 +6,6 @@ import { createPaginatedData } from '@/test/factories';
 import { SimplePaginator } from './SimplePaginator';
 
 describe('Component: SimplePaginator', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SimplePaginator paginatedData={createPaginatedData([])} />, {
-      pageProps: {
-        paginatedTopics: createPaginatedData([]),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no pages, renders nothing', () => {
     // ARRANGE
     render(<SimplePaginator paginatedData={createPaginatedData([])} />, {

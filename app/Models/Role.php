@@ -72,6 +72,20 @@ class Role extends SpatieRole
         ];
     }
 
+    /**
+     * Only full developers may hold these roles. Junior devs may not.
+     *
+     * @return string[]
+     */
+    public static function developerStaffRoles(): array
+    {
+        return [
+            self::QUALITY_ASSURANCE,
+            self::DEV_COMPLIANCE,
+            self::CODE_REVIEWER,
+        ];
+    }
+
     public static function toFilamentColor(string $role): string
     {
         return match ($role) {

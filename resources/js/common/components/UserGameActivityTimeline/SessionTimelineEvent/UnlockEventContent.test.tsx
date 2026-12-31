@@ -4,35 +4,6 @@ import { createAchievement, createPlayerGameActivityEvent, createUser } from '@/
 import { UnlockEventContent } from './UnlockEventContent';
 
 describe('Component: UnlockEventContent', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement({
-      id: 1,
-      title: 'Test Achievement',
-      description: 'Test Description',
-      points: 10,
-      badgeUnlockedUrl: '/Images/1234.png',
-      isPromoted: true,
-    });
-
-    const { container } = render(
-      <UnlockEventContent
-        previousEventKind="start-session"
-        sessionEvent={createPlayerGameActivityEvent({
-          achievement,
-          hardcore: false,
-          hardcoreLater: false,
-          when: null,
-        })}
-        sessionType="player-session"
-        whenPrevious={null}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an unofficial achievement, shows the unofficial label and applies grayscale', () => {
     // ARRANGE
     const achievement = createAchievement({

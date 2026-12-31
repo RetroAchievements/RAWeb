@@ -11,14 +11,6 @@ vi.mock('../../OAuthPageLayout', () => ({
 }));
 
 describe('Component: DeviceAuthorizationSuccess', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<DeviceAuthorizationSuccess />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the correct copy', () => {
     // ARRANGE
     render(<DeviceAuthorizationSuccess />);

@@ -16,16 +16,6 @@ describe('Component: FeaturedLeaderboardsList', () => {
     vi.spyOn(InertiajsReact.router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<FeaturedLeaderboardsList featuredLeaderboards={[]} />, {
-      pageProps: { numLeaderboards: 0 },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no featured leaderboards, renders nothing', () => {
     // ARRANGE
     render(<FeaturedLeaderboardsList featuredLeaderboards={[]} />, {

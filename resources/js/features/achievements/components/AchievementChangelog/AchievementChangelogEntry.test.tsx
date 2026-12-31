@@ -4,18 +4,6 @@ import { createAchievement, createAchievementChangelogEntry, createUser } from '
 import { AchievementChangelogEntry } from './AchievementChangelogEntry';
 
 describe('Component: AchievementChangelogEntry', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ul>
-        <AchievementChangelogEntry entry={createAchievementChangelogEntry({ type: 'edited' })} />
-      </ul>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it.each([
     ['created', 'Created'],
     ['deleted', 'Deleted'],

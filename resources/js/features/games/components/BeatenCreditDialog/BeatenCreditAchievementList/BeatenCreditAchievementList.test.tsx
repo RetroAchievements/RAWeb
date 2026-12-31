@@ -4,16 +4,6 @@ import { createAchievement } from '@/test/factories';
 import { BeatenCreditAchievementList } from './BeatenCreditAchievementList';
 
 describe('Component: BeatenCreditAchievementList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BeatenCreditAchievementList achievements={[]} type="progression" />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the type is progression, displays the correct header text', () => {
     // ARRANGE
     const achievements = [createAchievement()];

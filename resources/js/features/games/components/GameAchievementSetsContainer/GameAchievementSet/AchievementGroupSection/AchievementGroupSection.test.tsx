@@ -23,18 +23,6 @@ describe('Component: AchievementGroupSection', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <AchievementGroupSection title="title" isInitiallyOpened={true} achievementCount={2}>
-        children
-      </AchievementGroupSection>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the provided title', async () => {
     // ARRANGE
     render(

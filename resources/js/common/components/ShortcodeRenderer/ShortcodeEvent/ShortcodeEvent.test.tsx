@@ -5,19 +5,6 @@ import { createGame, createRaEvent } from '@/test/factories';
 import { ShortcodeEvent } from './ShortcodeEvent';
 
 describe('Component: ShortcodeEvent', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeEvent eventId={1} />, {
-      jotaiAtoms: [
-        [persistedEventsAtom, []],
-        //
-      ],
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the event ID is not found in persisted events, renders nothing', () => {
     // ARRANGE
     render(<ShortcodeEvent eventId={1111111} />, {

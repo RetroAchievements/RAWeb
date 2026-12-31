@@ -4,16 +4,6 @@ import { createGame } from '@/test/factories';
 import { UserCurrentGame } from './UserCurrentGame';
 
 describe('Component: UserCurrentGame', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<UserCurrentGame />, {
-      pageProps: { userCurrentGame: createGame() },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no current game, does not render anything', () => {
     // ARRANGE
     render(<UserCurrentGame />, {

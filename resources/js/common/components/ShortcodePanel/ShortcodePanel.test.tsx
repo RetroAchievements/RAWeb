@@ -34,14 +34,6 @@ const TestWrapper = () => {
 };
 
 describe('Component: ShortcodePanel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TestWrapper />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user clicks the bold button, wraps the selected text with the bold shortcode', async () => {
     // ARRANGE
     render(<TestWrapper />);

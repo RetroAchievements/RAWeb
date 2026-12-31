@@ -21,24 +21,6 @@ describe('Component: ClaimConfirmationDialog', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ClaimConfirmationDialog action="create" trigger={<button>Trigger</button>} />,
-      {
-        pageProps: {
-          auth: { user: createAuthenticatedUser() },
-          backingGame: createGame(),
-          claimData: createGamePageClaimData(),
-          game: createGame({ gameAchievementSets: [] }),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the trigger is clicked, opens the dialog', async () => {
     // ARRANGE
     render(<ClaimConfirmationDialog action="create" trigger={<button>Trigger</button>} />, {

@@ -13,17 +13,6 @@ describe('Component: OAuthApplicationDeactivationDialogTrigger', () => {
     vi.spyOn(router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <OAuthApplicationDeactivationDialogTrigger application={createOAuthClient()} />,
-      { pageProps: { ziggy: createZiggyProps() } },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user opens the dialog, names the application and explains the destructive consequence', async () => {
     // ARRANGE
     render(

@@ -5,16 +5,6 @@ import { render, screen } from '@/test';
 import { BlockedPostNotice } from './BlockedPostNotice';
 
 describe('Component: BlockedPostNotice', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BlockedPostNotice authorDisplayName="Scott" onReveal={vi.fn()} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no reveal handler, it names nobody and offers no control', () => {
     // ARRANGE
     render(<BlockedPostNotice />);

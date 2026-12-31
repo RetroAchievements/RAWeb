@@ -6,15 +6,6 @@ import { createAchievement, createEventAchievement, createRaEvent } from '@/test
 import { EventAchievementSetContainer } from './EventAchievementSetContainer';
 
 describe('Component: EventAchievementSetContainer', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent();
-    const { container } = render(<EventAchievementSetContainer event={event} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the event has no achievements, renders an empty state', () => {
     // ARRANGE
     const event = createRaEvent({

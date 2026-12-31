@@ -5,19 +5,6 @@ import { persistedAchievementsAtom } from '../../../state/shortcode.atoms';
 import { ShortcodeAch } from './ShortcodeAch';
 
 describe('Component: ShortcodeAch', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeAch achievementId={1} />, {
-      jotaiAtoms: [
-        [persistedAchievementsAtom, []],
-        //
-      ],
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no matching achievement is found, renders nothing', () => {
     // ARRANGE
     const achievement = createAchievement({ id: 1 });

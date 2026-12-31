@@ -3,18 +3,6 @@ import { render, screen, waitFor } from '@/test';
 import { GameListSection } from './GameListSection';
 
 describe('Component: GameListSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <GameListSection title="title" isInitiallyOpened={true} gameCount={2}>
-        children
-      </GameListSection>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the provided title', async () => {
     // ARRANGE
     render(

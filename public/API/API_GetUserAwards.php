@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Community\Enums\AwardType;
 use App\Platform\Enums\UnlockMode;
 use App\Support\Rules\ValidUserIdentifier;
@@ -38,7 +38,7 @@ $input = Validator::validate(Arr::wrap(request()->query()), [
     'u' => ['required', new ValidUserIdentifier()],
 ]);
 
-$userModel = (new FindUserByIdentifierAction())->execute($input['u']);
+$userModel = TargetUser::fromRequest(request());
 
 $userAwards = getUsersSiteAwards($userModel);
 [$gameMasteryAwards, $eventAwards, $siteAwards] = SeparateAwards($userAwards);

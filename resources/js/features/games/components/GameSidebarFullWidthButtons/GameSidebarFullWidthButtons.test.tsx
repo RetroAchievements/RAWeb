@@ -5,19 +5,6 @@ import { createAchievementSetClaim, createGame, createZiggyProps } from '@/test/
 import { GameSidebarFullWidthButtons } from './GameSidebarFullWidthButtons';
 
 describe('Component: GameSidebarFullWidthButtons', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameSidebarFullWidthButtons game={createGame()} />, {
-      pageProps: {
-        backingGame: createGame(),
-        can: {},
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is not authenticated, does not render the Extras section', () => {
     // ARRANGE
     render(<GameSidebarFullWidthButtons game={createGame()} />, {

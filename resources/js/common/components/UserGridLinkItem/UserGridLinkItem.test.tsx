@@ -4,15 +4,6 @@ import { createUser } from '@/test/factories';
 import { UserGridLinkItem } from './UserGridLinkItem';
 
 describe('Component: UserGridLinkItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const supporter = createUser();
-    const { container } = render(<UserGridLinkItem user={supporter} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a supporter, renders a link to their profile', () => {
     // ARRANGE
     const supporter = createUser({ displayName: 'TestUser123' });

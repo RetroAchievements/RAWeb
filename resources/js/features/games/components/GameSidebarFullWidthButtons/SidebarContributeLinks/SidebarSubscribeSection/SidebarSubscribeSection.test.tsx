@@ -5,20 +5,6 @@ import { createGame } from '@/test/factories';
 import { SidebarSubscribeSection } from './SidebarSubscribeSection';
 
 describe('Component: SidebarSubscribeSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SidebarSubscribeSection game={createGame()} />, {
-      pageProps: {
-        backingGame: createGame(),
-        isSubscribedToAchievementComments: false,
-        isSubscribedToTickets: false,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is a developer, shows the Subscribe section with Achievement Comments and Tickets buttons', () => {
     // ARRANGE
     const backingGame = createGame({ id: 123 });

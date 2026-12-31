@@ -12,20 +12,6 @@ vi.mock('./SetSelectionTabs', () => ({
 }));
 
 describe('Component: SetSelectionControl', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SetSelectionControl activeTab={null} />, {
-      pageProps: {
-        game: createGame(),
-        selectableGameAchievementSets: [],
-        ziggy: createZiggyProps({ device: 'desktop' }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the device is mobile and there are 5 or more sets, renders the dropdown', () => {
     // ARRANGE
     const sets = [

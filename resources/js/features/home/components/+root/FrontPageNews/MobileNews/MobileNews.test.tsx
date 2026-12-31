@@ -4,16 +4,6 @@ import { createNews, createZiggyProps } from '@/test/factories';
 import { MobileNews } from './MobileNews';
 
 describe('Component: MobileNews', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Http.Data.HomePageProps>(<MobileNews />, {
-      pageProps: { recentNews: [] },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no news, renders nothing', () => {
     // ARRANGE
     render<App.Http.Data.HomePageProps>(<MobileNews />, {

@@ -14,22 +14,6 @@ describe('Component: UserCommentsMainRoot', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Community.Data.CommentPageProps>(<UserCommentsMainRoot />, {
-      pageProps: {
-        auth: null,
-        canComment: true,
-        isSubscribed: false,
-        paginatedComments: createPaginatedData([]),
-        targetUser: createUser(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays user breadcrumbs', () => {
     // ARRANGE
     const targetUser = createUser({ displayName: 'Scott' });

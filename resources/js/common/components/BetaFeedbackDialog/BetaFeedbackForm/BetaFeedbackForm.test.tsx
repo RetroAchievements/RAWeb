@@ -35,18 +35,6 @@ describe('Component: BetaFeedbackForm', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BaseDialog open={true}>
-        <BetaFeedbackForm betaName="test-beta" onSubmitSuccess={vi.fn()} />
-      </BaseDialog>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays all five rating options with emoji icons', () => {
     // ARRANGE
     render(

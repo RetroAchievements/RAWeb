@@ -17,19 +17,6 @@ describe('Component: ProfileSectionCard', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Community.Data.UserSettingsPageProps>(<ProfileSectionCard />, {
-      pageProps: {
-        can: {},
-        userSettings: createUser(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user has no visible role, tells them', () => {
     // ARRANGE
     render<App.Community.Data.UserSettingsPageProps>(<ProfileSectionCard />, {

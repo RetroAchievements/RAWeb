@@ -3,21 +3,6 @@ import { render, screen } from '@/test';
 import { TicketLogicChangedFact } from './TicketLogicChangedFact';
 
 describe('Component: TicketLogicChangedFact', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketShowPageProps>(
-      <TicketLogicChangedFact
-        achievementId={99}
-        currentTriggerVersion={5}
-        reportedTriggerVersion={3}
-      />,
-      { pageProps: { can: {} } },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the viewer has the view logic perm, links each version to its logic page', () => {
     // ARRANGE
     const { container } = render<App.Platform.Data.TicketShowPageProps>(

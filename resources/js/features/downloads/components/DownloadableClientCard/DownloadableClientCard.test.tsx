@@ -6,21 +6,6 @@ import { createEmulator, createPlatform, createSystem } from '@/test/factories';
 import { DownloadableClientCard } from './DownloadableClientCard';
 
 describe('Component: DownloadableClientCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const emulator = createEmulator({
-      systems: [createSystem()],
-      platforms: [createPlatform()],
-    });
-
-    const { container } = render(<DownloadableClientCard emulator={emulator} />, {
-      pageProps: { topSystemIds: [] },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an emulator with more than 8 systems, shows the first 8 and includes a "+X more" tooltip', () => {
     // ARRANGE
     const systems = Array.from({ length: 10 }, (_, i) =>

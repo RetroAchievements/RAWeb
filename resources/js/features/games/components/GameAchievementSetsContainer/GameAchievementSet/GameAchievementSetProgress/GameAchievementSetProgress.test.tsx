@@ -12,19 +12,6 @@ import {
 import { GameAchievementSetProgress } from './GameAchievementSetProgress';
 
 describe('Component: GameAchievementSetProgress', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <GameAchievementSetProgress
-        achievements={[]}
-        gameAchievementSet={createGameAchievementSet()}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is not authenticated, renders nothing', () => {
     // ARRANGE
     render(
@@ -156,10 +143,7 @@ describe('Component: GameAchievementSetProgress', () => {
     });
 
     render(
-      <GameAchievementSetProgress
-        achievements={[]}
-        gameAchievementSet={gameAchievementSet}
-      />,
+      <GameAchievementSetProgress achievements={[]} gameAchievementSet={gameAchievementSet} />,
       {
         pageProps: {
           auth: { user: createAuthenticatedUser() },

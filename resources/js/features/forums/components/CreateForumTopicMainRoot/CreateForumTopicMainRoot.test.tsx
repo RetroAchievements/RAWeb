@@ -8,21 +8,6 @@ import { CreateForumTopicMainRoot } from './CreateForumTopicMainRoot';
 window.scrollTo = vi.fn();
 
 describe('Component: CreateForumTopicMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const category = createForumCategory();
-    const forum = createForum({ category });
-
-    const { container } = render<App.Data.CreateForumTopicPageProps>(<CreateForumTopicMainRoot />, {
-      pageProps: {
-        forum,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays breadcrumbs', () => {
     // ARRANGE
     const category = createForumCategory();

@@ -33,14 +33,6 @@ describe('Component: SetTypeFilter', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SetTypeFilter table={createMockTable() as Table<any>} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no filters are selected, shows all options as unselected', async () => {
     // ARRANGE
     render(<SetTypeFilter table={createMockTable() as Table<any>} />);

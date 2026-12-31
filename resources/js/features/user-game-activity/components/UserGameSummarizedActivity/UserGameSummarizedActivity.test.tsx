@@ -6,27 +6,6 @@ import { createGame, createPlayerGame, createPlayerGameActivitySummary } from '@
 import { UserGameSummarizedActivity } from './UserGameSummarizedActivity';
 
 describe('Component: UserGameSummarizedActivity', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.PlayerGameActivityPageProps>(
-      <UserGameSummarizedActivity />,
-      {
-        pageProps: {
-          activity: {
-            summarizedActivity: createPlayerGameActivitySummary(),
-            clientBreakdown: [],
-            sessions: [],
-          },
-          game: createGame(),
-          playerGame: createPlayerGame(),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given activity data exists, renders stat cards correctly', () => {
     // ARRANGE
     render<App.Platform.Data.PlayerGameActivityPageProps>(<UserGameSummarizedActivity />, {

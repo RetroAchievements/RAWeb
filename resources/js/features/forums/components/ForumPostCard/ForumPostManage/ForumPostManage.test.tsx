@@ -14,16 +14,6 @@ describe('Component: ForumPostManage', () => {
     vi.spyOn(router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const comment = createForumTopicComment();
-
-    const { container } = render(<ForumPostManage comment={comment} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user confirms authorization, makes the API call and shows success toast', async () => {
     // ARRANGE
     vi.spyOn(window, 'confirm').mockReturnValue(true);

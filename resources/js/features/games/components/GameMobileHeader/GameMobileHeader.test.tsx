@@ -27,21 +27,6 @@ describe('Component: GameMobileHeader', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameMobileHeader />, {
-      pageProps: {
-        backingGame: createGame(),
-        can: {},
-        game: createGame(),
-        isOnWantToPlayList: false,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the game title', () => {
     // ARRANGE
     const game = createGame({ title: 'Super Mario World' });

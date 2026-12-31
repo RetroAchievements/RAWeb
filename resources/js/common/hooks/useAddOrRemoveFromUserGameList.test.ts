@@ -26,14 +26,6 @@ describe('Hook: useAddOrRemoveFromUserGameList', () => {
     vi.useRealTimers();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useAddOrRemoveFromUserGameList());
-
-    // ASSERT
-    expect(result).toBeDefined();
-  });
-
   it('exposes an add and remove function to the consumer, as well as a loading state', () => {
     // ARRANGE
     const { result } = renderHook(() => useAddOrRemoveFromUserGameList());

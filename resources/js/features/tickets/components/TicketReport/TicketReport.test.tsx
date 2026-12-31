@@ -5,16 +5,6 @@ import { createTicketListEntry, createUser } from '@/test/factories';
 import { TicketReport } from './TicketReport';
 
 describe('Component: TicketReport', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <TicketReport reportBody="It never unlocks." ticket={createTicketListEntry()} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('shows the report body and the reporter', () => {
     // ARRANGE
     render(

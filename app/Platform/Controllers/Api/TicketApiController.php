@@ -148,16 +148,4 @@ class TicketApiController extends Controller
 
         return response()->noContent();
     }
-
-    public function show(): void
-    {
-    }
-
-    public function update(): void
-    {
-    }
-
-    public function destroy(): void
-    {
-    }
 }

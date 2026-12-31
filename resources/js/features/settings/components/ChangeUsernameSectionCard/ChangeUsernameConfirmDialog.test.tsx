@@ -5,22 +5,6 @@ import { render, screen, waitFor } from '@/test';
 import { ChangeUsernameConfirmDialog } from './ChangeUsernameConfirmDialog';
 
 describe('Component: ChangeUsernameConfirmDialog', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ChangeUsernameConfirmDialog
-        isOpen={false}
-        isSubmitting={false}
-        requestedUsername="NewName"
-        onConfirm={vi.fn()}
-        onOpenChange={vi.fn()}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the dialog is closed, does not show dialog content', () => {
     // ARRANGE
     render(

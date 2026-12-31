@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\UserResource\Pages;
 
+use App\Community\Actions\GrantDeveloperRoleAction;
 use App\Community\Actions\ProcessDeveloperRoleChangeAction;
 use App\Enums\Permissions;
 use App\Filament\Resources\UserResource;
@@ -61,9 +62,8 @@ class Roles extends ManageRelatedRecords
                         $query->whereIn('name', Auth::user()->assignableRoles);
 
                         // If trying to assign staff developer roles, ensure the user has Role::DEVELOPER.
-                        $staffRoles = [Role::QUALITY_ASSURANCE, Role::DEV_COMPLIANCE, Role::CODE_REVIEWER];
                         if (!$targetUser->hasRole(Role::DEVELOPER)) {
-                            $query->whereNotIn('name', $staffRoles);
+                            $query->whereNotIn('name', Role::developerStaffRoles());
                         }
 
                         return $query;
@@ -77,9 +77,8 @@ class Roles extends ManageRelatedRecords
                         $query->whereIn('name', Auth::user()->assignableRoles);
 
                         // If trying to assign staff developer roles, ensure the user has Role::DEVELOPER.
-                        $staffRoles = [Role::QUALITY_ASSURANCE, Role::DEV_COMPLIANCE, Role::CODE_REVIEWER];
                         if (!$targetUser->hasRole(Role::DEVELOPER)) {
-                            $query->whereNotIn('name', $staffRoles);
+                            $query->whereNotIn('name', Role::developerStaffRoles());
                         }
 
                         // Get all matching roles and sort by translated label.
@@ -103,9 +102,8 @@ class Roles extends ManageRelatedRecords
                                     $query->whereIn('name', Auth::user()->assignableRoles);
 
                                     // If trying to assign staff developer roles, ensure the user has Role::DEVELOPER.
-                                    $staffRoles = [Role::QUALITY_ASSURANCE, Role::DEV_COMPLIANCE, Role::CODE_REVIEWER];
                                     if (!$targetUser->hasRole(Role::DEVELOPER)) {
-                                        $query->whereNotIn('name', $staffRoles);
+                                        $query->whereNotIn('name', Role::developerStaffRoles());
                                     }
 
                                     // Get all roles and filter by translated label.
@@ -118,42 +116,19 @@ class Roles extends ManageRelatedRecords
                         ];
                     })
                     ->after(function ($data) {
-                        /** @var User $targetUser */
-                        $targetUser = $this->getRecord();
-
                         $attachedRole = Role::findById((int) $data['recordId']);
 
-                        if ($attachedRole->name === Role::DEVELOPER_JUNIOR) {
-                            $priorDeveloperRole = $targetUser->hasRole(Role::DEVELOPER) ? Role::DEVELOPER : null;
-
-                            $targetUser->removeRole(Role::DEVELOPER);
-                            $this->removeDeveloperStaffRoles($targetUser); // jr devs cannot be staff
-
-                            $newPermissions = Permissions::JuniorDeveloper;
-                        } elseif ($attachedRole->name === Role::DEVELOPER) {
-                            $priorDeveloperRole = $targetUser->hasRole(Role::DEVELOPER_JUNIOR) ? Role::DEVELOPER_JUNIOR : null;
-
-                            $targetUser->removeRole(Role::DEVELOPER_JUNIOR);
-
-                            $newPermissions = Permissions::Developer;
-                        } else {
-                            // There's nothing to synchronize for non-developer roles.
+                        if (!in_array($attachedRole->name, [Role::DEVELOPER_JUNIOR, Role::DEVELOPER], true)) {
                             return;
                         }
 
-                        // Only update permissions if the user isn't already a moderator.
-                        $currentPermissions = (int) $targetUser->getAttribute('Permissions');
-                        if ($currentPermissions < Permissions::Moderator) {
-                            $targetUser->setAttribute('Permissions', $newPermissions);
-                            $targetUser->saveQuietly();
-                        }
+                        /** @var User $targetUser */
+                        $targetUser = $this->getRecord();
 
-                        (new ProcessDeveloperRoleChangeAction())->execute(
-                            $targetUser,
-                            $priorDeveloperRole,
-                            $attachedRole->name,
-                            Auth::user(),
-                        );
+                        /** @var User $actingUser */
+                        $actingUser = Auth::user();
+
+                        (new GrantDeveloperRoleAction())->execute($targetUser, $attachedRole->name, $actingUser);
                     }),
             ])
             ->paginated(false)
@@ -179,8 +154,8 @@ class Roles extends ManageRelatedRecords
 
                         // Keep legacy permissions in sync.
                         $currentPermissions = (int) $targetUser->getAttribute('Permissions');
-                        // Don't strip moderation power away if the user already has it.
-                        if ($currentPermissions < Permissions::Moderator) {
+                        // Moderators keep their moderation power. A negative value is a legacy ban, and resetting Permissions would let the user log in again.
+                        if ($currentPermissions >= Permissions::Unregistered && $currentPermissions < Permissions::Moderator) {
                             $targetUser->setAttribute('Permissions', Permissions::Registered);
                             $targetUser->saveQuietly();
                         }
@@ -195,14 +170,10 @@ class Roles extends ManageRelatedRecords
 
     private function removeDeveloperStaffRoles(User $targetUser): void
     {
-        if ($targetUser->hasRole(Role::QUALITY_ASSURANCE)) {
-            $targetUser->removeRole(Role::QUALITY_ASSURANCE);
-        }
-        if ($targetUser->hasRole(Role::DEV_COMPLIANCE)) {
-            $targetUser->removeRole(Role::DEV_COMPLIANCE);
-        }
-        if ($targetUser->hasRole(Role::CODE_REVIEWER)) {
-            $targetUser->removeRole(Role::CODE_REVIEWER);
+        foreach (Role::developerStaffRoles() as $staffRole) {
+            if ($targetUser->hasRole($staffRole)) {
+                $targetUser->removeRole($staffRole);
+            }
         }
     }
 }

@@ -12,7 +12,7 @@ interface OAuthPageLayoutProps {
   glowVariant?: GlowVariant;
 
   /**
-   * Set to false to skip entrance animations (useful when returning from a redirect).
+   * Where the entrance animation starts from. By default, there is no entrance animation.
    */
   initial?: boolean | TargetAndTransition | VariantLabels;
 }
@@ -20,7 +20,7 @@ interface OAuthPageLayoutProps {
 export const OAuthPageLayout: FC<OAuthPageLayoutProps> = ({
   children,
   glowVariant = 'default',
-  initial,
+  initial = false,
 }) => {
   return (
     <div className="relative flex h-screen flex-col items-center overflow-hidden px-4 pt-[5vh] sm:pt-[25vh]">

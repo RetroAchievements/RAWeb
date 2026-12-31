@@ -17,21 +17,6 @@ function buildEmptySections(): App.Platform.Data.TicketInboxSection[] {
 }
 
 describe('Component: TicketInboxMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketInboxPageProps>(<TicketInboxMainRoot />, {
-      pageProps: {
-        sections: buildEmptySections(),
-        sectionLimit: 8,
-        attentionCount: 0,
-        user: createUser({ displayName: 'Scott' }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given nothing needs attention, says so', () => {
     // ARRANGE
     render<App.Platform.Data.TicketInboxPageProps>(<TicketInboxMainRoot />, {

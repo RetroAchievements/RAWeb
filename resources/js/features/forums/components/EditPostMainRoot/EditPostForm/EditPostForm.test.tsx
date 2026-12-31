@@ -11,20 +11,6 @@ import { EditPostForm } from './EditPostForm';
 window.scrollTo = vi.fn();
 
 describe('Component: EditPostForm', () => {
-  it('renders without crashing', async () => {
-    // ARRANGE
-    const { container } = render(<EditPostForm onPreview={vi.fn()} />, {
-      pageProps: {
-        forumTopicComment: createForumTopicComment(),
-      },
-    });
-
-    // ASSERT
-    await waitFor(() => {
-      expect(container).toBeTruthy();
-    });
-  });
-
   it('given the user has not entered any text, disables the preview and submit buttons', () => {
     // ARRANGE
     render(<EditPostForm onPreview={vi.fn()} />, {

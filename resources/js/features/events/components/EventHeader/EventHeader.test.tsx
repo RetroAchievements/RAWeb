@@ -4,15 +4,6 @@ import { createGame, createRaEvent } from '@/test/factories';
 import { EventHeader } from './EventHeader';
 
 describe('Component: EventHeader', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent();
-    const { container } = render(<EventHeader event={event} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the event has no legacy game, renders nothing', () => {
     // ARRANGE
     const event = createRaEvent({ legacyGame: undefined });

@@ -36,30 +36,23 @@ function readCookieWrite(cookieWrite: string, cookieName: string): unknown {
 }
 
 function setWindowLocation(search: string) {
-  Object.defineProperty(window, 'location', {
-    writable: true,
-    value: { search, pathname: '/tickets' },
-  });
+  window.history.replaceState(null, '', `/tickets${search}`);
 }
 
 describe('Hook: useTicketListTableSync', () => {
   let pushStateSpy: ReturnType<typeof vi.spyOn>;
   let replaceStateSpy: ReturnType<typeof vi.spyOn>;
-  let originalLocation: Location;
 
   beforeEach(() => {
-    originalLocation = window.location;
     setWindowLocation('');
 
     pushStateSpy = vi.spyOn(window.history, 'pushState').mockImplementation(() => {});
-    replaceStateSpy = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+
+    // Keep the real implementation because setWindowLocation() calls replaceState().
+    replaceStateSpy = vi.spyOn(window.history, 'replaceState');
   });
 
   afterEach(() => {
-    Object.defineProperty(window, 'location', {
-      writable: true,
-      value: originalLocation,
-    });
     pushStateSpy.mockRestore();
     replaceStateSpy.mockRestore();
   });

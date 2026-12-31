@@ -20,23 +20,6 @@ describe('Component: EventAwardEarnersMainRoot', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.EventAwardEarnersPageProps>(
-      <EventAwardEarnersMainRoot />,
-      {
-        pageProps: {
-          event: createRaEvent(),
-          eventAward: createEventAward(),
-          paginatedUsers: createPaginatedData([]),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays event breadcrumbs', () => {
     // ARRANGE
     const system = createSystem({ name: 'Events' });

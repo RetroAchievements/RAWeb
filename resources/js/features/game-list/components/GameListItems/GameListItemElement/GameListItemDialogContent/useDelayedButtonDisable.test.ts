@@ -11,14 +11,6 @@ describe('Hook: useDelayedButtonDisable', () => {
     vi.useRealTimers();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useDelayedButtonDisable(false));
-
-    // ASSERT
-    expect(result).toBeTruthy();
-  });
-
   it('returns a boolean indicating if the button should be disabled', () => {
     // ARRANGE
     const { result } = renderHook(() => useDelayedButtonDisable(false));

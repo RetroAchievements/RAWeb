@@ -8,7 +8,6 @@ use App\Community\Actions\BuildAggregateRecentForumPostsDataAction;
 use App\Community\Actions\BuildShowForumTopicPagePropsAction;
 use App\Community\Actions\GetMaskedForumAuthorIdsAction;
 use App\Community\Data\RecentPostsPagePropsData;
-use App\Community\Requests\ForumTopicRequest;
 use App\Community\Requests\ShowForumTopicRequest;
 use App\Data\CreateForumTopicPagePropsData;
 use App\Data\ForumData;
@@ -29,11 +28,6 @@ use Inertia\Response as InertiaResponse;
 
 class ForumTopicController extends Controller
 {
-    public function index(): void
-    {
-        $this->authorize('viewAny', ForumTopic::class);
-    }
-
     public function create(ForumCategory $category, Forum $forum, Request $request): InertiaResponse
     {
         $this->authorize('create', [ForumTopic::class, $forum]);
@@ -78,14 +72,6 @@ class ForumTopicController extends Controller
         }
 
         return Inertia::render('forums/topic/[topic]', $actionResult['props']);
-    }
-
-    public function update(ForumTopicRequest $request, ForumTopic $topic): void
-    {
-    }
-
-    public function destroy(ForumTopic $topic): void
-    {
     }
 
     public function recentPosts(

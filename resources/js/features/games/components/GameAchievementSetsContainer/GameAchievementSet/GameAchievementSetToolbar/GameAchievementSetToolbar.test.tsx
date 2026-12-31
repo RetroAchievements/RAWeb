@@ -25,29 +25,6 @@ describe('Component: GameAchievementSetToolbar', () => {
     vi.spyOn(InertiajsReact.router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const mockGame = createGame({ id: 123 });
-    const mockToggleGameId = vi.fn();
-
-    vi.mocked(usePersistedGameIdsCookie).mockReturnValue({
-      isGameIdInCookie: vi.fn().mockReturnValue(false),
-      toggleGameId: mockToggleGameId,
-    });
-
-    const { container } = render(
-      <GameAchievementSetToolbar
-        lockedAchievementsCount={5}
-        missableAchievementsCount={3}
-        unlockedAchievementsCount={0}
-      />,
-      { pageProps: { backingGame: mockGame, game: mockGame } },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are locked achievements and unlocked achievements, shows the locked only toggle', () => {
     // ARRANGE
     const mockGame = createGame({ id: 123 });

@@ -6,20 +6,6 @@ import { createUserCredits } from '@/test/factories';
 import { ArtworkCreditsDisplay } from './ArtworkCreditsDisplay';
 
 describe('Component: ArtworkCreditsDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ArtworkCreditsDisplay
-        achievementArtworkCredits={[]}
-        badgeArtworkCredits={[]}
-        bannerArtworkCredits={[]}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given badge artwork credits exist, shows them in the tooltip', async () => {
     // ARRANGE
     const badgeArtworkCredits = [

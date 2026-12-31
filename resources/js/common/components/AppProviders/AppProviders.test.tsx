@@ -4,16 +4,6 @@ import { render, screen } from '@/test';
 import { AppProviders } from './AppProviders';
 
 describe('Component: AppProviders', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AppProviders i18n={i18n}>content</AppProviders>, {
-      wrapper: (props) => <div {...props}></div>,
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders children', () => {
     // ARRANGE
     render(<AppProviders i18n={i18n}>content</AppProviders>, {

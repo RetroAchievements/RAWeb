@@ -5,20 +5,6 @@ import { createGameRelease } from '@/test/factories';
 import { GameReleaseDatesRow } from './GameReleaseDatesRow';
 
 describe('Component: GameReleaseDatesRow', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BaseTable>
-        <BaseTableBody>
-          <GameReleaseDatesRow releases={[]} />
-        </BaseTableBody>
-      </BaseTable>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a single worldwide release, does not show the region code', () => {
     // ARRANGE
     const releases = [

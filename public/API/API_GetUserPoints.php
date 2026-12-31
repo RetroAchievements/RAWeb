@@ -8,7 +8,7 @@
  *  int        SoftcorePoints          number of casual points the user has
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Support\Rules\ValidUserIdentifier;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Validator;
      'u' => ['required', new ValidUserIdentifier()],
  ]);
 
-$foundUser = (new FindUserByIdentifierAction())->execute($input['u']);
+$foundUser = TargetUser::fromRequest(request());
 
 if (!$foundUser) {
     return response()->json([], 404);

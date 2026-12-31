@@ -4,14 +4,6 @@ import { createAchievement } from '@/test/factories';
 import { AchievementAvatar } from './AchievementAvatar';
 
 describe('Component: AchievementAvatar', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AchievementAvatar {...createAchievement()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an achievement title, shows the achievement title on the screen', () => {
     // ARRANGE
     const achievement = createAchievement();

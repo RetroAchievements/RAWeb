@@ -6,16 +6,6 @@ import { createAchievement, createGame } from '@/test/factories';
 import { ReportToDeveloperComplianceListItem } from './ReportToDeveloperComplianceListItem';
 
 describe('Component: ReportToDeveloperComplianceListItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ReportToDeveloperComplianceListItem achievement={createAchievement()} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the achievement is from a non-subset game, renders the regular report option item', () => {
     // ARRANGE
     const achievement = createAchievement({

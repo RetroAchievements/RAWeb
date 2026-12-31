@@ -32,23 +32,6 @@ vi.mock('@/common/components/InertiaLink', () => ({
 }));
 
 describe('Component: SetSelectionTabs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame();
-    const selectableGameAchievementSets = [createGameAchievementSet()];
-
-    const { container } = render(<SetSelectionTabs activeTab={null} />, {
-      pageProps: {
-        game,
-        selectableGameAchievementSets,
-        ziggy: createZiggyProps(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no selectable game achievement sets, renders nothing', () => {
     // ARRANGE
     const game = createGame();

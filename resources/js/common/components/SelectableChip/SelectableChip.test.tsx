@@ -5,18 +5,6 @@ import { render, screen } from '@/test';
 import { SelectableChip } from './SelectableChip';
 
 describe('Component: SelectableChip', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SelectableChip isSelected={false} onClick={() => {}}>
-        Test Chip
-      </SelectableChip>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the chip is not selected, communicates that in an accessible way', () => {
     // ARRANGE
     render(

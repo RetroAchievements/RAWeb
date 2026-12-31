@@ -5,20 +5,6 @@ import { createGame, createRaEvent, createZiggyProps } from '@/test/factories';
 import { EventSidebarFullWidthButtons } from './EventSidebarFullWidthButtons';
 
 describe('Component: EventSidebarFullWidthButtons', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const mockEvent = createRaEvent({
-      legacyGame: createGame({ id: 1, title: 'Sonic the Hedgehog' }),
-    });
-
-    const { container } = render(<EventSidebarFullWidthButtons event={mockEvent} />, {
-      pageProps: { can: {} },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the event has an official forum topic, renders the official forum topic link button', () => {
     // ARRANGE
     const mockEvent = createRaEvent({

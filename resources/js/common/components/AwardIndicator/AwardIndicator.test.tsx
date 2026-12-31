@@ -4,14 +4,6 @@ import type { TranslatedString } from '@/types/i18next';
 import { AwardIndicator } from './AwardIndicator';
 
 describe('Component: AwardIndicator', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AwardIndicator awardKind="mastery" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a title prop is provided, uses that title', () => {
     // ARRANGE
     render(<AwardIndicator awardKind="mastery" title={'Custom Title' as TranslatedString} />);
