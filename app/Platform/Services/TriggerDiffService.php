@@ -187,7 +187,7 @@ class TriggerDiffService
     {
         $parts = [];
         foreach (self::COMPARABLE_KEYS as $key) {
-            $parts[] = $this->comparableValue($condition[$key] ?? '');
+            $parts[] = $this->comparableValue($condition, $key);
         }
 
         return implode('|', $parts);
@@ -196,10 +196,18 @@ class TriggerDiffService
     /**
      * Normalizes a condition field for comparison. Hex operands drop their
      * zero padding because display width is chosen per trigger version, so
-     * padding differences never represent a real logic change.
+     * padding differences never represent a real logic change. Both blank
+     * and zero mean no hit target.
+     *
+     * @param array<string, mixed> $condition
      */
-    private function comparableValue(mixed $value): mixed
+    private function comparableValue(array $condition, string $key): mixed
     {
+        $value = $condition[$key] ?? '';
+
+        if ($key === 'HitTarget' && $value === '') {
+            return '0';
+        }
         if (is_string($value) && str_starts_with($value, '0x')) {
             return '0x' . (ltrim(substr($value, 2), '0') ?: '0');
         }
@@ -382,7 +390,7 @@ class TriggerDiffService
     {
         $changed = [];
         foreach (self::COMPARABLE_KEYS as $key) {
-            if (($old[$key] ?? '') !== ($new[$key] ?? '')) {
+            if ($this->comparableValue($old, $key) !== $this->comparableValue($new, $key)) {
                 $changed[] = $key;
             }
         }
