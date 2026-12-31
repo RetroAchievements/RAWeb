@@ -12,21 +12,6 @@ describe('Hook: useCurrentlyOnlineChart', () => {
     vi.useRealTimers();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() =>
-      useCurrentlyOnlineChart({
-        allTimeHighDate: new Date('2024-08-07').toISOString(),
-        allTimeHighPlayers: 4744,
-        logEntries: [],
-        numCurrentPlayers: 0,
-      }),
-    );
-
-    // ASSERT
-    expect(result).toBeTruthy();
-  });
-
   it('can properly format tooltip labels', () => {
     // ARRANGE
     const { result } = renderHook(() =>

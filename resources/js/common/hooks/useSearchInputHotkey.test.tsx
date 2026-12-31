@@ -22,14 +22,6 @@ const TestComponent: FC<TestComponentProps> = ({ isEnabled, hotkey }) => {
 };
 
 describe('Hook: useSearchInputHotkey', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TestComponent isEnabled={true} hotkey="/" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the hotkey is pressed when enabled, focuses the search input', async () => {
     // ARRANGE
     render(<TestComponent isEnabled={true} hotkey="/" />);

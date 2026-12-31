@@ -4,16 +4,6 @@ import { createGame, createPlayerGame } from '@/test/factories';
 import { GamesListItem } from './GamesListItem';
 
 describe('Component: GamesListItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame({ title: 'Test Game' });
-
-    const { container } = render(<GamesListItem game={game} playerGame={null} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a game, displays its title and system', () => {
     // ARRANGE
     const game = createGame({ title: 'Test Game' });

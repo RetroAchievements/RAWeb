@@ -4,16 +4,6 @@ import { createGameSet } from '@/test/factories';
 import { HubResultDisplay } from './HubResultDisplay';
 
 describe('Component: HubResultDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const hub = createGameSet();
-
-    const { container } = render(<HubResultDisplay hub={hub} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the hub badge with correct attributes', () => {
     // ARRANGE
     const hub = createGameSet({

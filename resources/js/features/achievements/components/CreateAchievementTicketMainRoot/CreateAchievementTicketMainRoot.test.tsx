@@ -60,31 +60,6 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     vi.useRealTimers();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.CreateAchievementTicketPageProps>(
-      <CreateAchievementTicketMainRoot />,
-      {
-        pageProps: {
-          achievement: createAchievement(),
-          auth: { user: createAuthenticatedUser() },
-          gameHashes: [createGameHash()],
-          emulators: [createEmulator()],
-          sessions: [],
-          attachmentRules: createAttachmentRules(),
-          can: {},
-          rapFileEmulatorIds: [],
-          savSaveStateAttachmentRules: createAttachmentRules(),
-          savSaveStateEmulatorIds: [],
-          ziggy: createZiggyProps(),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible heading', () => {
     // ARRANGE
     render<App.Platform.Data.CreateAchievementTicketPageProps>(

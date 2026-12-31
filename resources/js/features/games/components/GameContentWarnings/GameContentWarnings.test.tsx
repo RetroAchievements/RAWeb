@@ -4,19 +4,6 @@ import { createGameSet } from '@/test/factories';
 import { GameContentWarnings } from './GameContentWarnings';
 
 describe('Component: GameContentWarnings', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameContentWarnings />, {
-      pageProps: {
-        hasMatureContent: false,
-        hubs: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the mature content flag is not set and no photosensitive warning hub attached, renders nothing', () => {
     // ARRANGE
     render(<GameContentWarnings />, {

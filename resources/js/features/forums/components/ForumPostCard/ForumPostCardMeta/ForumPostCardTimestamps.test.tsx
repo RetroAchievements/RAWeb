@@ -11,23 +11,6 @@ import { ForumPostCardTimestamps } from './ForumPostCardTimestamps';
 console.error = vi.fn();
 
 describe('Component: ForumPostCardTimestamps', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ForumPostCardTimestamps
-        comment={createForumTopicComment({
-          id: 1,
-          createdAt: dayjs.utc().subtract(2, 'days').toISOString(),
-          updatedAt: dayjs.utc().subtract(2, 'days').toISOString(),
-        })}
-      />,
-      { pageProps: { auth: { user: createAuthenticatedUser() } } },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a comment was created within the last 24 hours, shows relative time', async () => {
     // ARRANGE
     const createdAt = dayjs.utc().subtract(2, 'hours').toISOString();

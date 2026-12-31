@@ -23,8 +23,14 @@ export const GameAchievementSetProgress: FC<GameAchievementSetProgressProps> = (
     return null;
   }
 
-  const canShowAwardIndicators = isViewingPublishedAchievements && (achievements.length ||
-    getCanManageProgress(gameAchievementSet.achievementSet.id, achievements, playerAchievementSets));
+  const canShowAwardIndicators =
+    isViewingPublishedAchievements &&
+    (achievements.length ||
+      getCanManageProgress(
+        gameAchievementSet.achievementSet.id,
+        achievements,
+        playerAchievementSets,
+      ));
 
   return (
     <div className="flex items-center gap-4">

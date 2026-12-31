@@ -13,16 +13,6 @@ describe('Component: UserResultDisplay', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const user = createUser();
-
-    const { container } = render(<UserResultDisplay user={user} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the user avatar with correct attributes', () => {
     // ARRANGE
     const user = createUser({

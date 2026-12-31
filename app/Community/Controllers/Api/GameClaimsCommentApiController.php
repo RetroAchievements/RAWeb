@@ -16,10 +16,6 @@ use Illuminate\Support\Facades\Auth;
 
 class GameClaimsCommentApiController extends Controller
 {
-    public function index(): void
-    {
-    }
-
     public function store(StoreCommentRequest $request): JsonResponse
     {
         $this->authorize('manage', [AchievementSetClaim::class]);
@@ -32,14 +28,6 @@ class GameClaimsCommentApiController extends Controller
         addArticleComment($user->username, $data->commentableType, $data->commentableId, $data->body);
 
         return response()->json(['success' => true]);
-    }
-
-    public function show(): void
-    {
-    }
-
-    public function update(): void
-    {
     }
 
     public function destroy(Game $game, Comment $comment): JsonResponse

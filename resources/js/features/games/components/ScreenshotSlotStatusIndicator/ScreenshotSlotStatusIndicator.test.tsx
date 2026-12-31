@@ -5,14 +5,6 @@ import { render, screen } from '@/test';
 import { ScreenshotSlotStatusIndicator } from './ScreenshotSlotStatusIndicator';
 
 describe('Component: ScreenshotSlotStatusIndicator', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ScreenshotSlotStatusIndicator />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no typeStatus is provided, shows a "Needed" label', () => {
     // ARRANGE
     render(<ScreenshotSlotStatusIndicator />);

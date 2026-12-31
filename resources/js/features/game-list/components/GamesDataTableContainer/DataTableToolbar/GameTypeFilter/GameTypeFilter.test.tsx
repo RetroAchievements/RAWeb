@@ -36,14 +36,6 @@ describe('Component: GameTypeFilter', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameTypeFilter table={createMockTable() as Table<any>} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no filters are selected, shows all game type options as unselected', async () => {
     // ARRANGE
     render(<GameTypeFilter table={createMockTable() as Table<any>} />);

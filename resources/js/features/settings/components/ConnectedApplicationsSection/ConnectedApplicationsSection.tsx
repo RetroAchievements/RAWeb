@@ -23,7 +23,7 @@ export const ConnectedApplicationsSection: FC = () => {
         {connectedOAuthApplications.map((application) => (
           <li
             key={application.clientId}
-            className="flex flex-col justify-between gap-3 rounded border border-neutral-700 p-3 light:border-neutral-200 sm:flex-row sm:items-center"
+            className="flex flex-col justify-between gap-3 rounded border border-neutral-700 p-3 sm:flex-row sm:items-center light:border-neutral-200"
           >
             <div>
               <p className="font-medium">{application.name}</p>

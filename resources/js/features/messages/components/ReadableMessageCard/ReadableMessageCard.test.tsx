@@ -5,20 +5,6 @@ import { createMessage, createUser } from '@/test/factories';
 import { ReadableMessageCard } from './ReadableMessageCard';
 
 describe('Component: ReadableMessageCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const message = createMessage({
-      author: createUser(),
-      body: 'Hello world',
-      createdAt: '2024-01-01T00:00:00Z',
-    });
-
-    const { container } = render(<ReadableMessageCard message={message} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a message with an author, displays their avatar and metadata', () => {
     // ARRANGE
     const author = createUser({ displayName: 'TestUser' });

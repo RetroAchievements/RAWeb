@@ -36,11 +36,6 @@ use Spatie\LaravelData\Lazy;
 
 class AchievementController extends Controller
 {
-    protected function resourceName(): string
-    {
-        return 'achievement';
-    }
-
     public function show(Request $request, Achievement $achievement): InertiaResponse
     {
         $this->authorize('view', $achievement);

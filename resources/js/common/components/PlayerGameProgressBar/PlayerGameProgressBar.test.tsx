@@ -6,14 +6,6 @@ import { createGame, createPlayerBadge, createPlayerGame, createSystem } from '@
 import { PlayerGameProgressBar } from './PlayerGameProgressBar';
 
 describe('Component: PlayerGameProgressBar', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PlayerGameProgressBar game={createGame()} playerGame={null} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game has no published achievements, renders nothing', () => {
     // ARRANGE
     const game = createGame({ achievementsPublished: 0 });

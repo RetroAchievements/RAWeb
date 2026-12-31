@@ -7,14 +7,6 @@ import { createForumTopic, createForumTopicComment, createUser } from '@/test/fa
 import { ForumPostCard } from './ForumPostCard';
 
 describe('Component: ForumPostCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ForumPostCard body="Test content" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a post body, renders it correctly', () => {
     // ARRANGE
     const body = '[b]Breaking News[/b] this is a test case';

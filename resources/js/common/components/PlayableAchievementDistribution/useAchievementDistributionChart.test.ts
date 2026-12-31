@@ -23,27 +23,6 @@ describe('Hook: useAchievementDistributionChart', () => {
     { start: 11, end: 15, casual: 30, hardcore: 25 },
   ];
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const mockPlayerGame = createPlayerGame({
-      achievementsUnlocked: 25,
-      achievementsUnlockedHardcore: 15,
-      achievementsUnlockedCasual: 10,
-    });
-
-    // ACT
-    const { result } = renderHook(() =>
-      useAchievementDistributionChart({
-        buckets: mockBuckets,
-        playerGame: mockPlayerGame,
-        variant: 'game',
-      }),
-    );
-
-    // ASSERT
-    expect(result.current).toBeDefined();
-  });
-
   it('returns the correct chart configuration', () => {
     // ARRANGE
     const mockPlayerGame = createPlayerGame({

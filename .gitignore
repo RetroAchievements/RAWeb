@@ -49,7 +49,7 @@ Homestead.yaml
 # Testing and coverage
 .phpunit.cache
 .phpunit.result.cache
-/.vitest-reports
+/.vitest
 /coverage
 /reports
 

@@ -15,19 +15,6 @@ vi.mock('../OAuthPageLayout', () => ({
 }));
 
 describe('Component: EnterDeviceCodeRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<EnterDeviceCodeRoot />, {
-      pageProps: {
-        errors: {},
-        flash: {},
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given flash status is authorization-approved, renders the success component', () => {
     // ARRANGE
     render(<EnterDeviceCodeRoot />, {

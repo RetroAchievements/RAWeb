@@ -5,14 +5,6 @@ import { createForum, createForumCategory, createForumTopic } from '@/test/facto
 import { ForumBreadcrumbs } from './ForumBreadcrumbs';
 
 describe('Component: ForumBreadcrumbs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ForumBreadcrumbs t_currentPageLabel={i18n.t('Recent Posts')} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('has a link back to the forum index', () => {
     // ARRANGE
     render(<ForumBreadcrumbs t_currentPageLabel={i18n.t('Recent Posts')} />);

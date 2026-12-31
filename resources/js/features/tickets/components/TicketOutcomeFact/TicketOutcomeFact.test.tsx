@@ -6,24 +6,6 @@ import { createTicketListEntry, createUser } from '@/test/factories';
 import { TicketOutcomeFact } from './TicketOutcomeFact';
 
 describe('Component: TicketOutcomeFact', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <TicketOutcomeFact
-        ticket={createTicketListEntry({
-          resolvedAt: '2024-05-03T12:00:00Z',
-          state: 'resolved',
-          resolution: 'fixed',
-          createdAt: '2024-05-01T12:00:00Z',
-          resolver: createUser({ displayName: 'Scott' }),
-        })}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the ticket was fixed, names the resolver and gives the duration with no date', () => {
     // ARRANGE
     const { container } = render(

@@ -32,16 +32,21 @@ describe('Hook: useSearchQuery', () => {
     expect(result.current.isLoading).toBe(false);
   });
 
-  it('given an initial search term, uses it as the default', () => {
+  it('given an initial search term, uses it as the default', async () => {
     // ARRANGE
+    vi.mocked(axios.get).mockResolvedValueOnce({ data: { results: { users: [] } } });
     const { result } = renderHook(() => useSearchQuery({ initialSearchTerm: 'mario' }));
 
     // ASSERT
     expect(result.current.searchTerm).toEqual('mario');
+    await waitFor(() => {
+      expect(result.current.data).toBeDefined();
+    });
   });
 
-  it('given setSearchTerm is called, updates the search term', () => {
+  it('given setSearchTerm is called, updates the search term', async () => {
     // ARRANGE
+    vi.mocked(axios.get).mockResolvedValueOnce({ data: { results: { users: [] } } });
     const { result } = renderHook(() => useSearchQuery());
 
     // ACT
@@ -51,6 +56,9 @@ describe('Hook: useSearchQuery', () => {
 
     // ASSERT
     expect(result.current.searchTerm).toEqual('sonic');
+    await waitFor(() => {
+      expect(result.current.data).toBeDefined();
+    });
   });
 
   it('given the search term is less than 3 characters, does not make an API call', async () => {

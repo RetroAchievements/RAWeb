@@ -80,14 +80,6 @@ describe('Component: DataTableSystemFilter', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<DataTableSystemFilterHarness />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given systems are provided, sorts them alphabetically by name', async () => {
     // ARRANGE
     render(

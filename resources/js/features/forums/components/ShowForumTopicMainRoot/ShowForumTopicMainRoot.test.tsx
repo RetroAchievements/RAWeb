@@ -21,26 +21,6 @@ import { ShowForumTopicMainRoot } from './ShowForumTopicMainRoot';
 window.scrollTo = vi.fn();
 
 describe('Component: ShowForumTopicMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const category = createForumCategory();
-    const forum = createForum({ category });
-    const forumTopic = createForumTopic({ forum });
-    const paginatedForumTopicComments = createPaginatedData([]);
-
-    const { container } = render(<ShowForumTopicMainRoot />, {
-      pageProps: {
-        forumTopic,
-        paginatedForumTopicComments,
-        can: {},
-        ziggy: createZiggyProps(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user can update the forum topic, shows topic options', () => {
     // ARRANGE
     const category = createForumCategory();

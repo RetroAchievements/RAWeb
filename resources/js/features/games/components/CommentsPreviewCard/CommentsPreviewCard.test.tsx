@@ -16,19 +16,6 @@ describe('Component: CommentsPreviewCard', () => {
     window.scrollTo = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<CommentsPreviewCard />, {
-      pageProps: {
-        numComments: 5,
-        recentVisibleComments: [createComment()],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no comments, renders nothing', () => {
     // ARRANGE
     render(<CommentsPreviewCard />, {

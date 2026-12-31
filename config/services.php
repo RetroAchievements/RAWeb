@@ -30,6 +30,10 @@ return [
         'guild_id' => env('DISCORD_GUILD_ID'),
         'rabot_token' => env('DISCORD_RABOT_TOKEN'),
         'muted' => env('DISCORD_ROLE_MUTED'),
+        'developer_roles' => [
+            'developer' => env('DISCORD_ROLE_DEVELOPER'),
+            'developer-junior' => env('DISCORD_ROLE_DEVELOPER_JUNIOR'),
+        ],
         'webhook' => [
             // public
             'achievements' => env('DISCORD_WEBHOOK_ACHIEVEMENTS'),

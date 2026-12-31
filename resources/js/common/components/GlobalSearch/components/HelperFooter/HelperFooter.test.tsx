@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { HelperFooter } from './HelperFooter';
 
 describe('Component: HelperFooter', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<HelperFooter />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays all keyboard navigation hints', () => {
     // ARRANGE
     render(<HelperFooter />);

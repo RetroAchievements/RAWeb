@@ -11,20 +11,6 @@ describe('Component: ScreenshotGalleryDialog', () => {
     vi.useRealTimers();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ScreenshotGalleryDialog
-        screenshots={[createGameScreenshot({ type: 'title' })]}
-        isOpen={true}
-        onOpenChange={vi.fn()}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the dialog is open, displays all screenshots', async () => {
     // ARRANGE
     const screenshots = [

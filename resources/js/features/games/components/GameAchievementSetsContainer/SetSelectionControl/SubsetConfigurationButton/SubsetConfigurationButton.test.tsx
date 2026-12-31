@@ -18,27 +18,6 @@ describe('Component: SubsetConfigurationButton', () => {
     mockReload.mockClear();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame();
-    const selectableGameAchievementSets = [
-      createGameAchievementSet({ type: 'core' }),
-      createGameAchievementSet({ type: 'bonus' }),
-    ];
-
-    const { container } = render(<SubsetConfigurationButton />, {
-      pageProps: {
-        game,
-        auth: { user: createAuthenticatedUser() },
-        selectableGameAchievementSets,
-        userGameAchievementSetPreferences: {},
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is not authenticated, does not render the button', () => {
     // ARRANGE
     const game = createGame();

@@ -6,23 +6,6 @@ import { render, screen } from '@/test';
 import { UnsubscribeSuccessCard } from './UnsubscribeSuccessCard';
 
 describe('Component: UnsubscribeSuccessCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <UnsubscribeSuccessCard isMutationPending={false} onUndo={vi.fn()} />,
-      {
-        pageProps: {
-          descriptionKey: null,
-          descriptionParams: null,
-          undoToken: null,
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a descriptionKey, displays the unsubscribe message', () => {
     // ARRANGE
     render(<UnsubscribeSuccessCard isMutationPending={false} onUndo={vi.fn()} />, {

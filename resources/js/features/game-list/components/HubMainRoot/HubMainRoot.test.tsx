@@ -24,23 +24,6 @@ console.error = vi.fn();
 window.plausible = vi.fn();
 
 describe('Component: HubMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.HubPageProps>(<HubMainRoot />, {
-      pageProps: {
-        filterableSystemOptions: [],
-        breadcrumbs: [],
-        paginatedGameListEntries: createPaginatedData([]),
-        can: { develop: false },
-        hub: createGameSet(),
-        ziggy: createZiggyProps({ device: 'desktop' }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays default columns', async () => {
     // ARRANGE
     render<App.Platform.Data.HubPageProps>(<HubMainRoot />, {

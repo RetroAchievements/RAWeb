@@ -14,22 +14,6 @@ describe('Component: GameCommentsMainRoot', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Community.Data.CommentPageProps>(<GameCommentsMainRoot />, {
-      pageProps: {
-        auth: null,
-        game: createGame(),
-        paginatedComments: createPaginatedData([]),
-        isSubscribed: false,
-        canComment: false,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays game breadcrumbs', () => {
     // ARRANGE
     const system = createSystem({ name: 'Nintendo 64' });

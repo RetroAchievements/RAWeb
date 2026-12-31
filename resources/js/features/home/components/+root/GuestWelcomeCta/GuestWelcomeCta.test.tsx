@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { GuestWelcomeCta } from './GuestWelcomeCta';
 
 describe('Component: GuestWelcomeCta', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GuestWelcomeCta />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accesible heading', () => {
     // ARRANGE
     render(<GuestWelcomeCta />);

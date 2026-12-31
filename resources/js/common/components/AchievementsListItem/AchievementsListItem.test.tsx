@@ -9,27 +9,6 @@ import {
 import { AchievementsListItem } from './AchievementsListItem';
 
 describe('Component: AchievementsListItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement({
-      title: 'Test Achievement',
-      description: 'A test achievement description',
-      game: createGame({ title: 'Test Game' }),
-    });
-
-    const { container } = render(
-      <AchievementsListItem
-        achievement={achievement}
-        index={0}
-        isLargeList={false}
-        playersTotal={100}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an achievement, displays its title and description', async () => {
     // ARRANGE
     const title = 'Master Collector';
@@ -134,9 +113,9 @@ describe('Component: AchievementsListItem', () => {
 
     // ASSERT
     await waitFor(() => {
-      expect(screen.getByText(/50/i)).toBeVisible();
+      expect(screen.getByText('(50)')).toBeVisible();
     });
-    expect(screen.getByText(/100/i)).toBeVisible();
+    expect(screen.getByText('(100)')).toBeVisible();
   });
 
   it('given an achievement is worth 0 points, does not display points', async () => {
@@ -264,7 +243,7 @@ describe('Component: AchievementsListItem', () => {
 
     // ASSERT
     await waitFor(() => {
-      expect(screen.getByText(/50/i)).toBeVisible();
+      expect(screen.getByText('(50)')).toBeVisible();
     });
     expect(screen.queryByText(/100/i)).not.toBeInTheDocument();
   });

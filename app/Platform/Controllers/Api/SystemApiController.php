@@ -13,14 +13,6 @@ use Illuminate\Http\JsonResponse;
 
 class SystemApiController extends Controller
 {
-    public function index(): void
-    {
-    }
-
-    public function store(): void
-    {
-    }
-
     public function games(GameListRequest $request, System $systemId): JsonResponse
     {
         $system = $systemId;
@@ -40,18 +32,6 @@ class SystemApiController extends Controller
         );
 
         return response()->json($paginatedData);
-    }
-
-    public function show(): void
-    {
-    }
-
-    public function update(): void
-    {
-    }
-
-    public function destroy(): void
-    {
     }
 
     public function random(GameListRequest $request, System $systemId): JsonResponse

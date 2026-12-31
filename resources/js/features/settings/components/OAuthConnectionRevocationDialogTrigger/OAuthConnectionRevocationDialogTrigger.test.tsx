@@ -13,17 +13,6 @@ describe('Component: OAuthConnectionRevocationDialogTrigger', () => {
     vi.spyOn(router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <OAuthConnectionRevocationDialogTrigger application={createConnectedOAuthApplication()} />,
-      { pageProps: { ziggy: createZiggyProps() } },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user opens the dialog, names the application and explains the immediate loss of access', async () => {
     // ARRANGE
     render(

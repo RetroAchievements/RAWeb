@@ -51,14 +51,6 @@ describe('Component: GameListItemDialogBacklogToggleButton', () => {
     window.location.href = originalUrl;
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TestHarness game={createGame()} isInitiallyInBacklog={false} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it("given the game is not in the user's backlog, renders an accessible button that allows them to add it", () => {
     // ARRANGE
     render(<TestHarness game={createGame()} isInitiallyInBacklog={false} />);

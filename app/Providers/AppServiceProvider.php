@@ -6,7 +6,6 @@ namespace App\Providers;
 
 use App\Components\MessageNotificationsIcon;
 use App\Components\TicketNotificationsIcon;
-use App\Console\Commands\BackfillUsersOnlineCounts;
 use App\Console\Commands\CacheMostPopularEmulators;
 use App\Console\Commands\CacheMostPopularSystems;
 use App\Console\Commands\DeleteOverdueUserAccounts;
@@ -71,7 +70,6 @@ class AppServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->commands([
-                BackfillUsersOnlineCounts::class,
                 CacheMostPopularEmulators::class,
                 CacheMostPopularSystems::class,
                 DeleteOverdueUserAccounts::class,

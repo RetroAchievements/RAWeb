@@ -11,14 +11,6 @@ describe('Component: ResetEntireAccountSectionCard', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ResetEntireAccountSectionCard />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders the action button and the heading', () => {
     // ARRANGE
     render(<ResetEntireAccountSectionCard />);
@@ -105,10 +97,7 @@ describe('Component: ResetEntireAccountSectionCard', () => {
 
     vi.spyOn(axios, 'delete').mockResolvedValueOnce({ data: {} });
 
-    const originalLocation = window.location;
-    const reloadSpy = vi.fn();
-    delete (window as any).location;
-    (window as any).location = { ...originalLocation, reload: reloadSpy } as Location;
+    const reloadSpy = vi.spyOn(window.location, 'reload').mockImplementation(() => {});
 
     render(<ResetEntireAccountSectionCard />);
 
@@ -121,7 +110,5 @@ describe('Component: ResetEntireAccountSectionCard', () => {
 
     // ASSERT
     expect(reloadSpy).toHaveBeenCalled();
-
-    (window as any).location = originalLocation;
   });
 });

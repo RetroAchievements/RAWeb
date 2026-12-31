@@ -22,16 +22,6 @@ describe('Hook: useAutoScrollToMessage', () => {
     vi.useRealTimers();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useAutoScrollToMessage(), {
-      pageProps: { ziggy: createZiggyProps() },
-    });
-
-    // ASSERT
-    expect(result).toBeTruthy();
-  });
-
   it('given there is no message query parameter, does not attempt to scroll', () => {
     // ARRANGE
     renderHook(() => useAutoScrollToMessage(), {

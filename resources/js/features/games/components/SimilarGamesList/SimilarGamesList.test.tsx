@@ -5,23 +5,6 @@ import { createGame, createSystem } from '@/test/factories';
 import { SimilarGamesList } from './SimilarGamesList';
 
 describe('Component: SimilarGamesList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const system = createSystem();
-    const similarGames = [createGame({ system })];
-
-    const { container } = render(<SimilarGamesList similarGames={similarGames} />, {
-      pageProps: {
-        auth: {
-          user: createAuthenticatedUser(),
-        },
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no similar games, renders nothing', () => {
     // ARRANGE
     render(<SimilarGamesList similarGames={[]} />, {

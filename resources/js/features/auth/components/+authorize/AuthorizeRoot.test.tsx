@@ -11,33 +11,6 @@ vi.mock('../OAuthPageLayout', () => ({
 }));
 
 describe('Component: AuthorizeRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AuthorizeRoot variant="app" />, {
-      pageProps: {
-        auth: {
-          user: createAuthenticatedUser({
-            displayName: 'John Doe',
-            avatarUrl: 'https://example.com/avatar.jpg',
-          }),
-        },
-        authToken: 'test-auth-token',
-        client: {
-          id: 'client-123',
-          name: 'Test App',
-        },
-        csrfToken: 'csrf-token-123',
-        request: {
-          state: 'request-state-123',
-        },
-        scopes: ['data:read'],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the correct copy', () => {
     // ARRANGE
     render(<AuthorizeRoot variant="app" />, {

@@ -4,16 +4,6 @@ import { createForumTopic, createForumTopicComment, createUser } from '@/test/fa
 import { ForumCommentResultDisplay } from './ForumCommentResultDisplay';
 
 describe('Component: ForumCommentResultDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const forumComment = createForumTopicComment();
-
-    const { container } = render(<ForumCommentResultDisplay forumComment={forumComment} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the comment has a user, displays the user avatar and name', () => {
     // ARRANGE
     const user = createUser({ displayName: 'TestUser' });

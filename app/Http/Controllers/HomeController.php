@@ -99,20 +99,4 @@ class HomeController extends Controller
 
         return Inertia::render('index', $props);
     }
-
-    public function store(): void
-    {
-    }
-
-    public function show(): void
-    {
-    }
-
-    public function update(): void
-    {
-    }
-
-    public function destroy(): void
-    {
-    }
 }

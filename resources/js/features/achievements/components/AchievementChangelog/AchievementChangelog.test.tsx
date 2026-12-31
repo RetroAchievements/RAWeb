@@ -6,19 +6,6 @@ import { createAchievement, createAchievementChangelogEntry, createUser } from '
 import { AchievementChangelog } from './AchievementChangelog';
 
 describe('Component: AchievementChangelog', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AchievementChangelog />, {
-      pageProps: {
-        achievement: createAchievement(),
-        changelog: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no changelog entries, shows an empty state message', () => {
     // ARRANGE
     render(<AchievementChangelog />, {

@@ -6,21 +6,6 @@ import { createGame, createPageBanner, createSystem } from '@/test/factories';
 import { GameDesktopBanner } from './GameDesktopBanner';
 
 describe('Component: GameDesktopBanner', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameDesktopBanner banner={createPageBanner()} />, {
-      pageProps: {
-        backingGame: createGame(),
-        can: {},
-        game: createGame(),
-        isOnWantToPlayList: false,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the game title', () => {
     // ARRANGE
     const game = createGame({ title: 'Sonic the Hedgehog' });

@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { Glow } from './Glow';
 
 describe('Component: Glow', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<Glow isMastered={false} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game is not mastered, renders with the correct styling', () => {
     // ARRANGE
     render(<Glow isMastered={false} />);

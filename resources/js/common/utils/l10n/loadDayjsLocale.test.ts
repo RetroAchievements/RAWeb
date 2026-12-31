@@ -96,7 +96,7 @@ describe('Util: loadDayjsLocale', () => {
     // ASSERT
     expect(console.warn).toHaveBeenCalledWith(
       expect.stringContaining('Unable to load Day.js locale for pt_BR'),
-      expect.any(Error),
+      expect.objectContaining({ cause: new Error('Import failed') }),
     );
   });
 });

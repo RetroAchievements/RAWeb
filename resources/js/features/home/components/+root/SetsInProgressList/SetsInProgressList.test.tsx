@@ -4,14 +4,6 @@ import { createAchievementSetClaimGroup, createHomePageProps } from '@/test/fact
 import { SetsInProgressList } from './SetsInProgressList';
 
 describe('Component: SetsInProgressList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Http.Data.HomePageProps>(<SetsInProgressList />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible heading', () => {
     // ARRANGE
     render<App.Http.Data.HomePageProps>(<SetsInProgressList />);

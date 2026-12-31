@@ -20,25 +20,6 @@ describe('Component: AchievementCommentsMainRoot', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Community.Data.CommentPageProps>(
-      <AchievementCommentsMainRoot />,
-      {
-        pageProps: {
-          auth: null,
-          achievement: createAchievement(),
-          paginatedComments: createPaginatedData([]),
-          isSubscribed: false,
-          canComment: false,
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays achievement breadcrumbs', () => {
     // ARRANGE
     const system = createSystem({ name: 'Nintendo 64' });

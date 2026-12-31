@@ -14,22 +14,6 @@ const Wrapper: FC<{ children: ReactNode }> = ({ children }) => {
 };
 
 describe('Hook: useShortcodeInjection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(
-      () =>
-        useShortcodeInjection({
-          fieldName: 'description',
-        }),
-      {
-        wrapper: Wrapper,
-      },
-    );
-
-    // ASSERT
-    expect(result.current).toBeTruthy();
-  });
-
   it('given the textarea element does not exist in the DOM, returns early without throwing errors', () => {
     // ARRANGE
     const { result } = renderHook(

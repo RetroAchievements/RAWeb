@@ -22,20 +22,6 @@ const defaultSortOrders: PlayableListSortOrder[] = [
 ];
 
 describe('Component: PlayableListSortButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <PlayableListSortButton
-        value="displayOrder"
-        onChange={vi.fn()}
-        availableSortOrders={defaultSortOrders}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given display order sort, shows the correct icon and text', () => {
     // ARRANGE
     const onChange = vi.fn();

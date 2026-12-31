@@ -16,7 +16,7 @@
  *  int        PointsForNext              number of points remaining until maximum request increase
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Community\Enums\UserGameListType;
 use App\Models\UserGameListEntry;
 use App\Support\Rules\ValidUserIdentifier;
@@ -29,7 +29,7 @@ $input = Validator::validate(Arr::wrap(request()->query()), [
     't' => ['nullable', 'in:0,1'],
 ]);
 
-$user = (new FindUserByIdentifierAction())->execute($input['u']);
+$user = TargetUser::fromRequest(request());
 if (!$user) {
     return response()->json([], 404);
 }

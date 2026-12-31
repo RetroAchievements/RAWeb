@@ -7,7 +7,6 @@ namespace App\Platform\Controllers;
 use App\Http\Controller;
 use App\Models\Game;
 use App\Models\GameAchievementSet;
-use App\Models\GameHash;
 use App\Platform\Actions\BuildGameHashesPagePropsAction;
 use App\Platform\Actions\ResolveSubsetGameRedirectAction;
 use Illuminate\Http\RedirectResponse;
@@ -55,22 +54,6 @@ class GameHashController extends Controller
         );
 
         return Inertia::render('game/[game]/hashes', $props);
-    }
-
-    public function show(GameHash $gameHash): void
-    {
-    }
-
-    public function edit(GameHash $gameHash): void
-    {
-    }
-
-    public function update(Request $request, GameHash $gameHash): void
-    {
-    }
-
-    public function destroy(GameHash $gameHash): void
-    {
     }
 
     private function redirectIfSubsetGame(Game $game): ?RedirectResponse

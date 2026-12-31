@@ -9,14 +9,6 @@ import { render, screen, waitFor } from '@/test';
 import { AvatarSection } from './AvatarSection';
 
 describe('Component: AvatarSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AvatarSection />, { pageProps: { can: {} } });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user does not have permission to upload an avatar, tells them', () => {
     // ARRANGE
     render(<AvatarSection />, { pageProps: { can: { updateAvatar: false } } });

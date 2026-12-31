@@ -7,22 +7,6 @@ import { ReportIssueMainRoot } from './ReportIssueMainRoot';
 import { testId } from './UnlockStatusLabel';
 
 describe('Component: ReportIssueMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.ReportAchievementIssuePageProps>(
-      <ReportIssueMainRoot />,
-      {
-        pageProps: {
-          achievement: createAchievement(),
-          can: { createTicket: true },
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders a breadcrumb to the achievement page', () => {
     // ARRANGE
     const achievement = createAchievement();

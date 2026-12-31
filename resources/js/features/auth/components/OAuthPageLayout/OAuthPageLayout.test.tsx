@@ -13,18 +13,6 @@ vi.mock('../OAuthBranding', () => ({
 }));
 
 describe('Component: OAuthPageLayout', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <OAuthPageLayout>
-        <div>Test content</div>
-      </OAuthPageLayout>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders the children content', () => {
     // ARRANGE
     render(

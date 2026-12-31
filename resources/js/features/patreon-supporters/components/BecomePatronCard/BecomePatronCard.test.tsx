@@ -3,24 +3,6 @@ import { render, screen } from '@/test';
 import { BecomePatronCard } from './BecomePatronCard';
 
 describe('Component: BecomePatronCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<BecomePatronCard />, {
-      pageProps: {
-        config: {
-          services: {
-            patreon: {
-              userId: '12345',
-            },
-          },
-        } as any,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no patreon user id configured, does not render the card', () => {
     // ARRANGE
     render(<BecomePatronCard />, {

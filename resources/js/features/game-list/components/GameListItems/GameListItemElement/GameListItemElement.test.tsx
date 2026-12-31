@@ -32,16 +32,6 @@ describe('Component: GameListItemElement', () => {
     window.location.href = originalUrl;
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <GameListItemElement apiRouteName="api.game.index" gameListEntry={createGameListEntry()} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('always displays an accessible avatar and title for the game', () => {
     // ARRANGE
     const system = createSystem({ id: 1, nameShort: 'MD' });

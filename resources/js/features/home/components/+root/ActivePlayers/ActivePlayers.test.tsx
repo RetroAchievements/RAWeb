@@ -10,16 +10,6 @@ describe('Component: ActivePlayers', () => {
     mockAllIsIntersecting(false);
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Http.Data.HomePageProps>(<ActivePlayers />, {
-      pageProps: createHomePageProps(),
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible heading', () => {
     // ARRANGE
     render<App.Http.Data.HomePageProps>(<ActivePlayers />, {

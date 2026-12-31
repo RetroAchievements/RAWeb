@@ -9,14 +9,6 @@ import {
 import { RecentGameAwards } from './RecentGameAwards';
 
 describe('Component: RecentGameAwards', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<RecentGameAwards />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no recent set mastered, does not show the mastered award', () => {
     // ARRANGE
     render(<RecentGameAwards />, {

@@ -8,14 +8,6 @@ import { ShortcodeUrl } from './ShortcodeUrl';
 console.debug = vi.fn();
 
 describe('Component: ShortcodeUrl', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeUrl href="https://example.com">Click me</ShortcodeUrl>);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an internal RetroAchievements URL, renders a direct link', () => {
     // ARRANGE
     render(

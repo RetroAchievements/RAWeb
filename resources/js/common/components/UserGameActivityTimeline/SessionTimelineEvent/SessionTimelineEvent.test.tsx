@@ -4,26 +4,6 @@ import { createAchievement, createPlayerGameActivityEvent } from '@/test/factori
 import { SessionTimelineEvent } from './SessionTimelineEvent';
 
 describe('Component: SessionTimelineEvent', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SessionTimelineEvent
-        isPreviousGrouped={false}
-        previousEventKind="start-session"
-        previousEventTimestamp={null}
-        sessionType="player-session"
-        sessionEvent={createPlayerGameActivityEvent({
-          type: 'rich-presence',
-          when: '2024-01-01T12:34:56Z',
-          description: 'In Menu',
-        })}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a rich presence event, renders the time and description', () => {
     // ARRANGE
     render(

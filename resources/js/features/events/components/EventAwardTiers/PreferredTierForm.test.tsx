@@ -7,28 +7,6 @@ import { createEventAward, createGame, createRaEvent } from '@/test/factories';
 import { PreferredTierForm } from './PreferredTierForm';
 
 describe('Component: PreferredTierForm', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent({ legacyGame: createGame() });
-    const eventAwards = [
-      createEventAward({ tierIndex: 0, label: 'Bronze' }),
-      createEventAward({ tierIndex: 1, label: 'Silver' }),
-    ];
-
-    const { container } = render(
-      <PreferredTierForm
-        earnedTierIndex={1}
-        event={event}
-        eventAwards={eventAwards}
-        initialTierIndex={1}
-        onSubmitSuccess={vi.fn()}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('only shows tiers the user has earned', () => {
     // ARRANGE
     const event = createRaEvent({ legacyGame: createGame() });

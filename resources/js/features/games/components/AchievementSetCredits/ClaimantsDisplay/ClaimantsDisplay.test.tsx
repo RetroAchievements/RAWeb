@@ -6,14 +6,6 @@ import { createAchievementSetClaim, createUser } from '@/test/factories';
 import { ClaimantsDisplay } from './ClaimantsDisplay';
 
 describe('Component: ClaimantsDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ClaimantsDisplay achievementSetClaims={[]} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given achievement set claims exist, shows user avatars', () => {
     // ARRANGE
     const achievementSetClaims = [

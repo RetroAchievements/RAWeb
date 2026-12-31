@@ -173,7 +173,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ isOpen, onOpenChange }) =>
           <BaseSeparator className="light:bg-neutral-200" />
 
           <BaseCommandList ref={scrollContainerRef} className="max-h-none grow overflow-y-auto">
-            <AnimatePresence mode="wait">
+            <AnimatePresence>
               {/* Loading spinner in the top right. */}
               {isLoading ? (
                 <motion.div
@@ -187,7 +187,9 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ isOpen, onOpenChange }) =>
                   <LuLoaderCircle className="size-4 animate-spin" />
                 </motion.div>
               ) : null}
+            </AnimatePresence>
 
+            <AnimatePresence mode="wait">
               {/* Show the initial boot state only when we've never searched before. */}
               {!searchResults && rawQuery.length < 3 ? (
                 <motion.div

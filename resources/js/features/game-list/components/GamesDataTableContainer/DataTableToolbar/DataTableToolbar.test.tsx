@@ -96,16 +96,6 @@ describe('Component: DataTableToolbar', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<DataTableToolbarHarness />, {
-      pageProps: { ziggy: createZiggyProps({ device: 'desktop' }) },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no filterable system options, does not crash', async () => {
     // ARRANGE
     const { container } = render(<DataTableToolbarHarness />, {

@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { EmptyState } from './EmptyState';
 
 describe('Component: EmptyState', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<EmptyState>no results</EmptyState>);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an image by default', () => {
     // ARRANGE
     render(<EmptyState>no results</EmptyState>);

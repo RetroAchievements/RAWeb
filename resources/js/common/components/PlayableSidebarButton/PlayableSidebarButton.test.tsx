@@ -6,14 +6,6 @@ import { render, screen } from '@/test';
 import { PlayableSidebarButton } from './PlayableSidebarButton';
 
 describe('Component: PlayableSidebarButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PlayableSidebarButton href="#" IconComponent={LuWrench} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an icon component and text, renders both correctly', () => {
     // ARRANGE
     render(

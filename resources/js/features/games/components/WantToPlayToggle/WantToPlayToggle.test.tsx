@@ -19,19 +19,6 @@ describe('Component: WantToPlayToggle', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<WantToPlayToggle />, {
-      pageProps: {
-        backingGame: createGame(),
-        isOnWantToPlayList: false,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the want to play button text', () => {
     // ARRANGE
     render(<WantToPlayToggle />, {

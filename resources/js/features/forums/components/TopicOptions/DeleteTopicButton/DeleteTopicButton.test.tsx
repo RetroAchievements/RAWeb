@@ -8,18 +8,6 @@ import { createForumTopic } from '@/test/factories';
 import { DeleteTopicButton } from './DeleteTopicButton';
 
 describe('Component: DeleteTopicButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<DeleteTopicButton />, {
-      pageProps: {
-        forumTopic: createForumTopic(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user cancels the confirmation dialog, does not make a delete request', async () => {
     // ARRANGE
     vi.spyOn(window, 'confirm').mockImplementationOnce(() => false);

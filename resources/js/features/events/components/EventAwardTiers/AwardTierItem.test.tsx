@@ -4,24 +4,6 @@ import { createAchievement, createEventAward, createRaEvent } from '@/test/facto
 import { AwardTierItem } from './AwardTierItem';
 
 describe('Component: AwardTierItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent();
-    const eventAward = createEventAward();
-
-    const { container } = render(
-      <AwardTierItem
-        event={event}
-        eventAward={eventAward}
-        hasVirtualTier={false}
-        isEarned={false}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an unearned award, shows the badge with reduced opacity', () => {
     // ARRANGE
     const event = createRaEvent();

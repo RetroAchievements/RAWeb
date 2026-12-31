@@ -7,37 +7,6 @@ import type { TabConfig } from '../../models';
 import { AchievementTabs } from './AchievementTabsList';
 
 describe('Component: AchievementTabs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const tabConfigs: TabConfig[] = [
-      { value: 'comments', label: 'Comments' },
-      { value: 'unlocks', label: 'Unlocks' },
-    ];
-
-    const { container } = render(
-      <AchievementTabs tabConfigs={tabConfigs}>
-        <p>tab content</p>
-      </AchievementTabs>,
-      {
-        pageProps: {
-          achievement: createAchievement({
-            game: createGame({ system: createSystem() }),
-          }),
-          backingGame: null,
-          gameAchievementSet: null,
-          can: { createAchievementComments: false },
-          isSubscribedToComments: false,
-          numComments: 0,
-          initialTab: 'comments',
-          recentVisibleComments: [],
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders children', () => {
     // ARRANGE
     const tabConfigs: TabConfig[] = [{ value: 'comments', label: 'Comments' }];

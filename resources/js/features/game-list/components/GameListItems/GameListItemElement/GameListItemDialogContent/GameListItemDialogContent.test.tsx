@@ -34,26 +34,6 @@ describe('Component: GameListItemDialogContent', () => {
     window.location.href = originalUrl;
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BaseDialog open={true}>
-        <GameListItemDialogContent
-          gameListEntry={createGameListEntry()}
-          backlogState={{
-            isInBacklogMaybeOptimistic: false,
-            isPending: false,
-            toggleBacklog: vi.fn(),
-          }}
-          onToggleBacklog={vi.fn()}
-        />
-      </BaseDialog>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible image representing the game', () => {
     // ARRANGE
     render(

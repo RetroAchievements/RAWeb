@@ -8,16 +8,6 @@ import { SystemSelector } from './SystemSelector';
 import * as SystemQueryParamHook from './useSyncSystemQueryParam';
 
 describe('Component: SystemSelector', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SystemSelector />, {
-      pageProps: createDownloadsPageProps(),
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the page loads, displays the All Systems option and top system choices', () => {
     // ARRANGE
     const pageProps = createDownloadsPageProps({

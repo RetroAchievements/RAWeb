@@ -20,14 +20,6 @@ import {
 import { ShortcodeRenderer } from './ShortcodeRenderer';
 
 describe('Component: ShortcodeRenderer', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeRenderer body="" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a body with a URL tag, renders the URL shortcode component', () => {
     // ARRANGE
     const body = '[url]https://example.com[/url]';

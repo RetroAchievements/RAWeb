@@ -5,19 +5,6 @@ import { createGame, createSystem } from '@/test/factories';
 import { SidebarExtrasSection } from './SidebarExtrasSection';
 
 describe('Component: SidebarExtrasSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SidebarExtrasSection game={createGame()} />, {
-      pageProps: {
-        backingGame: createGame(),
-        can: {},
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is authenticated, renders the Extras section', () => {
     // ARRANGE
     render(<SidebarExtrasSection game={createGame({ system: createSystem({ active: true }) })} />, {
