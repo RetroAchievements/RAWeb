@@ -66,7 +66,10 @@ function getAchievementsEarnedBetween(
         ->join('users', 'users.id', '=', 'achievements.user_id')
         ->where('player_achievements.user_id', $bindings['userid'])
         ->where('achievements.is_promoted', $bindings['isPromoted'])
-        ->whereBetween('player_achievements.unlocked_effective_at', [$bindings['dateStart'], $bindings['dateEnd']])
+        ->whereRaw(
+            'COALESCE(player_achievements.unlocked_hardcore_at, player_achievements.unlocked_at) BETWEEN ? AND ?',
+            [$bindings['dateStart'], $bindings['dateEnd']],
+        )
         ->when(
             $shouldExcludeEvents,
             fn (Builder $q) => $q->where('games.system_id', '!=', System::Events),

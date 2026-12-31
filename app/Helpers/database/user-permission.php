@@ -1,5 +1,6 @@
 <?php
 
+use App\Auth\CachedWebApiKeyUserProvider;
 use App\Community\Actions\ApproveUserForumPostsAction;
 use App\Community\Actions\ProcessDeveloperRoleChangeAction;
 use App\Community\Enums\CommentableType;
@@ -154,6 +155,7 @@ function banAccountByUsername(string $username, int $permissions): void
     $user->forum_verified_at = null;
     $user->motto = '';
     $user->unranked_at = now();
+    $oldWebApiKey = $user->web_api_key;
     $user->web_api_key = null;
     $user->is_user_wall_active = false;
     $user->rich_presence = null;
@@ -162,6 +164,8 @@ function banAccountByUsername(string $username, int $permissions): void
     $user->updated_at = now();
 
     $user->save();
+
+    CachedWebApiKeyUserProvider::revoke($oldWebApiKey);
 
     $userComments = Comment::where('user_id', $user->id)->get();
     $userComments->unsearchable();

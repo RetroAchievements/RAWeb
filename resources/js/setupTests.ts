@@ -5,6 +5,7 @@ import '@testing-library/jest-dom/vitest';
 
 import { cleanup } from '@testing-library/react';
 import axios from 'axios';
+import type { Window as HappyDOMWindow } from 'happy-dom';
 import {
   resetIntersectionMocking,
   setupIntersectionMocking,
@@ -13,11 +14,7 @@ import {
 import { configureZod } from './common/utils/configureZod';
 import i18n from './i18n-client';
 import { loadFaker } from './test/createFactory';
-// @ts-expect-error -- this isn't a real ts module
-import { Ziggy } from './ziggy';
 
-// @ts-expect-error -- we're injecting this on purpose
-globalThis.Ziggy = Ziggy;
 process.env.TZ = 'UTC';
 
 configureZod();
@@ -29,24 +26,19 @@ configureZod();
 Reflect.deleteProperty(Element.prototype, 'animate');
 
 /**
- * Suppress ECONNREFUSED errors from happy-dom's fetch/iframe teardown.
- * These bypass Vitest's onConsoleLog when running in threads pool, so
- * we intercept stderr writes directly.
+ * By default, happy-dom refuses to load iframe pages and logs an error for each iframe.
+ * Serve an empty HTML document from memory to let embeds load without network requests.
  */
-const originalStderrWrite = process.stderr.write.bind(process.stderr);
-process.stderr.write = function (chunk: any, ...args: any[]) {
-  const str = typeof chunk === 'string' ? chunk : (chunk?.toString?.() ?? '');
-
-  if (
-    str.includes('ECONNREFUSED') ||
-    str.includes('AggregateError') ||
-    (str.includes('DOMException') && (str.includes('AbortError') || str.includes('NetworkError')))
-  ) {
-    return true;
-  }
-
-  return originalStderrWrite(chunk, ...args);
-} as typeof process.stderr.write;
+const { settings: happyDOMSettings } = (window as unknown as HappyDOMWindow).happyDOM;
+happyDOMSettings.enableIframePageLoading = true;
+happyDOMSettings.fetch.interceptor = {
+  beforeAsyncRequest: async ({ window: requestWindow }) => {
+    const isIframeRequest = requestWindow.top !== requestWindow;
+    if (isIframeRequest) {
+      return new requestWindow.Response('', { headers: { 'Content-Type': 'text/html' } });
+    }
+  },
+};
 
 // Mock heavy components that aren't needed in most tests.
 vi.mock('@/common/components/GlobalSearch', () => ({
@@ -158,7 +150,7 @@ vi.mock('ziggy-js', () => ({
 }));
 
 /**
- * Vitest 4's vi.fn() doesn't wrap arrow functions as constructable.
+ * Vitest's vi.fn() doesn't wrap arrow functions as constructable.
  * The library's setup passes an arrow fn to the mock factory, so we
  * wrap it in a regular function to keep `new IntersectionObserver()` working.
  */
@@ -195,10 +187,8 @@ afterEach(() => {
   // Tear down the IntersectionObserver mock between tests.
   resetIntersectionMocking();
 
-  // Vitest 4's restoreAllMocks() only restores spied-on functions.
-  // clearAllMocks() is needed to also reset standalone vi.fn() call history
-  // (eg: the router mock's visit/replace/reload functions).
-  vi.clearAllMocks();
+  // restoreAllMocks() only restores spied-on functions. Vitest's `clearMocks`
+  // default clears every mock's call history before each test.
   vi.restoreAllMocks();
 
   // If any fake dates or times are in place, remove them after each test.

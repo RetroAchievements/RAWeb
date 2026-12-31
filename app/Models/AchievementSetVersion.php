@@ -95,18 +95,6 @@ class AchievementSetVersion extends BaseModel
      * @param Builder<AchievementSetVersion> $query
      * @return Builder<AchievementSetVersion>
      */
-    public function scopeLatestVersion(Builder $query): Builder
-    {
-        return $query->whereNotExists(function ($query) {
-            $query->from('achievement_set_versions', 'asv2')
-                ->whereColumn('asv2.parent_id', 'achievement_set_versions.id');
-        });
-    }
-
-    /**
-     * @param Builder<AchievementSetVersion> $query
-     * @return Builder<AchievementSetVersion>
-     */
     public function scopeInitialVersion(Builder $query): Builder
     {
         return $query->whereNull('parent_id');

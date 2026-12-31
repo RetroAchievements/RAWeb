@@ -47,6 +47,8 @@ class ProcessDeveloperRoleChangeAction
         if ($developerRoleBefore === Role::DEVELOPER) {
             $this->expireActiveMaintainerships($user);
         }
+
+        app(SyncUserDiscordDeveloperRoleAction::class)->execute($user, $developerRoleAfter);
     }
 
     private function activatePendingClaims(User $user, string $permissionsName, ?User $actingUser): void

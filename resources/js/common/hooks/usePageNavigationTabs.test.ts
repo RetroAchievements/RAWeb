@@ -9,26 +9,10 @@ import { usePageNavigationTabs } from './usePageNavigationTabs';
 const testTabAtom = atom<'first' | 'second' | 'third'>('first');
 
 describe('Hook: usePageNavigationTabs', () => {
-  let originalLocation: Location;
-
   beforeEach(() => {
     vi.spyOn(router, 'replace').mockImplementation(() => {});
 
-    originalLocation = window.location;
-    delete (window as any).location;
-
-    (window.location as any) = {
-      ...originalLocation,
-      href: 'https://retroachievements.org/page/1',
-      pathname: '/page/1',
-      search: '',
-    } as Location;
-  });
-
-  afterEach(() => {
-    (window.location as any) = originalLocation;
-
-    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/page/1');
   });
 
   it('returns the correct function definitions', () => {
@@ -62,7 +46,7 @@ describe('Hook: usePageNavigationTabs', () => {
     // ASSERT
     expect(result.current.currentTab).toEqual('second');
     expect(router.replace).toHaveBeenCalledWith({
-      url: 'https://retroachievements.org/page/1?tab=second',
+      url: `${window.location.origin}/page/1?tab=second`,
       preserveScroll: true,
       preserveState: true,
     });
@@ -85,7 +69,7 @@ describe('Hook: usePageNavigationTabs', () => {
     // ASSERT
     expect(result.current.currentTab).toEqual('third');
     expect(router.replace).toHaveBeenCalledWith({
-      url: 'https://retroachievements.org/page/1?tab=third',
+      url: `${window.location.origin}/page/1?tab=third`,
       preserveScroll: true,
       preserveState: true,
     });
@@ -93,8 +77,7 @@ describe('Hook: usePageNavigationTabs', () => {
 
   it('given the user sets the tab to the default, updates the atom and removes the tab param from the URL', () => {
     // ARRANGE
-    (window.location as any).href = 'https://retroachievements.org/page/1?tab=second';
-    window.location.search = '?tab=second';
+    window.history.replaceState(null, '', '/page/1?tab=second');
     const { result } = renderHook(() => usePageNavigationTabs(testTabAtom, 'first'), {
       jotaiAtoms: [
         [testTabAtom, 'second'],
@@ -110,7 +93,7 @@ describe('Hook: usePageNavigationTabs', () => {
     // ASSERT
     expect(result.current.currentTab).toEqual('first');
     expect(router.replace).toHaveBeenCalledWith({
-      url: 'https://retroachievements.org/page/1',
+      url: `${window.location.origin}/page/1`,
       preserveScroll: true,
       preserveState: true,
     });
@@ -118,8 +101,7 @@ describe('Hook: usePageNavigationTabs', () => {
 
   it('given there are existing query params and the user sets a non-default tab, preserves those existing params', () => {
     // ARRANGE
-    (window.location as any).href = 'https://retroachievements.org/page/1?foo=bar&baz=qux';
-    window.location.search = '?foo=bar&baz=qux';
+    window.history.replaceState(null, '', '/page/1?foo=bar&baz=qux');
     const { result } = renderHook(() => usePageNavigationTabs(testTabAtom, 'first'), {
       jotaiAtoms: [
         [testTabAtom, 'first'],
@@ -134,7 +116,7 @@ describe('Hook: usePageNavigationTabs', () => {
 
     // ASSERT
     expect(router.replace).toHaveBeenCalledWith({
-      url: 'https://retroachievements.org/page/1?foo=bar&baz=qux&tab=second',
+      url: `${window.location.origin}/page/1?foo=bar&baz=qux&tab=second`,
       preserveScroll: true,
       preserveState: true,
     });
@@ -142,9 +124,7 @@ describe('Hook: usePageNavigationTabs', () => {
 
   it('given there are existing query params including tab and the user sets the default tab, removes only the tab param', () => {
     // ARRANGE
-    (window.location as any).href =
-      'https://retroachievements.org/page/1?foo=bar&tab=second&baz=qux';
-    window.location.search = '?foo=bar&tab=second&baz=qux';
+    window.history.replaceState(null, '', '/page/1?foo=bar&tab=second&baz=qux');
     const { result } = renderHook(() => usePageNavigationTabs(testTabAtom, 'first'), {
       jotaiAtoms: [
         [testTabAtom, 'second'],
@@ -159,7 +139,7 @@ describe('Hook: usePageNavigationTabs', () => {
 
     // ASSERT
     expect(router.replace).toHaveBeenCalledWith({
-      url: 'https://retroachievements.org/page/1?foo=bar&baz=qux',
+      url: `${window.location.origin}/page/1?foo=bar&baz=qux`,
       preserveScroll: true,
       preserveState: true,
     });
@@ -182,7 +162,7 @@ describe('Hook: usePageNavigationTabs', () => {
     });
 
     // ASSERT
-    expect(router.visit).toHaveBeenCalledWith('https://retroachievements.org/page/1?tab=second', {
+    expect(router.visit).toHaveBeenCalledWith(`${window.location.origin}/page/1?tab=second`, {
       preserveScroll: true,
       preserveState: true,
     });
@@ -191,8 +171,7 @@ describe('Hook: usePageNavigationTabs', () => {
 
   it('given the URL has a tab param on mount, syncs the atom to match the URL', () => {
     // ARRANGE
-    (window.location as any).href = 'https://retroachievements.org/page/1?tab=third';
-    window.location.search = '?tab=third';
+    window.history.replaceState(null, '', '/page/1?tab=third');
 
     // ACT
     const { result } = renderHook(() => usePageNavigationTabs(testTabAtom, 'first'), {
@@ -208,8 +187,7 @@ describe('Hook: usePageNavigationTabs', () => {
 
   it('given a popstate event fires, syncs the atom to match the new URL', () => {
     // ARRANGE
-    (window.location as any).href = 'https://retroachievements.org/page/1?tab=third';
-    window.location.search = '?tab=third';
+    window.history.replaceState(null, '', '/page/1?tab=third');
 
     const { result } = renderHook(() => usePageNavigationTabs(testTabAtom, 'first'), {
       jotaiAtoms: [
@@ -223,8 +201,7 @@ describe('Hook: usePageNavigationTabs', () => {
 
     // ACT
     // ... simulate a browser back navigation by changing the URL and firing popstate ..
-    (window.location as any).href = 'https://retroachievements.org/page/1';
-    window.location.search = '';
+    window.history.replaceState(null, '', '/page/1');
 
     act(() => {
       window.dispatchEvent(new PopStateEvent('popstate'));

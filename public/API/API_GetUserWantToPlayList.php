@@ -18,7 +18,7 @@
  *    int        AchievementsPublished      total number of achievements to be unlocked
  */
 
-use App\Actions\FindUserByIdentifierAction;
+use App\Api\V1\TargetUser;
 use App\Community\Enums\UserGameListType;
 use App\Models\User;
 use App\Models\UserGameListEntry;
@@ -38,7 +38,7 @@ $input = Validator::validate(Arr::wrap(request()->query()), [
 $offset = $input['o'] ?? 0;
 $count = $input['c'] ?? 100;
 
-$targetUser = (new FindUserByIdentifierAction())->execute($input['u']);
+$targetUser = TargetUser::fromRequest(request());
 if (!$targetUser) {
     return response()->json([], 404);
 }

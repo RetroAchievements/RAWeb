@@ -40,8 +40,8 @@ export const RootBreadcrumbs: FC<RootBreadcrumbsProps> = ({ isCollapsed = false,
           <BaseDropdownMenuTrigger
             aria-label={t('More')}
             className={cn(
-              "flex items-center rounded-sm outline-hidden hover:text-neutral-200",
-              "focus-visible:ring-2 focus-visible:ring-neutral-300 light:hover:text-neutral-950 light:focus-visible:ring-neutral-950"
+              'flex items-center rounded-sm outline-hidden hover:text-neutral-200',
+              'focus-visible:ring-2 focus-visible:ring-neutral-300 light:hover:text-neutral-950 light:focus-visible:ring-neutral-950',
             )}
           >
             <BaseBreadcrumbEllipsis className="size-4" />
