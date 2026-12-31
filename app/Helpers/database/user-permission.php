@@ -3,6 +3,7 @@
 use App\Auth\CachedWebApiKeyUserProvider;
 use App\Community\Actions\ApproveUserForumPostsAction;
 use App\Community\Actions\ProcessDeveloperRoleChangeAction;
+use App\Community\Actions\RecalculateForumLatestCommentsAction;
 use App\Community\Enums\CommentableType;
 use App\Enums\Permissions;
 use App\Models\Comment;
@@ -100,10 +101,13 @@ function setAccountForumPostAuth(User $sourceUser, int $sourcePermissions, User 
         $targetUser->saveQuietly();
 
         // Purge all of the spammer's unauthorized posts.
-        $targetUser->forumPosts()->where(function ($query) {
+        $unauthorizedPosts = $targetUser->forumPosts()->where(function ($query) {
             $query->whereNull('authorized_at')
                 ->orWhere('is_authorized', 0);
-        })->delete();
+        });
+        $affectedTopicIds = (clone $unauthorizedPosts)->pluck('forum_topic_id');
+        $unauthorizedPosts->delete();
+        (new RecalculateForumLatestCommentsAction())->execute($affectedTopicIds);
 
         $priorDeveloperRole = match (true) {
             $targetUser->hasRole(Role::DEVELOPER) => Role::DEVELOPER,

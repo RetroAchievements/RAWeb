@@ -7,6 +7,7 @@ namespace Tests\Feature\Community\Actions;
 use App\Community\Actions\ApproveUserForumPostsAction;
 use App\Community\Enums\SubscriptionSubjectType;
 use App\Enums\UserPreference;
+use App\Models\Forum;
 use App\Models\ForumTopic;
 use App\Models\ForumTopicComment;
 use App\Models\Subscription;
@@ -87,6 +88,27 @@ describe('posts', function () {
         $forumTopicComment2->refresh();
         $this->assertTrue($forumTopicComment2->is_authorized);
         $this->assertEquals(Carbon::now(), $forumTopicComment2->authorized_at);
+    });
+
+    it('given the approved post is the newest in a topic, points that topic and forum to the post', function () {
+        // ARRANGE
+        $forum = Forum::factory()->create();
+        $forumTopic = ForumTopic::factory()->create(['forum_id' => $forum->id]);
+        $olderComment = ForumTopicComment::factory()->create([
+            'forum_topic_id' => $forumTopic->id,
+            'created_at' => Carbon::now()->subDay(),
+        ]);
+        $forumTopic->forceFill(['latest_comment_id' => $olderComment->id])->save();
+        $forum->forceFill(['latest_comment_id' => $olderComment->id])->save();
+
+        $unauthorizedComment = ApproveUserForumPostsActionTestHelpers::createUnauthorizedComment($forumTopic, $this->user);
+
+        // ACT
+        (new ApproveUserForumPostsAction())->execute($this->user);
+
+        // ASSERT
+        expect($forumTopic->fresh()->latest_comment_id)->toEqual($unauthorizedComment->id);
+        expect($forum->fresh()->latest_comment_id)->toEqual($unauthorizedComment->id);
     });
 
     test('result in email notifications', function () {
