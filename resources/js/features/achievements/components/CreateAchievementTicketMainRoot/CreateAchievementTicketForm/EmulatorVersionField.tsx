@@ -28,12 +28,11 @@ export const EmulatorVersionField: FC = () => {
             {t('Emulator Version')}
           </BaseFormLabel>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex w-full flex-col gap-1">
             <BaseFormControl>
               <BaseInput
                 maxLength={10}
                 placeholder={t('enter the emulator version...')}
-                className="w-full md:w-96"
                 {...field}
               />
             </BaseFormControl>

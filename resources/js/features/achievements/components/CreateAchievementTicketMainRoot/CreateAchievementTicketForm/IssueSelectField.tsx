@@ -50,7 +50,7 @@ export const IssueSelectField: FC<IssueSelectFieldProps> = ({ isDisabled }) => {
                 onValueChange={field.onChange}
                 defaultValue={field.value ?? undefined}
               >
-                <BaseSelectTrigger id="issue-select" className="sm:w-full md:w-96">
+                <BaseSelectTrigger id="issue-select">
                   <BaseSelectValue placeholder={t('Select an issue')} />
                 </BaseSelectTrigger>
 
