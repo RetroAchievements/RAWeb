@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Community\Components;
 
+use App\Community\Actions\GetLatestCommentPerRecentForumTopicAction;
 use App\Community\Actions\GetMaskedForumAuthorIdsAction;
 use App\Enums\Permissions;
 use App\Enums\UserPreference;
@@ -43,7 +44,7 @@ class ForumRecentActivity extends Component
     {
         $recentForumPosts = [];
         $maskedAuthorIds = (new GetMaskedForumAuthorIdsAction())->execute($this->user);
-        $rawRecentPosts = getRecentForumPosts(0, $numToFetch, 100, $userPermissions, maskedAuthorIds: $maskedAuthorIds);
+        $rawRecentPosts = (new GetLatestCommentPerRecentForumTopicAction())->execute($numToFetch, $userPermissions, $maskedAuthorIds);
 
         if ($rawRecentPosts->isEmpty()) {
             return $recentForumPosts;

@@ -1,11 +1,9 @@
 <?php
 
-use App\Community\Actions\BuildThinRecentForumPostsDataAction;
 use App\Community\Enums\CommentableType;
 use App\Community\Enums\SubscriptionSubjectType;
 use App\Community\Services\SubscriptionNotificationService;
 use App\Community\Services\SubscriptionService;
-use App\Enums\Permissions;
 use App\Enums\UserPreference;
 use App\Models\Forum;
 use App\Models\ForumTopic;
@@ -14,7 +12,6 @@ use App\Models\Game;
 use App\Models\User;
 use App\Policies\ForumTopicCommentPolicy;
 use App\Support\Shortcode\Shortcode;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -411,69 +408,4 @@ function generateGameForumTopic(User $user, int $gameId): ?ForumTopicComment
     $game->save();
 
     return $forumTopicComment;
-}
-
-/**
- * @param array<int, int> $maskedAuthorIds authors the viewing user has blocked
- * @return Collection<int, non-empty-array>
- */
-function getRecentForumPosts(
-    int $offset,
-    int $limit,
-    int $numMessageChars,
-    ?int $permissions = Permissions::Unregistered,
-    ?int $fromAuthorId = null,
-    array $maskedAuthorIds = [],
-): Collection {
-    $effectivePermissions = $permissions ?? Permissions::Unregistered;
-
-    $latestComments = DB::table('forum_topic_comments as ftc')
-        ->select('*')
-        ->when(
-            !empty($fromAuthorId),
-            function ($query) use ($fromAuthorId, $permissions): void {
-                $query->where('ftc.author_id', $fromAuthorId);
-                if ($permissions < Permissions::Moderator) {
-                    $query->where('ftc.is_authorized', 1);
-                }
-            },
-            function ($query): void {
-                $query->where('ftc.is_authorized', 1);
-            }
-        )
-        ->whereNotIn('ftc.author_id', $maskedAuthorIds)
-        ->orderByDesc('ftc.created_at')
-        ->offset($offset)
-        ->limit($limit + 20 + (empty($maskedAuthorIds) ? 0 : BuildThinRecentForumPostsDataAction::MASKED_AUTHOR_SCAN_BUFFER));
-
-    $query = DB::query()
-        ->fromSub($latestComments, 'LatestComments')
-        ->selectRaw('
-            LatestComments.created_at AS PostedAt,
-            LatestComments.body AS Payload,
-            ua.username as Author,
-            ua.display_name as AuthorDisplayName,
-            ft.id AS ForumTopicID,
-            ft.title AS ForumTopicTitle,
-            LatestComments.author_id AS author_id,
-            LatestComments.id AS CommentID
-        ')
-        ->join('forum_topics as ft', 'ft.id', '=', 'LatestComments.forum_topic_id')
-        ->leftJoin('forums as f', 'f.id', '=', 'ft.forum_id')
-        ->leftJoin('users as ua', 'ua.id', '=', 'LatestComments.author_id')
-        ->where('ft.required_permissions', '<=', $effectivePermissions)
-        ->whereNull('ft.deleted_at')
-        ->whereNotIn('ft.author_id', $maskedAuthorIds)
-        ->orderByDesc('LatestComments.created_at')
-        ->limit($limit);
-
-    /** @var Collection<int, non-empty-array> */
-    return $query->get()
-        ->map(fn ($row): array => (array) $row)
-        ->map(function ($post) use ($numMessageChars) {
-            $post['ShortMsg'] = mb_substr($post['Payload'], 0, $numMessageChars);
-            $post['IsTruncated'] = mb_strlen($post['Payload']) > $numMessageChars;
-
-            return $post;
-        });
 }

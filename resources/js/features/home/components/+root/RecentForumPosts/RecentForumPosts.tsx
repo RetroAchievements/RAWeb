@@ -27,11 +27,8 @@ export const RecentForumPosts: FC = () => {
       {recentForumPosts?.length ? (
         <>
           <div className="flex flex-col gap-y-1">
-            {recentForumPosts.map((recentForumPost, index) => (
-              <RecentForumPostItem
-                key={`post-${recentForumPost.id}-${index}`}
-                post={recentForumPost}
-              />
+            {recentForumPosts.map((recentForumPost) => (
+              <RecentForumPostItem key={recentForumPost.id} post={recentForumPost} />
             ))}
           </div>
 

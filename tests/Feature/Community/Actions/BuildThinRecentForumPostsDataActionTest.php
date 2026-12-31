@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use App\Community\Actions\BuildThinRecentForumPostsDataAction;
+use App\Community\Actions\GetLatestCommentPerRecentForumTopicAction;
 use App\Enums\Permissions;
 use App\Models\ForumTopic;
 use App\Models\ForumTopicComment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 
 uses(RefreshDatabase::class);
 
@@ -30,19 +32,64 @@ function thinPost(ForumTopic $topic, User $author, string $body, string $created
     ]);
 }
 
-it('given no masked authors, every recent post is returned', function () {
+it('given several posts in one topic, the topic appears once with its latest post', function () {
     // ARRANGE
     $author = User::factory()->create();
-    $topic = thinTopic();
+    $busyTopic = thinTopic();
+    $quietTopic = thinTopic();
 
-    thinPost($topic, $author, 'older post', '2026-08-01 10:00:00');
-    thinPost($topic, $author, 'newer post', '2026-08-02 10:00:00');
+    thinPost($quietTopic, $author, 'quiet post', '2026-08-01 09:00:00');
+    thinPost($busyTopic, $author, 'older post', '2026-08-01 10:00:00');
+    thinPost($busyTopic, $author, 'newer post', '2026-08-02 10:00:00');
 
     // ACT
     $result = (new BuildThinRecentForumPostsDataAction())->execute(permissions: Permissions::Registered);
 
     // ASSERT
     expect($result)->toHaveCount(2);
+    expect($result->pluck('id')->all())->toEqual([$busyTopic->id, $quietTopic->id]);
+    expect($result->first()->latestComment->body)->toEqual('newer post');
+});
+
+it('given one topic holds more recent posts than a single scan chunk, older topics still fill the remaining rows', function () {
+    // ARRANGE
+    $author = User::factory()->create();
+    $olderTopicA = thinTopic();
+    $olderTopicB = thinTopic();
+    $busyTopic = thinTopic();
+
+    thinPost($olderTopicA, $author, 'older topic a', '2026-08-01 08:00:00');
+    thinPost($olderTopicB, $author, 'older topic b', '2026-08-01 09:00:00');
+    ForumTopicComment::factory()->count(GetLatestCommentPerRecentForumTopicAction::SCAN_CHUNK_SIZE + 50)->sequence(
+        fn ($sequence) => ['created_at' => Carbon::parse('2026-08-02 10:00:00')->addMinutes($sequence->index)],
+    )->create([
+        'forum_topic_id' => $busyTopic->id,
+        'author_id' => $author->id,
+        'is_authorized' => true,
+    ]);
+
+    // ACT
+    $result = (new BuildThinRecentForumPostsDataAction())->execute(permissions: Permissions::Registered);
+
+    // ASSERT
+    expect($result->pluck('id')->all())->toEqual([$busyTopic->id, $olderTopicB->id, $olderTopicA->id]);
+});
+
+it('given a topic the viewer lacks permission to see, its posts are not returned', function () {
+    // ARRANGE
+    $author = User::factory()->create();
+    $staffTopic = thinTopic(['required_permissions' => Permissions::Moderator]);
+    $publicTopic = thinTopic();
+
+    thinPost($publicTopic, $author, 'public post', '2026-08-01 10:00:00');
+    thinPost($staffTopic, $author, 'staff post', '2026-08-02 10:00:00');
+
+    // ACT
+    $result = (new BuildThinRecentForumPostsDataAction())->execute(permissions: Permissions::Registered);
+
+    // ASSERT
+    expect($result)->toHaveCount(1);
+    expect($result->first()->latestComment->body)->toEqual('public post');
 });
 
 it('given the newest post is by a masked author, the next visible post leads', function () {
