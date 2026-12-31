@@ -4,22 +4,6 @@ import { createGame, createSystem, createUser } from '@/test/factories';
 import { DevInterestMainRoot } from './DevInterestMainRoot';
 
 describe('Component: DevInterestMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.DeveloperInterestPageProps>(
-      <DevInterestMainRoot />,
-      {
-        pageProps: {
-          developers: [],
-          game: createGame(),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays game breadcrumbs', () => {
     // ARRANGE
     const system = createSystem({ name: 'Nintendo 64' });

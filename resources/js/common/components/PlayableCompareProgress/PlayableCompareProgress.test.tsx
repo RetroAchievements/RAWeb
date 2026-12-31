@@ -23,28 +23,6 @@ describe('Component: CompareProgress', () => {
     });
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const followedPlayerCompletions = [createFollowedPlayerCompletion()];
-    const game = createGame();
-
-    const { container } = render(
-      <PlayableCompareProgress
-        followedPlayerCompletions={followedPlayerCompletions}
-        game={game}
-        variant="game"
-      />,
-      {
-        pageProps: {
-          auth: { user: createAuthenticatedUser() },
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is not authenticated, renders nothing', () => {
     // ARRANGE
     const followedPlayerCompletions = [createFollowedPlayerCompletion()];

@@ -27,10 +27,7 @@ export const SaveStatesField: FC<SaveStatesFieldProps> = ({
       aria-describedby={descriptionId}
       className="flex w-full flex-col gap-1 sm:flex-row sm:items-center"
     >
-      <p
-        id={labelId}
-        className="text-sm font-medium text-menu-link sm:mt-2 sm:min-w-36 sm:self-start"
-      >
+      <p id={labelId} className="font-medium text-menu-link sm:mt-2 sm:min-w-36 sm:self-start">
         {t('Save States')}
       </p>
 
@@ -38,7 +35,7 @@ export const SaveStatesField: FC<SaveStatesFieldProps> = ({
         <AttachmentPicker queue={queue} rules={rules} shouldAskForRapFile={shouldAskForRapFile} />
 
         <p id={descriptionId} className="text-neutral-400 light:text-neutral-600">
-          {t('Optional.')}
+          {t('Optional. This helps a developer debug the issue faster.')}
         </p>
       </div>
     </div>

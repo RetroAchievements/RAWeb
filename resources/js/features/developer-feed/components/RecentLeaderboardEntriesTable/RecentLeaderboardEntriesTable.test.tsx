@@ -11,14 +11,6 @@ import {
 import { RecentLeaderboardEntriesTable } from './RecentLeaderboardEntriesTable';
 
 describe('Component: RecentLeaderboardEntriesTable', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<RecentLeaderboardEntriesTable recentLeaderboardEntries={[]} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no recent entries, displays an empty state', () => {
     // ARRANGE
     render(<RecentLeaderboardEntriesTable recentLeaderboardEntries={[]} />);

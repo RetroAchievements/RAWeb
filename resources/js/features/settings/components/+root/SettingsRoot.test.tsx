@@ -9,23 +9,10 @@ import { settingsTabAtom } from '../../state/settings.atoms';
 import { SettingsRoot } from './SettingsRoot';
 
 describe('Component: SettingsRoot', () => {
-  const originalLocation = window.location;
-
   beforeEach(() => {
     vi.spyOn(router, 'visit').mockImplementation(() => {});
 
-    delete (window as any).location;
-    (window.location as any) = {
-      ...originalLocation,
-      href: 'https://retroachievements.org/settings',
-      pathname: '/settings',
-      search: '',
-    } as Location;
-  });
-
-  afterEach(() => {
-    (window as any).location = originalLocation;
-    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/settings');
   });
 
   it('renders all four tabs with the profile panel active by default', () => {
@@ -48,8 +35,7 @@ describe('Component: SettingsRoot', () => {
 
   it('activates the tab selected by the hydrated atom', () => {
     // ARRANGE
-    (window.location as any).href = 'https://retroachievements.org/settings?tab=account';
-    window.location.search = '?tab=account';
+    window.history.replaceState(null, '', '/settings?tab=account');
 
     render(<SettingsRoot />, {
       pageProps: {
@@ -95,8 +81,7 @@ describe('Component: SettingsRoot', () => {
 
   it('removes the tab query parameter when returning to the profile tab', async () => {
     // ARRANGE
-    (window.location as any).href = 'https://retroachievements.org/settings?tab=account';
-    window.location.search = '?tab=account';
+    window.history.replaceState(null, '', '/settings?tab=account');
 
     render(<SettingsRoot />, {
       pageProps: {

@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { AchievementPoints } from './AchievementPoints';
 
 describe('Component: AchievementPoints', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AchievementPoints points={10} isEvent={false} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no points, renders nothing', () => {
     // ARRANGE
     render(<AchievementPoints points={0} isEvent={false} />);

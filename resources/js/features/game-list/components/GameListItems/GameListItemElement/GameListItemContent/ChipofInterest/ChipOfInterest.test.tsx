@@ -4,14 +4,6 @@ import { createGame, createPlayerBadge, createPlayerGame, createSystem } from '@
 import { ChipOfInterest } from './ChipOfInterest';
 
 describe('Component: ChipOfInterest', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ChipOfInterest game={createGame()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no current sort field, renders nothing', () => {
     // ARRANGE
     const { container } = render(<ChipOfInterest game={createGame()} />);

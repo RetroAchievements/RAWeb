@@ -6,14 +6,6 @@ import { __UNSAFE_VERY_DANGEROUS_SLEEP, render, screen, waitFor } from '@/test';
 import { ActivePlayerSearchBar } from './ActivePlayerSearchBar';
 
 describe('Component: ActivePlayerSearchBar', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ActivePlayerSearchBar onSearch={vi.fn()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no persisted search, does not prepopulate a search value', () => {
     // ARRANGE
     render(<ActivePlayerSearchBar onSearch={vi.fn()} />);

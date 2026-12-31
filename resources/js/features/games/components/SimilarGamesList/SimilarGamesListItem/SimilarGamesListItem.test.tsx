@@ -1,27 +1,10 @@
 import { createAuthenticatedUser } from '@/common/models';
 import { render, screen } from '@/test';
-import { createGame, createSystem, createZiggyProps } from '@/test/factories';
+import { createGame, createSystem } from '@/test/factories';
 
 import { SimilarGamesListItem } from './SimilarGamesListItem';
 
 describe('Component: SimilarGamesListItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const system = createSystem({ name: 'Test System' });
-    const game = createGame({ system });
-    const { container } = render(<SimilarGamesListItem game={game} />, {
-      pageProps: {
-        auth: {
-          user: createAuthenticatedUser({ displayName: 'TestUser' }),
-        },
-        ziggy: createZiggyProps({}),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a game with achievements, displays the achievement count and points', () => {
     // ARRANGE
     const system = createSystem();

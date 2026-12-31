@@ -4,22 +4,6 @@ import { createTicketListEntry } from '@/test/factories';
 import { TicketShowSidebarRoot } from './TicketShowSidebarRoot';
 
 describe('Component: TicketShowSidebarRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketShowPageProps>(<TicketShowSidebarRoot />, {
-      pageProps: {
-        can: {},
-        leaderboard: null,
-        ticket: createTicketListEntry({ ticketableType: 'achievement' }),
-        relatedTickets: [],
-        reporterGameTickets: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given other tickets on the achievement, shows the related tickets panel', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketShowSidebarRoot />, {

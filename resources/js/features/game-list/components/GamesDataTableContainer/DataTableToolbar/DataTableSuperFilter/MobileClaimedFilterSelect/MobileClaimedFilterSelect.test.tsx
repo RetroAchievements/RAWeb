@@ -25,16 +25,6 @@ describe('Component: MobileClaimedFilterSelect', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <MobileClaimedFilterSelect table={createMockTable() as Table<any>} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('shows all claimed filter options', async () => {
     // ARRANGE
     render(<MobileClaimedFilterSelect table={createMockTable() as Table<any>} />);

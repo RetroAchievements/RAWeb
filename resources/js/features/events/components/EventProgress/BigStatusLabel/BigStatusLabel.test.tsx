@@ -4,15 +4,6 @@ import { createEventAward, createRaEvent } from '@/test/factories';
 import { BigStatusLabel } from './BigStatusLabel';
 
 describe('Component: BigStatusLabel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent();
-    const { container } = render(<BigStatusLabel event={event} isMastered={false} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the event has no awards, shows Unfinished in muted text', () => {
     // ARRANGE
     const event = createRaEvent({ eventAwards: [] });

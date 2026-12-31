@@ -6,14 +6,6 @@ import { createGameHash, createGameHashLabel } from '@/test/factories';
 import { HashesList, hashesListContainerTestId } from './HashesList';
 
 describe('Component: HashesList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<HashesList hashes={[createGameHash()]} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no hashes, renders nothing', () => {
     // ARRANGE
     render(<HashesList hashes={[]} />);

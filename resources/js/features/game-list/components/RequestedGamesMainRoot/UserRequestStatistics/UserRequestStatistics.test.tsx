@@ -5,23 +5,6 @@ import { createSetUserRequestInfo, createUser } from '@/test/factories';
 import { UserRequestStatistics } from './UserRequestStatistics';
 
 describe('Component: UserRequestStatistics', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const targetUser = createUser();
-    const userRequestInfo = createSetUserRequestInfo({
-      used: 5,
-      total: 10,
-      pointsForNext: 100,
-    });
-
-    const { container } = render(
-      <UserRequestStatistics targetUser={targetUser} userRequestInfo={userRequestInfo} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the correct request usage statistics', () => {
     // ARRANGE
     const targetUser = createUser();

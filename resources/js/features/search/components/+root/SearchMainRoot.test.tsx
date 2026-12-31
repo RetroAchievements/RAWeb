@@ -19,20 +19,6 @@ describe('Component: SearchMainRoot', () => {
     } as unknown as ReturnType<typeof useSearchQuery>);
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Http.Data.SearchPageProps>(<SearchMainRoot />, {
-      pageProps: {
-        initialQuery: '',
-        initialScope: 'all',
-        initialPage: 1,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible page heading', () => {
     // ARRANGE
     render<App.Http.Data.SearchPageProps>(<SearchMainRoot />, {

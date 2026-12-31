@@ -6,16 +6,6 @@ import { createNews, createZiggyProps } from '@/test/factories';
 import { DesktopNews } from './DesktopNews';
 
 describe('Component: DesktopNews', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Http.Data.HomePageProps>(<DesktopNews />, {
-      pageProps: { recentNews: [] },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no news, renders nothing', () => {
     // ARRANGE
     render<App.Http.Data.HomePageProps>(<DesktopNews />, {

@@ -6,18 +6,6 @@ import type { TranslatedString } from '@/types/i18next';
 import { ZoomableImage } from './ZoomableImage';
 
 describe('Component: ZoomableImage', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ZoomableImage src="test-image.jpg" alt={'test alt text' as TranslatedString}>
-        <span>Click me</span>
-      </ZoomableImage>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user clicks on the trigger element, displays the full-size image', async () => {
     // ARRANGE
     render(

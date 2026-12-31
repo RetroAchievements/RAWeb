@@ -19,19 +19,6 @@ describe('Component: EmulatorSelectField', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <Wrapper>
-        <EmulatorSelectField />
-      </Wrapper>,
-      { pageProps: { emulators: [] } },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('sorts emulators alphabetically with "Other" emulators at the end', async () => {
     // ARRANGE
     const emulators = [

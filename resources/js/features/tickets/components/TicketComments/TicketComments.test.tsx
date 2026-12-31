@@ -9,22 +9,6 @@ import { createComment, createTicketListEntry, createUser } from '@/test/factori
 import { TicketComments } from './TicketComments';
 
 describe('Component: TicketComments', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketShowPageProps>(<TicketComments />, {
-      pageProps: {
-        allowedTicketActions: [],
-        can: {},
-        comments: [],
-        changelog: [],
-        ticket: createTicketListEntry(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the ticket has comments, displays them', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketComments />, {

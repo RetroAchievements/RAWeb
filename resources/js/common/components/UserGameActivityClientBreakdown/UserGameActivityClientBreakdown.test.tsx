@@ -4,22 +4,6 @@ import { createPlayerGameActivitySummary, createPlayerGameClientBreakdown } from
 import { UserGameActivityClientBreakdown } from './UserGameActivityClientBreakdown';
 
 describe('Component: UserGameActivityClientBreakdown', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <UserGameActivityClientBreakdown
-        activity={{
-          clientBreakdown: [],
-          sessions: [],
-          summarizedActivity: createPlayerGameActivitySummary(),
-        }}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no client data, shows the correct message', () => {
     // ARRANGE
     render(

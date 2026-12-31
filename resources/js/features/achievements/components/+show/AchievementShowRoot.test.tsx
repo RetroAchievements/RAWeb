@@ -33,31 +33,6 @@ describe('Component: AchievementShowRoot', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement({
-      game: createGame({ playersTotal: 1000, system: createSystem() }),
-      unlocksTotal: 250,
-      unlocksHardcore: 150,
-    });
-
-    const { container } = render(<AchievementShowRoot />, {
-      pageProps: {
-        achievement,
-        backingGame: null,
-        gameAchievementSet: null,
-        can: { createAchievementComments: false },
-        isSubscribedToComments: false,
-        initialTab: 'comments',
-        numComments: 0,
-        recentVisibleComments: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays breadcrumbs with the achievement game when there is no backing game', () => {
     // ARRANGE
     const achievement = createAchievement({

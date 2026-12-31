@@ -6,30 +6,6 @@ import { createAchievement, createGame } from '@/test/factories';
 import { AchievementContributePanel } from './AchievementContributePanel';
 
 describe('Component: AchievementContributePanel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement({
-      game: createGame({ playersTotal: 1000 }),
-      unlocksTotal: 250,
-      unlocksHardcore: 150,
-    });
-
-    const { container } = render(<AchievementContributePanel />, {
-      pageProps: {
-        achievement,
-        can: {
-          develop: true,
-          manageAchievements: true,
-          quickEditAchievement: true,
-          viewAchievementLogic: false,
-        },
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user cannot develop, renders nothing', () => {
     // ARRANGE
     const achievement = createAchievement({

@@ -4,25 +4,6 @@ import { createUser } from '@/test/factories';
 import { PatreonSupportersRoot } from './PatreonSupportersRoot';
 
 describe('Component: PatreonSupportersRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PatreonSupportersRoot />, {
-      pageProps: {
-        config: { services: { patreon: { userId: null } } } as any,
-        deferredTier1Supporters: null,
-        deferredTier2Supporters: null,
-        initialTier1Supporters: [],
-        initialTier2Supporters: [],
-        recentSupporters: [],
-        tier1Count: 0,
-        tier2Count: 0,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is a patreon user id configured, renders the become patron card', () => {
     // ARRANGE
     render(<PatreonSupportersRoot />, {

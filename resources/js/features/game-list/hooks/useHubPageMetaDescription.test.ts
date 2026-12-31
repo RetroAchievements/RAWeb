@@ -3,20 +3,6 @@ import { renderHook } from '@/test';
 import { useHubPageMetaDescription } from './useHubPageMetaDescription';
 
 describe('Hook: useHubPageMetaDescription', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useHubPageMetaDescription(), {
-      pageProps: {
-        hub: { title: 'Test Hub' },
-        relatedHubs: [],
-        paginatedGameListEntries: { total: 0 },
-      },
-    });
-
-    // ASSERT
-    expect(result.current).toBeTruthy();
-  });
-
   it('given the user is on the /hubs route, returns the main hubs description', () => {
     // ARRANGE
     const { result } = renderHook(() => useHubPageMetaDescription(), {

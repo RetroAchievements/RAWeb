@@ -14,26 +14,6 @@ describe('Component: ContentWarningDialog', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<MatureContentWarningDialog />, {
-      pageProps: {
-        auth: {
-          user: createAuthenticatedUser({
-            preferences: createAuthenticatedUserPreferences({
-              prefersAbsoluteDates: false,
-              shouldAlwaysBypassContentWarnings: false,
-            }),
-          }),
-        },
-        ziggy: { query: {} } as ZiggyProps,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user has not opted to bypass content warnings, shows the dialog', () => {
     // ARRANGE
     render(<MatureContentWarningDialog />, {

@@ -7,14 +7,6 @@ import { VideoEmbed } from './VideoEmbed';
 console.debug = vi.fn();
 
 describe('Component: VideoEmbed', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<VideoEmbed src="https://youtube.com/watch?v=123" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an unrecognized URL, renders a fallback link through the redirect route', () => {
     // ARRANGE
     render(<VideoEmbed src="https://ibb.co/9gShSmF" />);

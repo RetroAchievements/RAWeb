@@ -15,23 +15,6 @@ describe('Component: DataTableRowActions', () => {
     } as any);
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const mockRow = {
-      original: {
-        game: createGame(),
-        isInBacklog: false,
-      },
-    };
-
-    const { container } = render(
-      <DataTableRowActions row={mockRow as any} shouldAnimateBacklogIconOnChange={true} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given isInBacklog is undefined, defaults to false', () => {
     // ARRANGE
     const mockRow = {

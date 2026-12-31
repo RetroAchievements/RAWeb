@@ -14,16 +14,6 @@ describe('Component: HomeRoot', () => {
     mockAllIsIntersecting(false);
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Http.Data.HomePageProps>(<HomeRoot />, {
-      pageProps: { ...createHomePageProps(), ziggy: createZiggyProps() },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays several section components', () => {
     // ARRANGE
     render<App.Http.Data.HomePageProps>(<HomeRoot />, {

@@ -10,22 +10,6 @@ import {
 } from './ResponsiveTooltip';
 
 describe('Component: ResponsiveTooltip', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ResponsiveTooltip>
-        <ResponsiveTooltipTrigger>Trigger</ResponsiveTooltipTrigger>
-        <ResponsiveTooltipContent>Content</ResponsiveTooltipContent>
-      </ResponsiveTooltip>,
-      {
-        pageProps: { ziggy: createZiggyProps({ device: 'desktop' }) },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   describe('Desktop behavior', () => {
     it('renders the trigger element', () => {
       // ARRANGE

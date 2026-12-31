@@ -5,18 +5,6 @@ import { hubIds } from '../utils/hubIds';
 import { useAllMetaRowElements } from './useAllMetaRowElements';
 
 describe('Hook: useAllMetaRowElements', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame();
-    const allGameHubs: App.Platform.Data.GameSet[] = [];
-
-    // ACT
-    const { result } = renderHook(() => useAllMetaRowElements(game, allGameHubs));
-
-    // ASSERT
-    expect(result.current).toBeTruthy();
-  });
-
   it('given a game with developer field, uses it as fallback when no matching hubs exist', () => {
     // ARRANGE
     const game = createGame({ developer: 'Test Developer' });

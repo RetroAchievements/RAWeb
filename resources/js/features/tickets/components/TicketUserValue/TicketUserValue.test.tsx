@@ -4,14 +4,6 @@ import { createUser } from '@/test/factories';
 import { TicketUserValue } from './TicketUserValue';
 
 describe('Component: TicketUserValue', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TicketUserValue user={createUser()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an active user, displays their display name as a profile link', () => {
     // ARRANGE
     render(<TicketUserValue user={createUser({ displayName: 'PixelHero' })} />);

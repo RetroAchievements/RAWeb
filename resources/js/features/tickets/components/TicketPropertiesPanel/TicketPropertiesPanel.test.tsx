@@ -14,16 +14,6 @@ import {
 import { TicketPropertiesPanel } from './TicketPropertiesPanel';
 
 describe('Component: TicketPropertiesPanel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketShowPageProps>(<TicketPropertiesPanel />, {
-      pageProps: { can: {}, leaderboard: null, ticket: createTicketListEntry() },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an achievement without a maintainer, the author is shown as the developer', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketPropertiesPanel />, {

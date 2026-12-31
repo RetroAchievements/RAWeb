@@ -13,14 +13,6 @@ import {
 import { AchievementOfTheWeek } from './AchievementOfTheWeek';
 
 describe('Component: AchievementOfTheWeek', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Http.Data.HomePageProps>(<AchievementOfTheWeek />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible heading', () => {
     // ARRANGE
     render<App.Http.Data.HomePageProps>(<AchievementOfTheWeek />, {

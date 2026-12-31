@@ -5,14 +5,6 @@ import { act, render, screen } from '@/test';
 import { TicketStateGlyph } from './TicketStateGlyph';
 
 describe('Component: TicketStateGlyph', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TicketStateGlyph state="open" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a ticket in the request state, labels the glyph and shows a tooltip on hover', async () => {
     // ARRANGE
     render(<TicketStateGlyph state="request" />);
@@ -43,7 +35,7 @@ describe('Component: TicketStateGlyph', () => {
 
     // ACT
     await userEvent.hover(screen.getByRole('img', { name: 'Resolved' }));
-    await act(() => vi.advanceTimersByTimeAsync(1500)); // past Radix's 700ms tooltip delay
+    await act(() => vi.advanceTimersByTimeAsync(1500));
 
     // ASSERT
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();

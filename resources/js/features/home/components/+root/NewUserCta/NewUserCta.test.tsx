@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { NewUserCta } from './NewUserCta';
 
 describe('Component: NewUserCta', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<NewUserCta />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible heading', () => {
     // ARRANGE
     render(<NewUserCta />);

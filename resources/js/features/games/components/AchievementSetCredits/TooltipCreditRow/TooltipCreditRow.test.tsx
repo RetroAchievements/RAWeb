@@ -4,14 +4,6 @@ import { createUserCredits } from '@/test/factories';
 import { TooltipCreditRow } from './TooltipCreditRow';
 
 describe('Component: TooltipCreditRow', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TooltipCreditRow credit={createUserCredits()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a credit object, displays the avatar and display name', () => {
     // ARRANGE
     const credit = createUserCredits({

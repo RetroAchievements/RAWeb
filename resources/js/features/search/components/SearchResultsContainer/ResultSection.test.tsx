@@ -3,18 +3,6 @@ import { render, screen } from '@/test';
 import { ResultSection } from './ResultSection';
 
 describe('Component: ResultSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ResultSection title="Users" icon={<span data-testid="icon">icon</span>}>
-        children
-      </ResultSection>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders the title and icon', () => {
     // ARRANGE
     render(

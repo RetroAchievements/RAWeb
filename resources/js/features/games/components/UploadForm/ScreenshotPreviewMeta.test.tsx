@@ -3,16 +3,6 @@ import { render, screen } from '@/test';
 import { ScreenshotPreviewMeta } from './ScreenshotPreviewMeta';
 
 describe('Component: ScreenshotPreviewMeta', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ScreenshotPreviewMeta width={320} height={240} isResolutionValid={true} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the resolution dimensions', () => {
     // ARRANGE
     render(<ScreenshotPreviewMeta width={320} height={240} isResolutionValid={true} />);

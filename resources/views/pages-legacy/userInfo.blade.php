@@ -1,7 +1,5 @@
 <?php
 
-// TODO migrate to UserController::show()
-
 use App\Community\Enums\CommentableType;
 use App\Community\Enums\ClaimFilters;
 use App\Community\Enums\ClaimSorting;
@@ -27,10 +25,7 @@ if ($maxNumGamesToFetch < 1 || $maxNumGamesToFetch > 100) {
     abort(400);
 }
 
-$userMassData = getUserPageInfo($userPage, numGames: $maxNumGamesToFetch);
-if (empty($userMassData)) {
-    abort(404);
-}
+$userMassData = getUserPageInfo($userPageModel, numGames: $maxNumGamesToFetch);
 
 if ((int) $userMassData['Permissions'] < Permissions::Unregistered && $permissions < Permissions::Moderator) {
     throw new BannedUserException();

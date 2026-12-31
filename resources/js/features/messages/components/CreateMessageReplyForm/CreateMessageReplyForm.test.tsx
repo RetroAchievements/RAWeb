@@ -48,24 +48,6 @@ describe('Component: CreateMessageReplyForm', () => {
     expect(screen.queryByDisplayValue('their reply')).not.toBeInTheDocument();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const messageThread = createMessageThread();
-    const paginatedMessages = createPaginatedData([], { lastPage: 5 });
-    const mockOnPreview = vi.fn();
-
-    const { container } = render(<CreateMessageReplyForm onPreview={mockOnPreview} />, {
-      pageProps: {
-        messageThread,
-        paginatedMessages,
-        auth: { user: createAuthenticatedUser() },
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user has not entered any text, disables the submit and preview buttons', () => {
     // ARRANGE
     const messageThread = createMessageThread();

@@ -5,19 +5,6 @@ import { persistedHubsAtom } from '../../../state/shortcode.atoms';
 import { ShortcodeHub } from './ShortcodeHub';
 
 describe('Component: ShortcodeHub', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeHub hubId={1} />, {
-      jotaiAtoms: [
-        [persistedHubsAtom, []],
-        //
-      ],
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the hub ID is not found in persisted hubs, renders nothing', () => {
     // ARRANGE
     render(<ShortcodeHub hubId={111111} />, {

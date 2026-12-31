@@ -10,21 +10,6 @@ import {
 import { TopAchieversList } from './TopAchieversList';
 
 describe('Component: TopAchieversList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.GameTopAchieversPageProps>(
-      <TopAchieversList />,
-      {
-        pageProps: {
-          paginatedUsers: createPaginatedData([createRankedGameTopAchiever()]),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no achievers, renders nothing', () => {
     // ARRANGE
     render<App.Platform.Data.GameTopAchieversPageProps>(<TopAchieversList />, {

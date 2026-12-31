@@ -4,16 +4,6 @@ import { createAchievement, createEventAchievement } from '@/test/factories';
 import { EventAchievementSet } from './EventAchievementSet';
 
 describe('Component: EventAchievementSet', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <EventAchievementSet achievements={[]} currentSort="active" playersTotal={0} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an empty achievements array, renders an empty list', () => {
     // ARRANGE
     render(<EventAchievementSet achievements={[]} currentSort="active" playersTotal={0} />);

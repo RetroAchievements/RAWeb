@@ -16,34 +16,6 @@ describe('Component: DataTableMobileToolbar', () => {
     } as any);
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const mockTable = {
-      getState: () => ({
-        columnFilters: [],
-        pagination: {},
-        sorting: [],
-      }),
-      getColumn: vi.fn(),
-      getAllColumns: () => [],
-      getRowCount: () => 0,
-    };
-
-    const { container } = render(
-      <DataTableMobileToolbar
-        table={mockTable as any}
-        randomGameApiRouteName="api.game.random"
-        tableApiRouteName="api.game.index"
-      />,
-      {
-        pageProps: { ziggy: createZiggyProps({ device: 'mobile' }) },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game list query is loading, shows a skeleton loader', () => {
     // ARRANGE
     const mockTable = {

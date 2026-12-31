@@ -6,22 +6,6 @@ import { createFollowedPlayerCompletion, createGame, createUser } from '@/test/f
 import { PopulatedPlayerCompletions } from './PopulatedPlayerCompletions';
 
 describe('Component: PopulatedPlayerCompletions', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const followedPlayerCompletions = [createFollowedPlayerCompletion()];
-    const game = createGame();
-
-    const { container } = render(
-      <PopulatedPlayerCompletions
-        followedPlayerCompletions={followedPlayerCompletions}
-        game={game}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given more than 11 users, displays the first 10 and hides the rest', () => {
     // ARRANGE
     const followedPlayerCompletions = Array.from({ length: 15 }, (_, index) =>

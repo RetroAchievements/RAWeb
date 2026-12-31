@@ -7,19 +7,6 @@ import { createAchievementSetClaim, createGame, createUser } from '@/test/factor
 import { SidebarManagementSection } from './SidebarManagementSection';
 
 describe('Component: SidebarManagementSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SidebarManagementSection game={createGame()} />, {
-      pageProps: {
-        backingGame: createGame(),
-        can: {},
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user can manage games, displays the Management section', () => {
     // ARRANGE
     render(<SidebarManagementSection game={createGame()} />, {

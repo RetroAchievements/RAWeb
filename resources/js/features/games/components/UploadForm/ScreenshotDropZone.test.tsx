@@ -13,20 +13,6 @@ function createFileInputRef(): RefObject<HTMLInputElement | null> {
 }
 
 describe('Component: ScreenshotDropZone', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ScreenshotDropZone
-        fileInputRef={createFileInputRef()}
-        isResolutionValid={true}
-        previewUrl={null}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no preview, shows the upload prompt', () => {
     // ARRANGE
     render(

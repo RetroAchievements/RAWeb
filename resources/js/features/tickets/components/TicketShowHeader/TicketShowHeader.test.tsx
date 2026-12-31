@@ -13,20 +13,6 @@ import {
 import { TicketShowHeader } from './TicketShowHeader';
 
 describe('Component: TicketShowHeader', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketShowPageProps>(<TicketShowHeader />, {
-      pageProps: {
-        achievement: createAchievement(),
-        leaderboard: null,
-        ticket: createTicketListEntry({ state: 'open', ticketableType: 'achievement' }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an achievement, displays its badge and title linked to the achievement with points', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketShowHeader />, {

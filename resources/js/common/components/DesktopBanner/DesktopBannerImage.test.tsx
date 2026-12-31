@@ -6,18 +6,6 @@ import { createGame, createPageBanner } from '@/test/factories';
 import { DesktopBannerImage } from './DesktopBannerImage';
 
 describe('Component: DesktopBannerImage', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<DesktopBannerImage banner={createPageBanner()} />, {
-      pageProps: {
-        game: createGame(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the banner has no mobile sources, still renders without crashing', () => {
     // ARRANGE
     const banner = createPageBanner({

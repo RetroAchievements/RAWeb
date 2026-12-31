@@ -4,15 +4,6 @@ import { createEventAchievement, createRaEvent } from '@/test/factories';
 import { IsPlayableChip } from './IsPlayableChip';
 
 describe('Component: IsPlayableChip', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent();
-    const { container } = render(<IsPlayableChip event={event} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the event has no achievements, renders nothing', () => {
     // ARRANGE
     const event = createRaEvent({ eventAchievements: undefined });

@@ -31,24 +31,6 @@ describe('Component: GameHeaderSlotContent', () => {
     mockRemoveFromGameList.mockResolvedValue(undefined);
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame();
-    const pageProps = {
-      game,
-      auth: null,
-      backingGame: game,
-      isOnWantToPlayList: false,
-      isOnWantToDevList: false,
-      ziggy: createZiggyProps(),
-    };
-
-    const { container } = render(<GameHeaderSlotContent />, { pageProps });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game and backing game are not the same, displays the subset indicator', () => {
     // ARRANGE
     const game = createGame({ id: 1 });

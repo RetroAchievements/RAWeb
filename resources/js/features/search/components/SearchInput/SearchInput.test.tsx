@@ -5,14 +5,6 @@ import { render, screen } from '@/test';
 import { SearchInput } from './SearchInput';
 
 describe('Component: SearchInput', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SearchInput isLoading={false} onSearch={vi.fn()} query="" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders a textbox with the correct placeholder', () => {
     // ARRANGE
     render(<SearchInput isLoading={false} onSearch={vi.fn()} query="" />);

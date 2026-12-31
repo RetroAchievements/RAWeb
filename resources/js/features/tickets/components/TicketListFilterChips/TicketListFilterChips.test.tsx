@@ -35,20 +35,6 @@ describe('Component: TicketListFilterChips', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <TicketListFilterChips
-        columnFilters={[{ id: 'status', value: ['resolved'] }]}
-        properties={properties}
-        setColumnFilters={vi.fn()}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the filters do not actually narrow the full list, renders nothing', () => {
     // ARRANGE
     render(

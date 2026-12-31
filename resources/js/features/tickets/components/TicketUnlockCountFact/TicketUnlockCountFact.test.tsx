@@ -3,18 +3,6 @@ import { render } from '@/test';
 import { TicketUnlockCountFact } from './TicketUnlockCountFact';
 
 describe('Component: TicketUnlockCountFact', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    vi.setSystemTime(new Date('2024-05-11T12:00:00Z'));
-
-    const { container } = render(
-      <TicketUnlockCountFact reportedAt="2024-05-01T12:00:00Z" unlocksSinceReported={1} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given zero unlocks since the report, states that nobody unlocked it', () => {
     // ARRANGE
     vi.setSystemTime(new Date('2024-05-11T12:00:00Z'));

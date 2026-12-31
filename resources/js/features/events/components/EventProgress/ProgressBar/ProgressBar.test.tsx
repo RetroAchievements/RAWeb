@@ -3,16 +3,6 @@ import { render, screen } from '@/test';
 import { ProgressBar } from './ProgressBar';
 
 describe('Component: ProgressBar', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ProgressBar totalAchievementsCount={10} numEarnedAchievements={5} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no achievements, renders an empty progress bar', () => {
     // ARRANGE
     render(<ProgressBar totalAchievementsCount={0} numEarnedAchievements={0} />);

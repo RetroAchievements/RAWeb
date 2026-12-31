@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { OAuthBackgroundGlow } from './OAuthBackgroundGlow';
 
 describe('Component: OAuthBackgroundGlow', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<OAuthBackgroundGlow />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no variant prop, uses the default blue color', () => {
     // ARRANGE
     render(<OAuthBackgroundGlow />);

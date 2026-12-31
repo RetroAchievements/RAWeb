@@ -4,16 +4,6 @@ import { createLeaderboardEntry, createUser } from '@/test/factories';
 import { TicketLeaderboardEntryFact } from './TicketLeaderboardEntryFact';
 
 describe('Component: TicketLeaderboardEntryFact', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <TicketLeaderboardEntryFact reporter={createUser({ displayName: 'Scott' })} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a reporter entry, prints the formatted rank, total, and score', () => {
     // ARRANGE
     const { container } = render(

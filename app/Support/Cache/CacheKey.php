@@ -56,6 +56,11 @@ class CacheKey
         return self::buildNormalizedCacheKey("user", $userId, "open-tickets");
     }
 
+    public static function buildUserClaimedTicketsCacheKey(int $userId): string
+    {
+        return self::buildNormalizedCacheKey("user", $userId, "claimed-tickets");
+    }
+
     public static function buildUserExpiringClaimsCacheKey(string $username): string
     {
         return self::buildNormalizedUserCacheKey($username, "expiring-claims");
@@ -69,6 +74,13 @@ class CacheKey
         return self::buildNormalizedCacheKey("user", $userId, "masked-forum-author-ids", [
             substr(md5(implode(',', $teamAccountUsernames)), 0, 8),
         ]);
+    }
+
+    public static function buildWebApiKeyUserCacheKey(string $webApiKey): string
+    {
+        // Hash the key to keep raw web API keys out of cache key names.
+        // The DB matches keys case-insensitively.
+        return self::buildNormalizedCacheKey("web-api-key", hash('sha256', strtolower($webApiKey)), "user");
     }
 
     public static function buildUnsubscribeUndoTokenCacheKey(string $token): string

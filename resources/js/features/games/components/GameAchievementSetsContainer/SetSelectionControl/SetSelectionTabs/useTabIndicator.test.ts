@@ -12,14 +12,6 @@ describe('Hook: useTabIndicator', () => {
     vi.runOnlyPendingTimers();
   });
 
-  it('initializes without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useTabIndicator(0));
-
-    // ASSERT
-    expect(result.current).toBeTruthy();
-  });
-
   it('given an initial index of 2, sets the active index to 2', () => {
     // ARRANGE
     const { result } = renderHook(() => useTabIndicator(2));

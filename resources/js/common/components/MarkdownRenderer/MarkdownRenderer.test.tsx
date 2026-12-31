@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { MarkdownRenderer } from './MarkdownRenderer';
 
 describe('Component: MarkdownRenderer', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<MarkdownRenderer />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given null children, does not crash', () => {
     // ARRANGE
     const { container } = render(<MarkdownRenderer>{null}</MarkdownRenderer>);

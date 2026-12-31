@@ -26,30 +26,6 @@ describe('Component: GameAchievementSet', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame();
-
-    const { container } = render(
-      <GameAchievementSet achievements={[]} gameAchievementSet={createGameAchievementSet()} />,
-      {
-        jotaiAtoms: [
-          [currentPlayableListSortAtom, 'normal'],
-          //
-        ],
-        pageProps: {
-          game,
-          achievementSetClaims: [],
-          aggregateCredits: createAggregateAchievementSetCredits(),
-          backingGame: game,
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an empty achievements array, renders an empty achievement list', () => {
     // ARRANGE
     const game = createGame();

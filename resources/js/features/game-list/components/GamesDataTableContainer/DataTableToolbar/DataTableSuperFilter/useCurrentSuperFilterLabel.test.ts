@@ -23,16 +23,6 @@ function createMockTable(columns: Record<string, any>): Table<any> {
 }
 
 describe('Hook: useCurrentSuperFilterLabel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const mockTable = createMockTable({});
-
-    const { result } = renderHook(() => useCurrentSuperFilterLabel(mockTable));
-
-    // ASSERT
-    expect(result.current).toBeDefined();
-  });
-
   it('given no filters are active, returns "All Games, All Systems"', () => {
     // ARRANGE
     const mockTable = createMockTable({

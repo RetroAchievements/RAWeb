@@ -13,19 +13,6 @@ describe('Component: ScheduleCompletedClaimDialog', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ScheduleCompletedClaimDialog
-        claims={[createAchievementSetClaim()]}
-        trigger={<button>Trigger</button>}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the trigger is clicked, opens the dialog with the primary claimant listed first', async () => {
     // ARRANGE
     render(

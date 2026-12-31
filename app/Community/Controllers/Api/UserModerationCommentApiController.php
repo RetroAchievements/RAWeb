@@ -12,10 +12,6 @@ use Illuminate\Support\Facades\Auth;
 
 class UserModerationCommentApiController extends Controller
 {
-    public function index(): void
-    {
-    }
-
     public function store(StoreCommentRequest $request, User $user): JsonResponse
     {
         $this->authorize('manage', $user);
@@ -28,14 +24,6 @@ class UserModerationCommentApiController extends Controller
         addArticleComment($me->username, $data->commentableType, $data->commentableId, $data->body);
 
         return response()->json(['success' => true]);
-    }
-
-    public function show(): void
-    {
-    }
-
-    public function update(): void
-    {
     }
 
     public function destroy(User $user, UserComment $comment): JsonResponse

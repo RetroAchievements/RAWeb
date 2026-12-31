@@ -8,6 +8,7 @@ import type { WritableAtom } from 'jotai';
 import type { useHydrateAtoms } from 'jotai/utils';
 import { type ReactNode } from 'react';
 
+import { BaseTooltipProvider } from '@/common/components/+vendor/BaseTooltip';
 import { AppProviders } from '@/common/components/AppProviders';
 import type { AppGlobalProps } from '@/common/models';
 import i18n from '@/i18n-client';
@@ -81,7 +82,9 @@ export function render<TPageProps = Record<string, unknown>>(
   if (!wrapper) {
     wrapper = ({ children }: WrapperProps) => (
       <AppProviders i18n={i18n}>
-        <HydrateAtoms initialValues={toHydrateValues(jotaiAtoms)}>{children}</HydrateAtoms>
+        <BaseTooltipProvider delayDuration={0}>
+          <HydrateAtoms initialValues={toHydrateValues(jotaiAtoms)}>{children}</HydrateAtoms>
+        </BaseTooltipProvider>
       </AppProviders>
     );
   }

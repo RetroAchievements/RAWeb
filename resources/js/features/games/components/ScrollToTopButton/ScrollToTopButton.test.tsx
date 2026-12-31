@@ -12,16 +12,6 @@ describe('Component: ScrollToTopButton', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    vi.mocked(useCanShowScrollToTopButton).mockReturnValue(false);
-
-    const { container } = render(<ScrollToTopButton />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the button cannot be shown, does not render the button', () => {
     // ARRANGE
     vi.mocked(useCanShowScrollToTopButton).mockReturnValue(false);

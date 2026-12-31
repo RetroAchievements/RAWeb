@@ -20,16 +20,6 @@ function renderSection(
 }
 
 describe('Component: TicketInboxSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = renderSection({
-      section: createTicketInboxSection({ count: 1, tickets: [createTicketListEntry()] }),
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the section is empty, shows no content', () => {
     // ARRANGE
     renderSection();

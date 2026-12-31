@@ -8,16 +8,6 @@ import { AllSystemsDialog } from '../../AllSystemsDialog';
 import { BrowseRemainingSystems } from './BrowseRemainingSystems';
 
 describe('Component: BrowseRemainingSystems', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<BrowseRemainingSystems visibleSystemIds={[]} />, {
-      pageProps: { allSystems: [] },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no systems at all, does not crash', () => {
     // ARRANGE
     const { container } = render(<BrowseRemainingSystems visibleSystemIds={[]} />, {

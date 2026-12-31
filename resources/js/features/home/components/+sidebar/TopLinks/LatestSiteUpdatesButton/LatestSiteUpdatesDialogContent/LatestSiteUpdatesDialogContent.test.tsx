@@ -5,25 +5,6 @@ import { createNews } from '@/test/factories';
 import { LatestSiteUpdatesDialogContent } from './LatestSiteUpdatesDialogContent';
 
 describe('Component: LatestSiteUpdatesDialogContent', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BaseDialog open={true}>
-        <LatestSiteUpdatesDialogContent />
-      </BaseDialog>,
-      {
-        pageProps: {
-          auth: null,
-          deferredSiteReleaseNotes: [],
-          hasUnreadSiteReleaseNote: false,
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no release notes are loaded yet, displays a loading state', () => {
     // ARRANGE
     render(

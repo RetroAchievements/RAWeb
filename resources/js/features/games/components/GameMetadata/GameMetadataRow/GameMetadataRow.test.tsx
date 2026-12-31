@@ -5,20 +5,6 @@ import { render, screen } from '@/test';
 import { GameMetadataRow } from './GameMetadataRow';
 
 describe('Component: GameMetadataRow', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BaseTable>
-        <BaseTableBody>
-          <GameMetadataRow rowHeading="Test" elements={[{ label: 'Test Element' }]} />
-        </BaseTableBody>
-      </BaseTable>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no elements are provided, returns null', () => {
     // ARRANGE
     render(

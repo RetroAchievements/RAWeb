@@ -7,22 +7,6 @@ import { isAllSystemsDialogOpenAtom, selectedSystemIdAtom } from '../../state/do
 import { AllSystemsDialog } from './AllSystemsDialog';
 
 describe('Component: AllSystemsDialog', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AllSystemsDialog />, {
-      pageProps: {
-        allSystems: [createSystem()],
-      },
-      jotaiAtoms: [
-        [isAllSystemsDialogOpenAtom, true],
-        //
-      ],
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the dialog is closed, does not display its content', () => {
     // ARRANGE
     render(<AllSystemsDialog />, {

@@ -8,14 +8,6 @@ import { useDiffForHumans } from './useDiffForHumans';
 dayjs.extend(utc);
 
 describe('Hook: useDiffForHumans', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useDiffForHumans());
-
-    // ASSERT
-    expect(result).toBeDefined();
-  });
-
   it('exposes a diffForHumans function to the consumer', () => {
     // ARRANGE
     const { result } = renderHook(() => useDiffForHumans());

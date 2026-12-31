@@ -9,14 +9,6 @@ import {
 import { RecentForumPosts } from './RecentForumPosts';
 
 describe('Component: RecentForumPosts', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Http.Data.HomePageProps>(<RecentForumPosts />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible heading', () => {
     // ARRANGE
     render<App.Http.Data.HomePageProps>(<RecentForumPosts />);

@@ -6,20 +6,6 @@ import { createGame, createGameRecentPlayer } from '@/test/factories';
 import { GameRecentPlayers } from './GameRecentPlayers';
 
 describe('Component: GameRecentPlayers', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameRecentPlayers />, {
-      pageProps: {
-        game: createGame(),
-        isRichPresenceExpanded: false,
-        recentPlayers: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no recent players, renders nothing', () => {
     // ARRANGE
     render(<GameRecentPlayers />, {

@@ -14,18 +14,6 @@ describe('Component: TopicManageForm', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TopicManageForm />, {
-      pageProps: {
-        forumTopic: createForumTopic({ id: 1 }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the topic has required permissions set, pre-selects that permission level', async () => {
     // ARRANGE
     render(<TopicManageForm />, {

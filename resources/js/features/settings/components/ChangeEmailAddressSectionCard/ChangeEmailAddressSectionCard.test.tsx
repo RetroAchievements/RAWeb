@@ -8,18 +8,6 @@ import { render, screen, waitFor } from '@/test';
 import { ChangeEmailAddressSectionCard } from './ChangeEmailAddressSectionCard';
 
 describe('Component: ChangeEmailAddressSectionCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ChangeEmailAddressSectionCard />, {
-      pageProps: {
-        userSettings: { email: 'foo@bar.com' },
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it("displays the user's current email address on the screen", () => {
     // ARRANGE
     render(<ChangeEmailAddressSectionCard />, {

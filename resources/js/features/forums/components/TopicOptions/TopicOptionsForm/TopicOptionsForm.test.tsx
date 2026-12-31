@@ -10,20 +10,6 @@ import { createForumTopic } from '@/test/factories';
 import { TopicOptionsForm } from './TopicOptionsForm';
 
 describe('Component: TopicOptionsForm', () => {
-  it('renders without crashing', async () => {
-    // ARRANGE
-    const { container } = render(<TopicOptionsForm />, {
-      pageProps: {
-        forumTopic: createForumTopic({ id: 1, title: faker.lorem.words() }),
-      },
-    });
-
-    // ASSERT
-    await waitFor(() => {
-      expect(container).toBeTruthy();
-    });
-  });
-
   it('given the form loads, fills the title field with the existing topic title', async () => {
     // ARRANGE
     const existingTitle = faker.lorem.words();

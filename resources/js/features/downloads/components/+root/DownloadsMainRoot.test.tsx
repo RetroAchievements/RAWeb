@@ -14,28 +14,6 @@ vi.mock('../../hooks/useVisibleTools', () => ({
 }));
 
 describe('Component: DownloadsMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    vi.mocked(useVisibleEmulators).mockReturnValue({
-      visibleEmulators: [],
-    });
-    vi.mocked(useVisibleTools).mockReturnValue({
-      visibleTools: [],
-    });
-
-    const { container } = render(<DownloadsMainRoot />, {
-      pageProps: {
-        allPlatforms: [createPlatform()],
-        allSystems: [createSystem()],
-        topSystemIds: [],
-        can: { manageEmulators: false },
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the page loads, displays the Downloads title', () => {
     // ARRANGE
     vi.mocked(useVisibleEmulators).mockReturnValue({

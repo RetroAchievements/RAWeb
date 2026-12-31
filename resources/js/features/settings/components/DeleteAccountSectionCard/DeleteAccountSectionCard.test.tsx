@@ -7,16 +7,6 @@ import { render, screen } from '@/test';
 import { DeleteAccountSectionCard } from './DeleteAccountSectionCard';
 
 describe('Component: DeleteAccountSectionCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<DeleteAccountSectionCard />, {
-      pageProps: { userSettings: { deleteRequestedAt: null } },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user has not yet requested deletion, does not show a notice indicating they have', () => {
     // ARRANGE
     render(<DeleteAccountSectionCard />, {

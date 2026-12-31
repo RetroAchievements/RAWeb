@@ -22,25 +22,6 @@ console.error = vi.fn();
 window.plausible = vi.fn();
 
 describe('Component: SystemGamesMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.SystemGameListPageProps>(
-      <SystemGamesMainRoot />,
-      {
-        pageProps: {
-          system: createSystem(),
-          defaultDesktopPageSize: 100,
-          paginatedGameListEntries: createPaginatedData([]),
-          can: { develop: false },
-          ziggy: createZiggyProps({ device: 'desktop' }),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays accessible breadcrumbs', () => {
     // ARRANGE
     const system = createSystem({ name: 'Nintendo 64' });

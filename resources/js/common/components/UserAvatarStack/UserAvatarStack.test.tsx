@@ -7,14 +7,6 @@ import { createUser } from '@/test/factories';
 import { UserAvatarStack } from './UserAvatarStack';
 
 describe('Component: UserAvatarStack', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<UserAvatarStack users={[]} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no users are provided, renders nothing', () => {
     // ARRANGE
     render(<UserAvatarStack users={[]} />);

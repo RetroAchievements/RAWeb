@@ -4,26 +4,6 @@ import { createUser } from '@/test/factories';
 import { TicketChangelogEntry } from './TicketChangelogEntry';
 
 describe('Component: TicketChangelogEntry', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ul>
-        <TicketChangelogEntry
-          entry={{
-            type: 'resolved',
-            resolution: 'fixed',
-            user: createUser({ displayName: 'Scott' }),
-            createdAt: '2024-05-02T00:00:00.000000Z',
-          }}
-          ticketableType="achievement"
-        />
-      </ul>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it.each([
     ['resolved', 'fixed', 'Scott resolved this ticket as fixed.', 'Resolved'],
     ['requested', null, 'Scott asked the reporter for more information.', 'Request'],

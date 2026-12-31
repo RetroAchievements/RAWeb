@@ -26,16 +26,6 @@ const TestHarness: FC<TestHarnessProps> = ({ hasClearButton, hasHotkey }) => {
 };
 
 describe('Component: DataTableSearchInput', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TestHarness />, {
-      pageProps: { ziggy: createZiggyProps({ device: 'mobile' }) },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('is accessible', () => {
     // ARRANGE
     render(<TestHarness />, {

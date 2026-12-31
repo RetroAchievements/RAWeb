@@ -12,22 +12,15 @@ import { useTableSync } from './useTableSync';
 const defaultColumnFilters: ColumnFiltersState = [{ id: 'achievementsPublished', value: ['has'] }];
 
 function setWindowLocation(search: string) {
-  Object.defineProperty(window, 'location', {
-    writable: true,
-    value: { search, pathname: '/games' },
-  });
+  window.history.replaceState(null, '', `/games${search}`);
 }
 
 describe('Hook: useTableSync', () => {
   let cookieSpy: ReturnType<typeof vi.spyOn>;
   let pushStateSpy: ReturnType<typeof vi.spyOn>;
-  let originalLocation: Location;
 
   beforeEach(() => {
-    // Save the original location object.
-    originalLocation = window.location;
-
-    // Mock the location search params.
+    // Start every test with no search params.
     setWindowLocation('');
 
     // Mock document.cookie for persistence tests.
@@ -38,33 +31,8 @@ describe('Hook: useTableSync', () => {
   });
 
   afterEach(() => {
-    Object.defineProperty(window, 'location', {
-      writable: true,
-      value: originalLocation,
-    });
     cookieSpy.mockRestore();
     pushStateSpy.mockRestore();
-  });
-
-  it('renders without crashing', () => {
-    // ARRANGE
-    const columnFilters: ColumnFiltersState = [{ id: 'achievementsPublished', value: ['has'] }];
-    const columnVisibility: VisibilityState = {};
-    const pagination: PaginationState = { pageIndex: 0, pageSize: 25 };
-    const sorting: SortingState = [{ id: 'title', desc: true }];
-
-    const { result } = renderHook(() =>
-      useTableSync({
-        columnFilters,
-        columnVisibility,
-        pagination,
-        sorting,
-        defaultColumnFilters,
-      }),
-    );
-
-    // ASSERT
-    expect(result).toBeDefined();
   });
 
   it('given it is the first render cycle, does not update URL params', () => {

@@ -30,11 +30,7 @@ export const EmulatorCoreField: FC = () => {
 
           <div className="flex w-full flex-col gap-1">
             <BaseFormControl>
-              <BaseInput
-                placeholder={t('enter the emulator core...')}
-                className="w-full md:w-96"
-                {...field}
-              />
+              <BaseInput placeholder={t('enter the emulator core...')} {...field} />
             </BaseFormControl>
 
             <BaseFormDescription className="text-neutral-400 light:text-neutral-600">

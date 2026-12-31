@@ -5,19 +5,6 @@ import { createForumTopic, createForumTopicComment, createUser } from '@/test/fa
 import { ForumPostCardMeta } from './ForumPostCardMeta';
 
 describe('Component: ForumPostCardMeta', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const topic = createForumTopic();
-    const comment = createForumTopicComment();
-
-    const { container } = render(<ForumPostCardMeta comment={comment} topic={topic} />, {
-      pageProps: { can: { authorizeForumTopicComments: false } },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is unauthorized and is the comment author, shows the unverified chip', () => {
     // ARRANGE
     const user = createAuthenticatedUser();

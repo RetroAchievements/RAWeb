@@ -15,29 +15,6 @@ import {
 import { UserGameActivityMainRoot } from './UserGameActivityMainRoot';
 
 describe('Component: UserGameActivityMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.PlayerGameActivityPageProps>(
-      <UserGameActivityMainRoot />,
-      {
-        pageProps: {
-          auth: { user: createAuthenticatedUser() },
-          player: createUser(),
-          game: createGame(),
-          playerGame: createPlayerGame(),
-          activity: {
-            clientBreakdown: [],
-            sessions: [],
-            summarizedActivity: createPlayerGameActivitySummary(),
-          },
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays user breadcrumbs', () => {
     // ARRANGE
     render<App.Platform.Data.PlayerGameActivityPageProps>(<UserGameActivityMainRoot />, {
