@@ -13,19 +13,6 @@ describe('Component: FullPaginator', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <FullPaginator onPageSelectValueChange={vi.fn()} paginatedData={createPaginatedData([])} />,
-      {
-        pageProps: { ziggy: { device: 'desktop' } as any },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no previous page url and no next page url, renders nothing', () => {
     // ARRANGE
     render(

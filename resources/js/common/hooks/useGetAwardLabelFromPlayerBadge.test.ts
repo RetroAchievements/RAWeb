@@ -4,14 +4,6 @@ import { createPlayerBadge } from '@/test/factories/createPlayerBadge';
 import { useGetAwardLabelFromPlayerBadge } from './useGetAwardLabelFromPlayerBadge';
 
 describe('Hook: useGetAwardLabelFromPlayerBadge', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useGetAwardLabelFromPlayerBadge());
-
-    // ASSERT
-    expect(result.current).toBeTruthy();
-  });
-
   it('given awardType is mastery and awardTier is truthy, returns Mastered', () => {
     // ARRANGE
     const { result } = renderHook(() => useGetAwardLabelFromPlayerBadge());

@@ -16,18 +16,6 @@ describe('AchievementDateMeta', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AchievementDateMeta achievement={createAchievement()} />, {
-      pageProps: {
-        event: createRaEvent({ state: 'active' }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('should render unlock date for unlocked achievement.', () => {
     // ARRANGE
     const achievement = createAchievement({

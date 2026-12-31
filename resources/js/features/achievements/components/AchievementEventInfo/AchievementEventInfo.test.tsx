@@ -9,27 +9,6 @@ import {
 import { AchievementEventInfo } from './AchievementEventInfo';
 
 describe('Component: AchievementEventInfo', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement();
-
-    const { container } = render(<AchievementEventInfo />, {
-      pageProps: {
-        achievement,
-        eventAchievement: createEventAchievement({
-          sourceAchievement: createAchievement({
-            game: createGame({ title: 'Sonic the Hedgehog', system: createSystem() }),
-          }),
-          activeFrom: '2025-01-06',
-          activeThrough: '2025-01-12',
-        }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no eventAchievement, renders nothing', () => {
     // ARRANGE
     const achievement = createAchievement();

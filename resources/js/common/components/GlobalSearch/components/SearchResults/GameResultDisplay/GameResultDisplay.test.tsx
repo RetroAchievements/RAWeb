@@ -4,16 +4,6 @@ import { createGame, createSystem } from '@/test/factories';
 import { GameResultDisplay } from './GameResultDisplay';
 
 describe('Component: GameResultDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame();
-
-    const { container } = render(<GameResultDisplay game={game} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the game badge with correct attributes', () => {
     // ARRANGE
     const game = createGame({

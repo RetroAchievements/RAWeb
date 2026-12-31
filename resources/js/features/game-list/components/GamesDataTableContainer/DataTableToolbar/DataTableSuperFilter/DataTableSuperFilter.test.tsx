@@ -66,14 +66,6 @@ describe('Component: DataTableSuperFilter', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TestHarness />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   describe('Button Label', () => {
     it('given the achievementsPublished filter value is "has" and there is no systems filter, displays the correct label', () => {
       // ARRANGE

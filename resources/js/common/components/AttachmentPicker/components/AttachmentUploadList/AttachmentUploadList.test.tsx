@@ -5,29 +5,6 @@ import { render, screen } from '@/test';
 import { AttachmentUploadList } from './AttachmentUploadList';
 
 describe('Component: AttachmentUploadList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <AttachmentUploadList
-        items={[]}
-        mountedItemIds={new Set()}
-        onRemove={vi.fn()}
-        onRetry={vi.fn()}
-        rules={{
-          maxFileSizeBytes: 157286400,
-          maxFiles: 5,
-          uploadUrlLifetimeMinutes: 15,
-          fileNamePatterns: ['\\.state\\d*$'],
-          batterySaveFileNamePatterns: ['\\.srm$'],
-          archiveFileNamePatterns: ['\\.zip$'],
-        }}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an uploading item, shows its progress and lets the user cancel it', async () => {
     // ARRANGE
     const onRemove = vi.fn();

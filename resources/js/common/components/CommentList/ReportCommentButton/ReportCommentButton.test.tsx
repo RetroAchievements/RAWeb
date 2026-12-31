@@ -4,22 +4,6 @@ import { createComment, createUser } from '@/test/factories';
 import { ReportCommentButton } from './ReportCommentButton';
 
 describe('Component: ReportCommentButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const comment = createComment({
-      id: 1,
-      commentableType: 'game.comment',
-      user: createUser({
-        displayName: 'TestUser',
-      }),
-    });
-
-    const { container } = render(<ReportCommentButton comment={comment} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a comment, renders a report button', () => {
     // ARRANGE
     const comment = createComment({

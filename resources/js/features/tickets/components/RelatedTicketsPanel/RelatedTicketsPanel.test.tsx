@@ -6,27 +6,6 @@ import { createTicketListEntry } from '@/test/factories';
 import { RelatedTicketsPanel } from './RelatedTicketsPanel';
 
 describe('Component: RelatedTicketsPanel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketShowPageProps>(<RelatedTicketsPanel />, {
-      pageProps: {
-        ticket: createTicketListEntry({ ticketableType: 'achievement' }),
-        relatedTickets: [
-          {
-            id: 1,
-            state: 'open',
-            resolution: null,
-            createdAt: '2024-05-01T12:00:00Z',
-            ticketableTitle: 'Hookshot',
-          },
-        ],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an achievement ticket, shows the correct heading', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<RelatedTicketsPanel />, {

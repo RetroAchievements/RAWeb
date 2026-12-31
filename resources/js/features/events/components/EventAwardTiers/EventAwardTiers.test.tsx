@@ -10,17 +10,6 @@ import {
 import { EventAwardTiers } from './EventAwardTiers';
 
 describe('Component: EventAwardTiers', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent();
-    const { container } = render(<EventAwardTiers event={event} numMasters={0} />, {
-      pageProps: { event, preferredEventAwardTier: null, earnedEventAwardTier: null },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an event with no awards, should render nothing', () => {
     // ARRANGE
     const event = createRaEvent({ eventAwards: [] });

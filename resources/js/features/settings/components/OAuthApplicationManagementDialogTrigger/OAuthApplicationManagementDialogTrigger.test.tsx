@@ -13,17 +13,6 @@ describe('Component: OAuthApplicationManagementDialogTrigger', () => {
     vi.spyOn(router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <OAuthApplicationManagementDialogTrigger application={createOAuthClient()} />,
-      { pageProps: { ziggy: createZiggyProps() } },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user opens the dialog, shows the application values in an accessible form', async () => {
     // ARRANGE
     render(

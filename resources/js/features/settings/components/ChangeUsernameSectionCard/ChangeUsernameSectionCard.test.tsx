@@ -12,17 +12,10 @@ import { ChangeUsernameSectionCard } from './ChangeUsernameSectionCard';
 console.error = vi.fn();
 
 describe('Component: ChangeUsernameSectionCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ChangeUsernameSectionCard />, {
-      pageProps: {
-        auth: { user: createAuthenticatedUser({ displayName: 'test-user' }) },
-        can: { createUsernameChangeRequest: true },
-      },
-    });
+  const originalLocation = window.location;
 
-    // ASSERT
-    expect(container).toBeTruthy();
+  afterEach(() => {
+    (window as any).location = originalLocation;
   });
 
   it('given the user has a pending username request, shows the pending request alert', () => {

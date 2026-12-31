@@ -23,22 +23,6 @@ describe('Component: ReferenceLineTooltipContent', () => {
     },
   ];
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ReferenceLineTooltipContent
-        active={true}
-        payload={samplePayload}
-        buckets={sampleBuckets}
-        userAchievementCounts={{ casual: 15, hardcore: 12 }}
-        variant="game"
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given active is false, renders the base tooltip content', () => {
     // ARRANGE
     render(

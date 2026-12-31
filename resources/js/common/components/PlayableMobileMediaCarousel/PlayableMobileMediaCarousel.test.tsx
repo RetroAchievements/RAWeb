@@ -8,14 +8,6 @@ describe('Component: PlayableMobileMediaCarousel', () => {
     imageIngameUrl: 'https://example.com/ingame.jpg',
   };
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PlayableMobileMediaCarousel {...defaultProps} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given image URLs, renders both images in the carousel', () => {
     // ARRANGE
     render(<PlayableMobileMediaCarousel {...defaultProps} />);

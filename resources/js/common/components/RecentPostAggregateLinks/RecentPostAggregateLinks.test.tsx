@@ -4,16 +4,6 @@ import { createRecentActiveForumTopic } from '@/test/factories';
 import { RecentPostAggregateLinks } from './RecentPostAggregateLinks';
 
 describe('Component: RecentPostAggregateLinks', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <RecentPostAggregateLinks topic={createRecentActiveForumTopic()} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are not multiple posts in the topic for the day, shows nothing', () => {
     // ARRANGE
     render(

@@ -12,16 +12,6 @@ describe('Component: InertiaLink', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<InertiaLink href="/">Link Text</InertiaLink>, {
-      pageProps: { ziggy: createZiggyProps({ device: 'desktop' }) },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is on desktop and hovers over a link with default behavior, does not prefetch the route', async () => {
     // ARRANGE
     const prefetchSpy = vi.spyOn(router, 'prefetch');

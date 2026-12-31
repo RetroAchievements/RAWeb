@@ -5,21 +5,6 @@ import { render, screen, waitFor } from '@/test';
 import { DataTablePaginationControls } from './DataTablePaginationControls';
 
 describe('Component: DataTablePaginationControls', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <DataTablePaginationControls
-        currentPage={1}
-        lastPage={5}
-        onPageChange={vi.fn()}
-        onPrefetchPage={vi.fn()}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is on the first page, disables the first and previous buttons but not the next and last buttons', () => {
     // ARRANGE
     render(

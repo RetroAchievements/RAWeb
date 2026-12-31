@@ -4,14 +4,6 @@ import { render, screen } from '@/test';
 import { TemplateKindAlert } from './TemplateKindAlert';
 
 describe('Component: TemplateKindAlert', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<TemplateKindAlert templateKind="manual-unlock" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user has a non-English locale, shows the English requirement message', () => {
     // ARRANGE
     render(<TemplateKindAlert templateKind="manual-unlock" />, {

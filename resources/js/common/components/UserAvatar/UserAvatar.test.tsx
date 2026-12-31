@@ -4,14 +4,6 @@ import { createUser } from '@/test/factories';
 import { UserAvatar } from './UserAvatar';
 
 describe('Component: UserAvatar', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<UserAvatar {...createUser()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a displayName, shows the displayName on the screen', () => {
     // ARRANGE
     const user = createUser({ displayName: 'Scott' });

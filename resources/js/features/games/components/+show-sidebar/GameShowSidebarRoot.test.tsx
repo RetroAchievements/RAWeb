@@ -16,39 +16,6 @@ import {
 import { GameShowSidebarRoot } from './GameShowSidebarRoot';
 
 describe('Component: GameShowSidebarRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame({
-      badgeUrl: 'badge.jpg',
-      imageBoxArtUrl: faker.internet.url(),
-      imageTitleUrl: faker.internet.url(),
-      imageIngameUrl: faker.internet.url(),
-      system: createSystem({
-        iconUrl: 'icon.jpg',
-      }),
-      gameAchievementSets: [
-        createGameAchievementSet({
-          achievementSet: createAchievementSet(),
-        }),
-      ],
-    });
-
-    const { container } = render(<GameShowSidebarRoot />, {
-      pageProps: {
-        game,
-        backingGame: game,
-        can: {},
-        hubs: [createGameSet()],
-        isViewingPublishedAchievements: true,
-        playerAchievementChartBuckets: [],
-        topAchievers: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game has a series hub, renders the series hub component', () => {
     // ARRANGE
     const game = createGame({

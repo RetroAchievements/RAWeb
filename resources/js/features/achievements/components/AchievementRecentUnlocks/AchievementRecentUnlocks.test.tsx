@@ -4,19 +4,6 @@ import { createAchievement, createAchievementRecentUnlock, createUser } from '@/
 import { AchievementRecentUnlocks } from './AchievementRecentUnlocks';
 
 describe('Component: AchievementRecentUnlocks', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AchievementRecentUnlocks />, {
-      pageProps: {
-        achievement: createAchievement({ unlocksTotal: 0 }),
-        recentUnlocks: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given recentUnlocks is undefined, renders placeholder rows matching the count', () => {
     // ARRANGE
     render(<AchievementRecentUnlocks />, {

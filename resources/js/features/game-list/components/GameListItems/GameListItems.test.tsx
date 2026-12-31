@@ -28,28 +28,6 @@ describe('Component: GameListItems', () => {
     vi.resetAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    mockAllIsIntersecting(false);
-
-    const { container } = render(
-      <GameListItems
-        columnFilters={[]}
-        defaultColumnSort={{ id: 'title', desc: false }}
-        pagination={{ pageIndex: 0, pageSize: 100 }}
-        sorting={[{ id: 'title', desc: false }]}
-      />,
-      {
-        pageProps: {
-          ziggy: createZiggyProps({ device: 'mobile' }),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no games, renders an empty state', async () => {
     // ARRANGE
     mockAllIsIntersecting(false);

@@ -8,24 +8,6 @@ import { render, screen } from '@/test';
 import { AvailableEmulatorsEmptyState } from './AvailableEmulatorsEmptyState';
 
 describe('Component: AvailableEmulatorsEmptyState', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AvailableEmulatorsEmptyState />, {
-      pageProps: {
-        allPlatforms: [],
-        allSystems: [],
-      },
-      jotaiAtoms: [
-        [selectedPlatformIdAtom, null],
-        [selectedSystemIdAtom, null],
-        //
-      ],
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given neither platform nor system is selected, shows the generic empty state message', () => {
     // ARRANGE
     render(<AvailableEmulatorsEmptyState />, {

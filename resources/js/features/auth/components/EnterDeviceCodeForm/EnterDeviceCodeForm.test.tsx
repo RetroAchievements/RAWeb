@@ -11,14 +11,6 @@ describe('Component: EnterDeviceCodeForm', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<EnterDeviceCodeForm />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the one-time code input field, the connect button, and the trust warning message', () => {
     // ARRANGE
     render(<EnterDeviceCodeForm />);

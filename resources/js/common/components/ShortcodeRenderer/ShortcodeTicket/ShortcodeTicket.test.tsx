@@ -5,26 +5,6 @@ import { persistedTicketsAtom } from '../../../state/shortcode.atoms';
 import { ShortcodeTicket } from './ShortcodeTicket';
 
 describe('Component: ShortcodeTicket', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const ticket = createTicket({
-      id: 123,
-      ticketableType: 'achievement',
-      state: 'open',
-      ticketable: createAchievement({ badgeUnlockedUrl: 'test-badge.png' }),
-    });
-
-    const { container } = render(<ShortcodeTicket ticketId={123} />, {
-      jotaiAtoms: [
-        [persistedTicketsAtom, [ticket]],
-        //
-      ],
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no matching ticket is found, renders nothing', () => {
     // ARRANGE
     const ticket = createTicket({

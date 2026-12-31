@@ -4,16 +4,6 @@ import { createPaginatedData, createRecentActiveForumTopic } from '@/test/factor
 import { RecentPostsMainRoot } from './RecentPostsMainRoot';
 
 describe('Component: RecentPostsMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Community.Data.RecentPostsPageProps>(<RecentPostsMainRoot />, {
-      pageProps: { paginatedTopics: createPaginatedData([]) },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays breadcrumbs', () => {
     // ARRANGE
     render<App.Community.Data.RecentPostsPageProps>(<RecentPostsMainRoot />, {

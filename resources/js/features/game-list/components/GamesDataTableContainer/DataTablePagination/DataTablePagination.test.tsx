@@ -26,21 +26,6 @@ describe('Component: DataTablePagination', () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const mockTable = createMockTable();
-
-    const { container } = render(
-      <div>
-        <div id="pagination-scroll-target" />
-        <DataTablePagination table={mockTable as Table<any>} />
-      </div>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is on the first page, disables the previous and first page buttons', () => {
     // ARRANGE
     const mockTable = createMockTable({

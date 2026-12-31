@@ -7,20 +7,6 @@ import { render, screen } from '@/test';
 import { ChangeInboxButton } from './ChangeInboxButton';
 
 describe('Component: ChangeInboxButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ChangeInboxButton />, {
-      pageProps: {
-        auth: { user: createAuthenticatedUser({ displayName: 'Scott' }) },
-        selectableInboxDisplayNames: ['Scott', 'RAdmin'],
-        senderUserDisplayName: 'Scott',
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user presses the button, pops a dialog', async () => {
     // ARRANGE
     render(<ChangeInboxButton />, {

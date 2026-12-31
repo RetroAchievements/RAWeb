@@ -9,24 +9,6 @@ import { createComment, createGame } from '@/test/factories';
 import { GameCommentList } from './GameCommentList';
 
 describe('Component: GameCommentList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame();
-    const { container } = render(<GameCommentList />, {
-      pageProps: {
-        game,
-        backingGame: game,
-        can: { createGameComments: false },
-        isSubscribedToComments: false,
-        numComments: 5,
-        recentVisibleComments: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game has comments, displays those comments', () => {
     // ARRANGE
     const comments = [

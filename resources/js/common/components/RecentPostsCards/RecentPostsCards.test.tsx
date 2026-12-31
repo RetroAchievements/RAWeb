@@ -10,14 +10,6 @@ import {
 import { RecentPostsCards } from './RecentPostsCards';
 
 describe('Component: RecentPostsCards', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<RecentPostsCards paginatedTopics={createPaginatedData([])} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders a card for every given recent forum post', () => {
     // ARRANGE
     render(

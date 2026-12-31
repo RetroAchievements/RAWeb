@@ -4,16 +4,6 @@ import { createHomePageProps, createStaticData } from '@/test/factories';
 import { GlobalStatistics } from './GlobalStatistics';
 
 describe('Component: GlobalStatistics', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GlobalStatistics />, {
-      pageProps: createHomePageProps(),
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible heading', () => {
     // ARRANGE
     render(<GlobalStatistics />, {

@@ -17,20 +17,6 @@ describe('Component: NotificationsSectionCard', () => {
     vi.spyOn(router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const userSettings = createUser();
-
-    const { container } = render<App.Community.Data.UserSettingsPageProps>(
-      <NotificationsSectionCard
-        currentPreferencesBitfield={userSettings.preferencesBitfield ?? 0}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('can correctly initially check the right checkboxes based on the user preferences bit value', () => {
     // ARRANGE
     const mappedPreferences = {

@@ -4,27 +4,6 @@ import { createGame, createRaEvent, createZiggyProps } from '@/test/factories';
 import { EventShowMainRoot } from './EventShowMainRoot';
 
 describe('Component: EventShowMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent({
-      legacyGame: createGame({
-        imageIngameUrl: 'test.jpg',
-        imageTitleUrl: 'test.jpg',
-      }),
-    });
-
-    const { container } = render(<EventShowMainRoot />, {
-      pageProps: {
-        event,
-        ziggy: createZiggyProps({ device: 'mobile' }),
-        can: { manageEvents: false },
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no legacy game, renders nothing', () => {
     // ARRANGE
     const event = createRaEvent({

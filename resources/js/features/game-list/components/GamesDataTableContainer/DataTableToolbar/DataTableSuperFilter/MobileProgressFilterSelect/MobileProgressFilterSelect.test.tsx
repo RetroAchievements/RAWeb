@@ -31,16 +31,6 @@ describe('Component: MobileProgressFilterSelect', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <MobileProgressFilterSelect table={createMockTable() as Table<any>} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user prefers hardcore mode, shows hardcore specific options', async () => {
     // ARRANGE
     render(<MobileProgressFilterSelect table={createMockTable() as Table<any>} />, {

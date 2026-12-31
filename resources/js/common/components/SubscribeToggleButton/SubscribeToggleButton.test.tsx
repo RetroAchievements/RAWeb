@@ -7,16 +7,6 @@ import type { TranslatedString } from '@/types/i18next';
 import { SubscribeToggleButton } from './SubscribeToggleButton';
 
 describe('Component: SubscribeToggleButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SubscribeToggleButton hasExistingSubscription={true} subjectId={1} subjectType="GameWall" />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is not currently subscribed, shows a "Subscribe" button', () => {
     // ARRANGE
     render(

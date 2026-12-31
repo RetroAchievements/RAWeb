@@ -5,16 +5,6 @@ import { render } from '@/test';
 import { SEOPreloadImage } from './SEOPreloadImage';
 
 describe('Component: SEOPreloadImage', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SEOPreloadImage src="https://example.com/image.webp" type="image/webp" />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders a preload link with the correct attributes', () => {
     // ARRANGE
     const { container } = render(

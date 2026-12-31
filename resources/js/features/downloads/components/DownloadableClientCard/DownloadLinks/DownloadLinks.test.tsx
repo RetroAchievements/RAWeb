@@ -9,23 +9,6 @@ describe('Component: DownloadLinks', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const emulator = createEmulator({ downloadUrl: 'https://example.com/download' });
-    const platforms = [createPlatform({ name: 'Windows' })];
-
-    const { container } = render(<DownloadLinks emulator={emulator} />, {
-      pageProps: { allPlatforms: platforms },
-      jotaiAtoms: [
-        [selectedPlatformIdAtom, platforms[0].id],
-        //
-      ],
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an emulator with no download URLs, renders nothing', () => {
     // ARRANGE
     const emulator = createEmulator({ downloadUrl: '', downloadX64Url: '', downloads: [] });

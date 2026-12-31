@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { RichPresenceMessage } from './RichPresenceMessage';
 
 describe('Component: RichPresenceMessage', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<RichPresenceMessage message="message" gameTitle="gameTitle" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the rich presence message', () => {
     // ARRANGE
     render(<RichPresenceMessage message="message" gameTitle="gameTitle" />);

@@ -5,14 +5,6 @@ import { createMessage, createMessageThread, createUser } from '@/test/factories
 import { MessagesCard } from './MessagesCard';
 
 describe('Component: MessagesCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<MessagesCard messageThread={createMessageThread()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the thread is unread, displays the unread indicator', () => {
     // ARRANGE
     const thread = createMessageThread({

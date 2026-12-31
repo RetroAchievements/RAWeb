@@ -5,14 +5,6 @@ import { render, screen } from '@/test';
 import { SeeMoreLink } from './SeeMoreLink';
 
 describe('Component: SeeMoreLink', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SeeMoreLink href="#" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays an accessible link', () => {
     // ARRANGE
     render(<SeeMoreLink href="https://google.com" />);

@@ -27,19 +27,6 @@ describe('Component: TicketPlayerHistory', () => {
     vi.mocked(useReducedMotion).mockReturnValue(false);
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketShowPageProps>(<TicketPlayerHistory />, {
-      pageProps: {
-        hasReporterHistoryAccess: false,
-        ticket: createTicketListEntry(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the viewer cannot see the reporter activity, renders nothing', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketPlayerHistory />, {

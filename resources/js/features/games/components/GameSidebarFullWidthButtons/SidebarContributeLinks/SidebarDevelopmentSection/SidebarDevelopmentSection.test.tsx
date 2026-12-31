@@ -45,25 +45,6 @@ describe('Component: SidebarDevelopmentSection', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame({ gameAchievementSets: [] });
-    const backingGame = game;
-    const pageProps = {
-      backingGame,
-      game,
-      achievementSetClaims: [],
-      can: {},
-      isOnWantToDevList: false,
-      ziggy: createZiggyProps(),
-    };
-
-    const { container } = render(<SidebarDevelopmentSection />, { pageProps });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game is not on the want to develop list, sets aria-pressed to false', () => {
     // ARRANGE
     const game = createGame({ gameAchievementSets: [] });

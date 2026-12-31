@@ -34,24 +34,6 @@ const DataTableColumnHeaderTestHarness: FC<DataTableColumnHeaderTestHarnessProps
 };
 
 describe('Component: DataTableColumnHeader', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const column = {
-      columnDef: {
-        accessorKey: 'title',
-        meta: { t_label: i18n.t('Title'), align: 'left' },
-      },
-      getCanSort: () => false,
-      getIsSorted: () => false,
-      getCanHide: () => false,
-    } as Column<any, any>;
-
-    const { container } = render(<DataTableColumnHeaderTestHarness column={column} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the column cannot be sorted, is not clickable', () => {
     // ARRANGE
     const column = {

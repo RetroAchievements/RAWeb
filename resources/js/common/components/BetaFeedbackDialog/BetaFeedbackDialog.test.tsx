@@ -10,18 +10,6 @@ describe('Component: BetaFeedbackDialog', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BetaFeedbackDialog betaName="test-beta">
-        <button>Open Feedback</button>
-      </BetaFeedbackDialog>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders the trigger children', () => {
     // ARRANGE
     render(

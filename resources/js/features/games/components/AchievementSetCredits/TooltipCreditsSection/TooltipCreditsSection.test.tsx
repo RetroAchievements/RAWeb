@@ -4,18 +4,6 @@ import type { TranslatedString } from '@/types/i18next';
 import { TooltipCreditsSection } from './TooltipCreditsSection';
 
 describe('Component: TooltipCreditsSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <TooltipCreditsSection headingLabel={'Test Heading' as TranslatedString}>
-        <div>Test content</div>
-      </TooltipCreditsSection>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a heading label, displays it with bold styling', () => {
     // ARRANGE
     render(

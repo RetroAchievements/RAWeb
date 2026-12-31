@@ -12,22 +12,6 @@ describe('Component: SubsetConfigurationForm', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SubsetConfigurationForm configurableSets={[]} onSubmitSuccess={vi.fn()} />,
-      {
-        pageProps: {
-          auth: { user: createAuthenticatedUser() },
-          userGameAchievementSetPreferences: {},
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given configurable sets are provided, renders a switch for each set', () => {
     // ARRANGE
     const sets = [

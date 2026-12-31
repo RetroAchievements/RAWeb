@@ -25,21 +25,6 @@ window.HTMLElement.prototype.scrollIntoView = vi.fn();
 window.plausible = vi.fn();
 
 describe('Component: RequestedGamesMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.GameListPageProps>(<RequestedGamesMainRoot />, {
-      pageProps: {
-        filterableSystemOptions: [],
-        paginatedGameListEntries: createPaginatedData([]),
-        can: { develop: false },
-        ziggy: createZiggyProps({ device: 'desktop' }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no target user, displays the "Most Requested Sets" heading', () => {
     // ARRANGE
     render<App.Platform.Data.GameListPageProps>(<RequestedGamesMainRoot />, {

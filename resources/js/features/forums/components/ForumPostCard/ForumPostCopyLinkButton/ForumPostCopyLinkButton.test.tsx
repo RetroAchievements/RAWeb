@@ -7,17 +7,6 @@ import { createForumTopic, createForumTopicComment } from '@/test/factories';
 import { ForumPostCopyLinkButton } from './ForumPostCopyLinkButton';
 
 describe('Component: ForumPostCopyLinkButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const topic = createForumTopic();
-    const comment = createForumTopicComment();
-
-    const { container } = render(<ForumPostCopyLinkButton comment={comment} topic={topic} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user clicks the button, copies the link to clipboard and shows a success toast', async () => {
     // ARRANGE
     const copyToClipboardSpy = vi.fn();

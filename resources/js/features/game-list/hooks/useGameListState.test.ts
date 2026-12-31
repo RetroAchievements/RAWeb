@@ -6,18 +6,6 @@ import { createPaginatedData, createZiggyProps } from '@/test/factories';
 import { useGameListState } from './useGameListState';
 
 describe('Hook: useGameListState', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useGameListState(createPaginatedData([]), {}), {
-      pageProps: {
-        ziggy: createZiggyProps(),
-      },
-    });
-
-    // ASSERT
-    expect(result).toBeDefined();
-  });
-
   it('given paginatedGames, correctly sets the initial pagination state', () => {
     // ARRANGE
     const paginatedGames = createPaginatedData([], { currentPage: 1, perPage: 25 });

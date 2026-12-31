@@ -6,19 +6,6 @@ import { render, screen, waitFor } from '@/test';
 import { UnsubscribeShowMainRoot } from './UnsubscribeShowMainRoot';
 
 describe('Component: UnsubscribeShowMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<UnsubscribeShowMainRoot />, {
-      pageProps: {
-        success: true,
-        undoToken: null,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given success is true and undoSuccess is false, displays the UnsubscribeSuccessCard', () => {
     // ARRANGE
     render(<UnsubscribeShowMainRoot />, {

@@ -32,19 +32,6 @@ const createMockRow = (gameListEntry: App.Platform.Data.GameListEntry) => ({
 });
 
 describe('Component: GameRow', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const system = createSystem({ name: 'NES/Famicom', nameShort: 'NES' });
-    const game = createGame({ system, title: 'Super Mario Bros.' });
-    const gameListEntry = createGameListEntry({ game });
-    const mockRow = createMockRow(gameListEntry);
-
-    const { container } = render(<GameRow row={mockRow as any} shouldShowGroups={false} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given shouldShowGroups is true, renders with transparent background styles', () => {
     // ARRANGE
     const system = createSystem({ name: 'NES/Famicom', nameShort: 'NES' });

@@ -4,19 +4,6 @@ import { createAchievement, createAchievementSetGroup } from '@/test/factories';
 import { useAchievementGrouping } from './useAchievementGrouping';
 
 describe('Hook: useAchievementGrouping', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() =>
-      useAchievementGrouping({
-        allAchievements: [],
-        ssrLimitedAchievements: [],
-      }),
-    );
-
-    // ASSERT
-    expect(result.current).toBeTruthy();
-  });
-
   it('given no achievement groups are provided, returns the correct values', () => {
     // ARRANGE
     const achievements = [createAchievement(), createAchievement()];

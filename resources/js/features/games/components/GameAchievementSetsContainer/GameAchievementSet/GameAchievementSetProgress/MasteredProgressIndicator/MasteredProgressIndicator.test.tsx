@@ -17,29 +17,6 @@ import {
 import { MasteredProgressIndicator } from './MasteredProgressIndicator';
 
 describe('Component: MasteredProgressIndicator', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <MasteredProgressIndicator
-        achievements={[]}
-        gameAchievementSet={createGameAchievementSet()}
-      />,
-      {
-        pageProps: {
-          auth: { user: createAuthenticatedUser() },
-          backingGame: createGame({ id: 1 }),
-          game: createGame({ id: 1 }),
-          playerAchievementSets: {},
-          playerGameProgressionAwards: {},
-          ziggy: createZiggyProps(),
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is not authenticated, renders nothing', () => {
     // ARRANGE
     render(

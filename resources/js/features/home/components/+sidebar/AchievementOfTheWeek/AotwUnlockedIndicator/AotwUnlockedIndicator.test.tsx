@@ -1,23 +1,8 @@
 import { render, screen } from '@/test';
-import { createAchievementOfTheWeekProps } from '@/test/factories';
 
 import { AotwUnlockedIndicator } from './AotwUnlockedIndicator';
 
 describe('Component: AotwUnlockedIndicator', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AotwUnlockedIndicator />, {
-      pageProps: {
-        achievementOfTheWeek: createAchievementOfTheWeekProps({
-          doesUserHaveUnlock: false,
-        }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is no achievement of the week progress data, renders nothing', () => {
     // ARRANGE
     render(<AotwUnlockedIndicator />, {

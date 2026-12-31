@@ -4,24 +4,6 @@ import { createAchievement } from '@/test/factories';
 import { ProgressBarMetaText } from './ProgressBarMetaText';
 
 describe('Component: ProgressBarMetaText', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ProgressBarMetaText
-        achievement={createAchievement({
-          unlocksTotal: 100,
-          unlocksHardcore: 50,
-          unlockPercentage: '0.5',
-        })}
-        playersTotal={200}
-        variant="event"
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given achievement data, displays the unlock stats correctly', () => {
     // ARRANGE
     render(

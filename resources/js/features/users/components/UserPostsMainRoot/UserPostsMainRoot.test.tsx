@@ -4,19 +4,6 @@ import { createPaginatedData, createRecentActiveForumTopic, createUser } from '@
 import { UserPostsMainRoot } from './UserPostsMainRoot';
 
 describe('Component: UserPostsMainRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Community.Data.UserRecentPostsPageProps>(
-      <UserPostsMainRoot />,
-      {
-        pageProps: { targetUser: createUser(), paginatedTopics: createPaginatedData([]) },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays breadcrumbs', () => {
     // ARRANGE
     const user = createUser({ displayName: 'Scott' });

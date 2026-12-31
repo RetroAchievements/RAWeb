@@ -6,14 +6,6 @@ import { createGameScreenshot } from '@/test/factories';
 import { PendingSubmissionsList } from './PendingSubmissionsList';
 
 describe('Component: PendingSubmissionsList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PendingSubmissionsList submissions={[]} onCancel={vi.fn()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no submissions, shows an empty state message', () => {
     // ARRANGE
     render(<PendingSubmissionsList submissions={[]} onCancel={vi.fn()} />);

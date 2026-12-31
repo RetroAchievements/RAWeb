@@ -4,16 +4,6 @@ import { createGame, createGameSet } from '@/test/factories';
 import { SharedHubReason } from './SharedHubReason';
 
 describe('Component: SharedHubReason', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SharedHubReason relatedGame={createGame()} relatedGameSet={createGameSet()} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays a link to the hub', () => {
     // ARRANGE
     const game = createGame({ title: 'Sonic the Hedgehog' });

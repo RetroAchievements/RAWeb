@@ -25,19 +25,6 @@ vi.mock('./DesignCreditsDisplay', () => ({
 }));
 
 describe('Component: AchievementSetCredits', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AchievementSetCredits />, {
-      pageProps: {
-        achievementSetClaims: [],
-        aggregateCredits: createAggregateAchievementSetCredits(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no credits and no claims, displays nothing', () => {
     // ARRANGE
     render(<AchievementSetCredits />, {

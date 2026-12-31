@@ -9,23 +9,6 @@ import { createAchievement, createComment } from '@/test/factories';
 import { AchievementCommentList } from './AchievementCommentList';
 
 describe('Component: AchievementCommentList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement();
-    const { container } = render(<AchievementCommentList />, {
-      pageProps: {
-        achievement,
-        can: { createAchievementComments: false },
-        isSubscribedToComments: false,
-        numComments: 5,
-        recentVisibleComments: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the achievement has comments, displays those comments', () => {
     // ARRANGE
     const comments = [

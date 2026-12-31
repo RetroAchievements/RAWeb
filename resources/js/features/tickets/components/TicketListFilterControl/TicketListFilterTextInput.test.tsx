@@ -5,16 +5,6 @@ import { render, screen, waitFor } from '@/test';
 import { TicketListFilterTextInput } from './TicketListFilterTextInput';
 
 describe('Component: TicketListFilterTextInput', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <TicketListFilterTextInput initialValue="" label="Core" onSubmit={vi.fn()} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('autofocuses on mount', () => {
     // ARRANGE
     render(<TicketListFilterTextInput initialValue="" label="Core" onSubmit={vi.fn()} />);

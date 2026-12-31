@@ -6,14 +6,6 @@ import { createPageBanner } from '@/test/factories';
 import { SEOPreloadBanner } from './SEOPreloadBanner';
 
 describe('Component: SEOPreloadBanner', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SEOPreloadBanner banner={createPageBanner()} device="desktop" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the banner is null, preloads nothing', () => {
     // ARRANGE
     const { container } = render(<SEOPreloadBanner banner={null} device="desktop" />);

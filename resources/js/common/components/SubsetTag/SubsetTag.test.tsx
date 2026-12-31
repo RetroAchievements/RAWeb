@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { SubsetTag } from './SubsetTag';
 
 describe('Component: SubsetTag', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SubsetTag />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no type is provided, displays "Subset"', () => {
     // ARRANGE
     render(<SubsetTag />);

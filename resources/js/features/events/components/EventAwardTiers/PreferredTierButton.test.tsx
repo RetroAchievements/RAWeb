@@ -8,29 +8,6 @@ import { createEventAward, createGame, createRaEvent } from '@/test/factories';
 import { PreferredTierButton } from './PreferredTierButton';
 
 describe('Component: PreferredTierButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const event = createRaEvent({
-      legacyGame: createGame(),
-      eventAwards: [
-        createEventAward({ tierIndex: 1, earnedAt: '2024-01-01' }),
-        createEventAward({ tierIndex: 2, earnedAt: '2024-01-02' }),
-      ],
-    });
-
-    const { container } = render(<PreferredTierButton />, {
-      pageProps: {
-        auth: { user: createAuthenticatedUser() },
-        event,
-        preferredEventAwardTier: null,
-        earnedEventAwardTier: 2,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is not authenticated, does not render the button', () => {
     // ARRANGE
     const event = createRaEvent({

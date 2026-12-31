@@ -5,14 +5,6 @@ import { render, screen, waitFor } from '@/test';
 import { AchievementTypeIndicator } from './AchievementTypeIndicator';
 
 describe('Component: AchievementTypeIndicator', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AchievementTypeIndicator type="missable" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the type is missable, renders the missable icon with correct label', () => {
     // ARRANGE
     render(<AchievementTypeIndicator type="missable" />);

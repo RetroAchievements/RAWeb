@@ -4,18 +4,6 @@ import { createGameSet } from '@/test/factories';
 import { HubHeading } from './HubHeading';
 
 describe('Component: HubHeading', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const hub = createGameSet({ type: 'hub', badgeUrl: 'https://example.com/badge.png' });
-
-    const { container } = render<App.Platform.Data.HubPageProps>(<HubHeading />, {
-      pageProps: { hub, can: {} },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a hub with a badge URL, displays the badge image', () => {
     // ARRANGE
     const hub = createGameSet({ type: 'hub', badgeUrl: 'https://example.com/badge.png' });

@@ -4,19 +4,6 @@ import { createEmulator } from '@/test/factories';
 import { MetadataLinks } from './MetadataLinks';
 
 describe('Component: MetadataLinks', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const emulator = createEmulator({
-      websiteUrl: 'https://example.com',
-      documentationUrl: 'https://docs.example.com',
-      sourceUrl: 'https://github.com/example/example',
-    });
-    const { container } = render(<MetadataLinks emulator={emulator} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the emulator has no URLs, renders nothing', () => {
     // ARRANGE
     const emulator = createEmulator({

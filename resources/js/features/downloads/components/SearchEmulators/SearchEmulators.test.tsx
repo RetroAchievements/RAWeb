@@ -6,14 +6,6 @@ import { searchQueryAtom } from '../../state/downloads.atoms';
 import { SearchEmulators } from './SearchEmulators';
 
 describe('Component: SearchEmulators', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SearchEmulators />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user enters text in the search input, updates the search query atom', async () => {
     // ARRANGE
     render(<SearchEmulators />);

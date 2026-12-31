@@ -5,14 +5,6 @@ import { render, screen } from '@/test';
 import { UnsubscribeUndoSuccessCard } from './UnsubscribeUndoSuccessCard';
 
 describe('Component: UnsubscribeUndoSuccessCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<UnsubscribeUndoSuccessCard />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the subscription restored message', () => {
     // ARRANGE
     render(<UnsubscribeUndoSuccessCard />);

@@ -11,14 +11,6 @@ import {
 import { GameActivity } from './GameActivity';
 
 describe('Component: GameActivity', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameActivity />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('returns null when both trending and popular games are empty', () => {
     // ARRANGE
     render<App.Http.Data.HomePageProps>(<GameActivity />, {

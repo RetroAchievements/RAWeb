@@ -5,14 +5,6 @@ import { createGame, createSystem } from '@/test/factories';
 import { AchievementGameTitle } from './AchievementGameTitle';
 
 describe('Component: AchievementGameTitle', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AchievementGameTitle game={createGame()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the game title and system short name', () => {
     // ARRANGE
     const system = createSystem({ nameShort: 'N64' });

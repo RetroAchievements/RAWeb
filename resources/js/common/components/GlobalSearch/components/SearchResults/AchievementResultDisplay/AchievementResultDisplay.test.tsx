@@ -4,16 +4,6 @@ import { createAchievement, createSystem } from '@/test/factories';
 import { AchievementResultDisplay } from './AchievementResultDisplay';
 
 describe('Component: AchievementResultDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement();
-
-    const { container } = render(<AchievementResultDisplay achievement={achievement} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the achievement badge with correct attributes', () => {
     // ARRANGE
     const achievement = createAchievement({
