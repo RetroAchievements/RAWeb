@@ -6,6 +6,7 @@ namespace Tests\Feature\Platform;
 
 use App\Models\Achievement;
 use App\Models\Game;
+use App\Models\Ticket;
 use App\Platform\Enums\AchievementPoints;
 use App\Platform\Enums\AchievementType;
 use App\Platform\Events\AchievementCreated;
@@ -79,5 +80,21 @@ class AchievementTest extends TestCase
 
         $achievement->restore();
         Event::assertDispatched(AchievementRestored::class);
+    }
+
+    public function testItDeletesAndRestoresUnlockRequestsWithTheAchievement(): void
+    {
+        $achievement = Achievement::factory()->for(Game::factory())->create();
+        Ticket::factory()->forAchievement($achievement)->unlockRequest()->create();
+
+        $achievement->delete();
+        $this->assertEquals(0, $achievement->unlockRequests()->count());
+
+        $achievement->restore();
+        $this->assertEquals(1, $achievement->unlockRequests()->count());
+
+        Event::fake([AchievementDeleted::class]);
+        $achievement->forceDelete();
+        $this->assertEquals(0, $achievement->unlockRequests()->withTrashed()->count());
     }
 }

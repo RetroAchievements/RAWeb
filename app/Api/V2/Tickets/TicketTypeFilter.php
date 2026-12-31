@@ -20,7 +20,9 @@ final class TicketTypeFilter extends AbstractTicketEnumFilter
 
     protected function resolveValue(string $value): ?string
     {
-        return TicketType::tryFrom($value)?->value;
+        $type = TicketType::tryFrom($value);
+
+        return $type?->isLogic() ? $type->value : null;
     }
 
     protected function errorLabel(): string

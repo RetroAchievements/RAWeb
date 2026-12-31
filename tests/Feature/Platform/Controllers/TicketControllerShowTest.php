@@ -6,6 +6,7 @@ use App\Community\Enums\CommentableType;
 use App\Community\Enums\TicketResolution;
 use App\Community\Enums\TicketSignalVerdict;
 use App\Community\Enums\TicketState;
+use App\Community\Enums\TicketType;
 use App\Models\Achievement;
 use App\Models\AchievementMaintainer;
 use App\Models\Attachment;
@@ -1529,6 +1530,57 @@ describe('Attachment Props', function () {
         $response->assertInertia(fn (Assert $page) => $page
             ->where('can.createTicketAttachments', false)
         );
+    });
+});
+
+describe('Unlock Request Props', function () {
+    it('given the reporter viewing their unlock request, includes the request in props', function () {
+        // ARRANGE
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $reporter = User::factory()->create();
+        $unlockRequest = Ticket::factory()->forAchievement($achievement)->unlockRequest()->create([
+            'reporter_id' => $reporter->id,
+            'body' => 'My proof.',
+            'hardcore' => true,
+        ]);
+
+        actingAs($reporter);
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $unlockRequest]));
+
+        // ASSERT
+        $response->assertOk();
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('ticket.id', $unlockRequest->id)
+            ->where('ticket.type', TicketType::ManualUnlock->value)
+            ->where('ticket.hardcore', true)
+            ->where('reportBody', 'My proof.')
+            ->where('isViewerReporter', true)
+        );
+    });
+
+    it('given a developer who did not make the unlock request, responds with 403', function () {
+        // ARRANGE
+        seed(RolesTableSeeder::class);
+
+        $game = createTicketShowPageGame();
+        $achievement = Achievement::factory()->promoted()->create(['game_id' => $game->id]);
+        $unlockRequest = Ticket::factory()->forAchievement($achievement)->unlockRequest()->create([
+            'reporter_id' => User::factory()->create()->id,
+        ]);
+
+        $developer = User::factory()->create();
+        $developer->assignRole(Role::DEVELOPER);
+
+        actingAs($developer);
+
+        // ACT
+        $response = get(route('ticket.show', ['ticket' => $unlockRequest]));
+
+        // ASSERT
+        $response->assertForbidden();
     });
 });
 

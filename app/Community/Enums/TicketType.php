@@ -16,15 +16,41 @@ enum TicketType: string
     case DidNotStart = 'did_not_start';
     case DidNotSubmit = 'did_not_submit';
     case DidNotTrigger = 'did_not_trigger';
+    case ManualUnlock = 'manual_unlock';
     case SubmittedWrongValue = 'submitted_wrong_value';
     case TriggeredAtWrongTime = 'triggered_at_wrong_time';
 
     public function appliesTo(TicketableType $type): bool
     {
         return match ($this) {
-            self::TriggeredAtWrongTime, self::DidNotTrigger => $type === TicketableType::Achievement,
+            self::TriggeredAtWrongTime, self::DidNotTrigger, self::ManualUnlock => $type === TicketableType::Achievement,
             self::DidNotStart, self::DidNotCancel, self::DidNotSubmit, self::SubmittedWrongValue => $type === TicketableType::Leaderboard,
         };
+    }
+
+    /**
+     * Logic tickets report a problem with how an achievement or leaderboard works.
+     */
+    public function isLogic(): bool
+    {
+        return match ($this) {
+            self::DidNotCancel,
+            self::DidNotStart,
+            self::DidNotSubmit,
+            self::DidNotTrigger,
+            self::SubmittedWrongValue,
+            self::TriggeredAtWrongTime => true,
+
+            self::ManualUnlock => false,
+        };
+    }
+
+    /**
+     * @return array<int, self>
+     */
+    public static function logicTypes(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $type) => $type->isLogic()));
     }
 
     public function label(): string
@@ -34,6 +60,7 @@ enum TicketType: string
             self::DidNotStart => 'Did not start',
             self::DidNotSubmit => 'Did not submit',
             self::DidNotTrigger => 'Did not trigger',
+            self::ManualUnlock => 'Manual unlock request',
             self::SubmittedWrongValue => 'Submitted wrong value',
             self::TriggeredAtWrongTime => 'Triggered at the wrong time',
         };
@@ -53,6 +80,7 @@ enum TicketType: string
             self::DidNotStart,
             self::DidNotCancel,
             self::DidNotSubmit,
+            self::ManualUnlock,
             self::SubmittedWrongValue => throw new LogicException("TicketType {$this->value} has no legacy integer mapping."),
         };
     }

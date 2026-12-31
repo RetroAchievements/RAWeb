@@ -10,6 +10,7 @@ export function useTicketTypeLabels(): Record<App.Community.Enums.TicketType, Tr
     did_not_start: t('Did not start'),
     did_not_submit: t('Did not submit'),
     did_not_trigger: t('Did not trigger'),
+    manual_unlock: t('Manual unlock request'),
     submitted_wrong_value: t('Submitted wrong value'),
     triggered_at_wrong_time: t('Triggered at the wrong time'),
   };

@@ -14,6 +14,30 @@ import {
 import { TicketPropertiesPanel } from './TicketPropertiesPanel';
 
 describe('Component: TicketPropertiesPanel', () => {
+  it('given an unlock request, hides the emulator and hash rows', () => {
+    // ARRANGE
+    render<App.Platform.Data.TicketShowPageProps>(<TicketPropertiesPanel />, {
+      pageProps: {
+        achievement: createAchievement(),
+        can: {},
+        leaderboard: null,
+        ticket: createTicketListEntry({
+          type: 'manual_unlock',
+          hardcore: true,
+          emulator: undefined,
+          emulatorCore: undefined,
+          emulatorVersion: undefined,
+          gameHash: undefined,
+        }),
+      },
+    });
+
+    // ASSERT
+    expect(screen.getByRole('rowheader', { name: 'Mode' })).toBeVisible();
+    expect(screen.queryByRole('rowheader', { name: 'Emulator' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('rowheader', { name: 'Hash' })).not.toBeInTheDocument();
+  });
+
   it('given an achievement without a maintainer, the author is shown as the developer', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketPropertiesPanel />, {

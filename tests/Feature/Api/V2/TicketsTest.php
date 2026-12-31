@@ -259,6 +259,21 @@ class TicketsTest extends TestCase
         $this->assertEquals((string) $didNotTrigger->id, $response->json('data.0.id'));
     }
 
+    public function testItRejectsManualUnlockTypeFilter(): void
+    {
+        // Arrange
+        User::factory()->create(['web_api_key' => 'test-key']);
+
+        // Act
+        $response = $this->jsonApi('v2')
+            ->expects('tickets')
+            ->withHeader('X-API-Key', 'test-key')
+            ->get('/api/v2/tickets?filter[type]=manual_unlock');
+
+        // Assert
+        $response->assertStatus(400);
+    }
+
     public function testItFiltersByTicketableType(): void
     {
         // Arrange

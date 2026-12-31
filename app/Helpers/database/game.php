@@ -1,5 +1,6 @@
 <?php
 
+use App\Community\Enums\TicketType;
 use App\Models\Achievement;
 use App\Models\Game;
 use App\Models\Leaderboard;
@@ -52,6 +53,7 @@ function getGamesListByDev(
     $gameIds = [];
     $gameList = '';
     $bindings = [];
+    $logicTypeList = "'" . implode("','", array_column(TicketType::logicTypes(), 'value')) . "'";
 
     if ($sortBy < 10) {
         $titleSort = ifStatement("gd.title LIKE '~%'", 1, 0) . ", gd.title";
@@ -121,7 +123,7 @@ function getGamesListByDev(
                   FROM games gd
                   INNER JOIN systems s ON s.id = gd.system_id $listJoin
                   LEFT JOIN achievements ach ON ach.game_id=gd.id
-                  LEFT JOIN tickets tick ON tick.ticketable_id=ach.id AND tick.ticketable_type='achievement' AND tick.state IN ('open','request')
+                  LEFT JOIN tickets tick ON tick.ticketable_id=ach.id AND tick.type IN ($logicTypeList) AND tick.ticketable_type='achievement' AND tick.state IN ('open','request')
                   WHERE 1=1 $whereClause
                   GROUP BY gd.id $orderBy";
     } elseif ($sortBy === 6 || $sortBy === 16) { // DateModified
@@ -308,6 +310,7 @@ function getGamesListByDev(
             $openTicketRows = DB::table('tickets as tick')
                 ->join('achievements as ach', 'ach.id', '=', 'tick.ticketable_id')
                 ->whereIn('ach.game_id', $gameIds)
+                ->whereIn('tick.type', TicketType::logicTypes())
                 ->where('tick.ticketable_type', 'achievement')
                 ->whereIn('tick.state', ['open', 'request'])
                 ->selectRaw('ach.game_id AS GameID, COUNT(*) AS OpenTickets')
@@ -322,6 +325,7 @@ function getGamesListByDev(
                 ->join('achievements as ach', 'ach.id', '=', 'tick.ticketable_id')
                 ->leftJoin('users as ua', 'ach.user_id', '=', 'ua.id')
                 ->whereIn('ach.game_id', $gameIds)
+                ->whereIn('tick.type', TicketType::logicTypes())
                 ->where('tick.ticketable_type', 'achievement')
                 ->whereIn('tick.state', ['open', 'request'])
                 ->selectRaw('ach.game_id AS GameID, ua.username as Author, COUNT(*) AS OpenTickets')

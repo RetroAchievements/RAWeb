@@ -50,6 +50,13 @@ class TicketFactory extends Factory
         ]);
     }
 
+    public function unlockRequest(): static
+    {
+        return $this->state(fn () => [
+            'type' => TicketType::ManualUnlock,
+        ]);
+    }
+
     public function open(): static
     {
         return $this->state(fn () => ['state' => TicketState::Open]);
