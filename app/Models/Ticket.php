@@ -78,6 +78,13 @@ class Ticket extends BaseModel
         'resolved_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        // Exclude non-logic tickets from ticket lists, counts, and the API by default.
+        // Raw queries on the tickets table bypass this scope and must filter by type.
+        static::addGlobalScope('logic', fn (Builder $query) => $query->whereIn($query->qualifyColumn('type'), TicketType::logicTypes()));
+    }
+
     protected static function newFactory(): TicketFactory
     {
         return TicketFactory::new();
@@ -286,6 +293,15 @@ class Ticket extends BaseModel
     }
 
     // == scopes
+
+    /**
+     * @param Builder<Ticket> $query
+     * @return Builder<Ticket>
+     */
+    public function scopeAnyType(Builder $query): Builder
+    {
+        return $query->withoutGlobalScope('logic');
+    }
 
     /**
      * @param Builder<Ticket> $query

@@ -8,6 +8,7 @@ use App\Community\Concerns\HasAchievementCommunityFeatures;
 use App\Community\Contracts\HasComments;
 use App\Community\Enums\CommentableType;
 use App\Community\Enums\TicketState;
+use App\Community\Enums\TicketType;
 use App\Platform\Contracts\HasPermalink;
 use App\Platform\Contracts\HasVersionedTrigger;
 use App\Platform\Contracts\Ticketable;
@@ -209,10 +210,10 @@ class Achievement extends BaseModel implements HasPermalink, HasVersionedTrigger
 
             // If we're force deleting the achievement, force delete the tickets.
             if ($achievement->isForceDeleting()) {
-                $achievement->tickets()->forceDelete();
+                $achievement->tickets()->anyType()->forceDelete();
             } else {
                 // Otherwise, soft delete the tickets.
-                $achievement->tickets()->delete();
+                $achievement->tickets()->anyType()->delete();
             }
 
             app(UserTicketCountService::class)->clearForUserIds($affectedUserIds);
@@ -222,7 +223,7 @@ class Achievement extends BaseModel implements HasPermalink, HasVersionedTrigger
         static::restoring(function (Achievement $achievement) {
             $affectedUserIds = self::affectedTicketUserIdsForCacheInvalidation($achievement, onlyTrashed: true);
 
-            $achievement->tickets()->restore();
+            $achievement->tickets()->anyType()->restore();
 
             app(UserTicketCountService::class)->clearForUserIds($affectedUserIds);
         });
@@ -711,7 +712,15 @@ class Achievement extends BaseModel implements HasPermalink, HasVersionedTrigger
     public function tickets()
     {
         return $this->hasMany(Ticket::class, 'ticketable_id')
-            ->where('ticketable_type', TicketableType::Achievement);
+            ->withAttributes('ticketable_type', TicketableType::Achievement->value);
+    }
+
+    /**
+     * @return HasMany<Ticket, $this>
+     */
+    public function unlockRequests(): HasMany
+    {
+        return $this->tickets()->anyType()->withAttributes('type', TicketType::ManualUnlock);
     }
 
     /**

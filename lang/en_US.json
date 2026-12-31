@@ -1937,5 +1937,6 @@
     "What did you do to meet this requirement?": "What did you do to meet this requirement?",
     "What were you doing when it unlocked?": "What were you doing when it unlocked?",
     "Say what you did, where you were in the game, and what you saw.": "Say what you did, where you were in the game, and what you saw.",
-    "Optional. This helps a developer debug the issue faster.": "Optional. This helps a developer debug the issue faster."
+    "Optional. This helps a developer debug the issue faster.": "Optional. This helps a developer debug the issue faster.",
+    "Manual unlock request": "Manual unlock request"
 }
