@@ -6,6 +6,10 @@
   vertical-align: middle;
 }
 
+.icon-dot-gap {
+  mask-image: radial-gradient(circle at 17px 1.3px, transparent 5.25px, #000 5.75px);
+}
+
 .icon-xs {
   width: 16px;
   height: 16px;

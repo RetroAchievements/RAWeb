@@ -44,18 +44,14 @@ class TicketNotificationsIcon extends Component
 
             // Open ticket notifications
             $openTicketsData = $userTicketCountService->countOpenForAssignee($user);
-            if ($openTicketsData[TicketState::Open->value]) {
+            $openCount = $openTicketsData[TicketState::Open->value];
+            $claimedCount = $openCount ? $userTicketCountService->countClaimedForAssignee($user) : 0;
+            $ownCount = max(0, $openCount - $claimedCount);
+            if ($ownCount) {
                 $notifications->push([
                     'link' => route('tickets.mine'),
-                    'title' => $openTicketsData[TicketState::Open->value] . ' ' . __res('ticket', (int) $openTicketsData[TicketState::Open->value]) . ' for you to resolve',
+                    'title' => $ownCount . ' ' . mb_strtolower(__res('ticket', $ownCount)) . ' for you to resolve',
                     'class' => 'text-danger',
-                ]);
-            }
-            if ($openTicketsData[TicketState::Request->value]) {
-                $notifications->push([
-                    'link' => route('tickets.mine'),
-                    'title' => $openTicketsData[TicketState::Request->value] . ' ' . __res('ticket', (int) $openTicketsData[TicketState::Request->value]) . ' pending feedback',
-                    'read' => true,
                 ]);
             }
 
@@ -63,7 +59,23 @@ class TicketNotificationsIcon extends Component
             if ($ticketFeedback) {
                 $notifications->push([
                     'link' => route('tickets.mine'),
-                    'title' => $ticketFeedback . ' ' . __res('ticket', $ticketFeedback) . ' awaiting your feedback',
+                    'title' => $ticketFeedback . ' ' . mb_strtolower(__res('ticket', $ticketFeedback)) . ' awaiting your feedback',
+                    'class' => 'text-danger',
+                ]);
+            }
+
+            if ($claimedCount) {
+                $notifications->push([
+                    'link' => route('tickets.mine'),
+                    'title' => $claimedCount . ' ' . mb_strtolower(__res('ticket', $claimedCount)) . ' you claimed',
+                ]);
+            }
+
+            if ($openTicketsData[TicketState::Request->value]) {
+                $notifications->push([
+                    'link' => route('tickets.mine'),
+                    'title' => $openTicketsData[TicketState::Request->value] . ' ' . mb_strtolower(__res('ticket', (int) $openTicketsData[TicketState::Request->value])) . ' pending feedback',
+                    'read' => true,
                 ]);
             }
 

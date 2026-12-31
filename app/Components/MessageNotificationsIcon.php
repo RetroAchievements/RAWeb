@@ -60,7 +60,7 @@ class MessageNotificationsIcon extends Component
                 if ($ticketFeedback) {
                     $notifications->push([
                         'link' => route('tickets.mine'),
-                        'title' => $ticketFeedback . ' ' . __res('ticket', $ticketFeedback) . ' awaiting your feedback',
+                        'title' => $ticketFeedback . ' ' . mb_strtolower(__res('ticket', $ticketFeedback)) . ' awaiting your feedback',
                     ]);
                 }
             }

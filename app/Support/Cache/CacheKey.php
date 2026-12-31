@@ -56,6 +56,11 @@ class CacheKey
         return self::buildNormalizedCacheKey("user", $userId, "open-tickets");
     }
 
+    public static function buildUserClaimedTicketsCacheKey(int $userId): string
+    {
+        return self::buildNormalizedCacheKey("user", $userId, "claimed-tickets");
+    }
+
     public static function buildUserExpiringClaimsCacheKey(string $username): string
     {
         return self::buildNormalizedUserCacheKey($username, "expiring-claims");
