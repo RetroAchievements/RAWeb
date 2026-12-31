@@ -709,7 +709,7 @@ class AchievementsTest extends JsonApiResourceTestCase
         $this->assertLessThan(0, strcmp($titles[0], $titles[1]));
     }
 
-    public function testItReturnsOrderColumnFromPivot(): void
+    public function testItReturnsOrderColumn(): void
     {
         // Arrange
         User::factory()->create(['web_api_key' => 'test-key']);

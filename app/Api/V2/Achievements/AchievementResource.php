@@ -6,7 +6,6 @@ namespace App\Api\V2\Achievements;
 
 use App\Api\V2\BaseJsonApiResource;
 use App\Models\Achievement;
-use App\Models\AchievementSetAchievement;
 use Illuminate\Http\Request;
 use LaravelJsonApi\Core\Document\Link;
 use LaravelJsonApi\Core\Document\Links;
@@ -37,7 +36,7 @@ class AchievementResource extends BaseJsonApiResource
 
             'state' => $this->resource->is_promoted ? 'promoted' : 'unpromoted',
 
-            'orderColumn' => $this->getOrderColumnFromPivot(),
+            'orderColumn' => $this->resource->order_column,
 
             'unlocksTotal' => $this->resource->unlocks_total,
             'unlocksHardcore' => $this->resource->unlocks_hardcore,
@@ -80,15 +79,5 @@ class AchievementResource extends BaseJsonApiResource
             $this->selfLink(),
             new Link('webUrl', route('achievement.show', ['achievement' => $this->resource->id])),
         );
-    }
-
-    /**
-     * Get the order column from the achievement_set_achievements pivot.
-     * Since an achievement only belongs to one set, we query the pivot table directly.
-     */
-    private function getOrderColumnFromPivot(): ?int
-    {
-        return AchievementSetAchievement::where('achievement_id', $this->resource->id)
-            ->value('order_column');
     }
 }
