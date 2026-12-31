@@ -520,6 +520,24 @@ class TriggerDiffServiceTest extends TestCase
         $this->assertEquals(0, $summary['modified']);
     }
 
+    public function testComputeDiffIgnoresHitTargetWhenConditionLosesItsRightSide(): void
+    {
+        // Arrange
+        $decoder = new TriggerDecoderService();
+
+        $oldGroups = $decoder->decode('0xX0b22ac!=0');
+        $newGroups = $decoder->decode('I:0xW088ba8');
+
+        // Act
+        $result = $this->service->computeDiff($oldGroups, $newGroups);
+
+        // Assert
+        $condition = $result[0]['Conditions'][0];
+        $this->assertEquals('modified', $condition['DiffStatus']);
+        $this->assertContains('Operator', $condition['ChangedFields']);
+        $this->assertNotContains('HitTarget', $condition['ChangedFields']);
+    }
+
     public function testComputeSummaryStillDetectsRealChangesToPaddedAddresses(): void
     {
         // Arrange
