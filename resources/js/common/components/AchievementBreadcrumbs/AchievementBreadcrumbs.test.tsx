@@ -12,16 +12,6 @@ import type { TranslatedString } from '@/types/i18next';
 import { AchievementBreadcrumbs } from './AchievementBreadcrumbs';
 
 describe('Component: AchievementBreadcrumbs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <AchievementBreadcrumbs t_currentPageLabel={i18n.t('Comments')} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('has a link to the All Games list', () => {
     // ARRANGE
     render(<AchievementBreadcrumbs t_currentPageLabel={i18n.t('Comments')} />);

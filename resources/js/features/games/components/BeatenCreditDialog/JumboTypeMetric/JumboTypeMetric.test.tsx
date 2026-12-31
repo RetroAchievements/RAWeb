@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { JumboTypeMetric } from './JumboTypeMetric';
 
 describe('Component: JumboTypeMetric', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<JumboTypeMetric current={5} total={10} type="progression" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the type is progression, displays the progression label', () => {
     // ARRANGE
     render(<JumboTypeMetric current={5} total={10} type="progression" />);

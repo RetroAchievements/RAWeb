@@ -5,14 +5,6 @@ import { render, screen, waitFor } from '@/test';
 import { WeightedPointsContainer } from './WeightedPointsContainer';
 
 describe('Component: WeightedPointsContainer', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<WeightedPointsContainer>100</WeightedPointsContainer>);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders children', () => {
     // ARRANGE
     render(<WeightedPointsContainer>100</WeightedPointsContainer>);

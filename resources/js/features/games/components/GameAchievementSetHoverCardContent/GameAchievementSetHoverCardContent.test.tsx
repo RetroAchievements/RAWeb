@@ -5,20 +5,6 @@ import { createAchievementSet, createGameAchievementSet } from '@/test/factories
 import { GameAchievementSetHoverCardContent } from './GameAchievementSetHoverCardContent';
 
 describe('Component: GameAchievementSetHoverCardContent', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const gameAchievementSet = createGameAchievementSet();
-
-    const { container } = render(
-      <BaseHoverCard open={true}>
-        <GameAchievementSetHoverCardContent gameAchievementSet={gameAchievementSet} />
-      </BaseHoverCard>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a game achievement set with a title, displays the title', () => {
     // ARRANGE
     const title = 'Super Mario World Achievements';

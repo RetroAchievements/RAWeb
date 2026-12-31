@@ -11,18 +11,6 @@ describe('Component: OfficialForumTopicButton', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame({ id: 1 });
-
-    const { container } = render(<PlayableOfficialForumTopicButton game={game} />, {
-      pageProps: { can: {} },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game has no forum topic, does not show a link', () => {
     // ARRANGE
     const game = createGame({ id: 1, forumTopicId: undefined });

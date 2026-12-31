@@ -6,14 +6,6 @@ import { createGameHash, createPlayerGameActivitySession } from '@/test/factorie
 import { HashLabel } from './HashLabel';
 
 describe('Component: HashLabel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<HashLabel session={createPlayerGameActivitySession()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the session has no game hash, shows the unknown hash message', () => {
     // ARRANGE
     render(<HashLabel session={createPlayerGameActivitySession({ gameHash: null })} />);

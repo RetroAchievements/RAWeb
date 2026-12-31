@@ -5,18 +5,6 @@ import { render, screen } from '@/test';
 import { UnsubscribeErrorCard } from './UnsubscribeErrorCard';
 
 describe('Component: UnsubscribeErrorCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<UnsubscribeErrorCard />, {
-      pageProps: {
-        error: null,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the unable to unsubscribe message', () => {
     // ARRANGE
     render(<UnsubscribeErrorCard />, {

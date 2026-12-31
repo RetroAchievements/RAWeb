@@ -1,22 +1,11 @@
 import userEvent from '@testing-library/user-event';
 
-import i18n from '@/i18n-client';
 import { render, screen, waitFor } from '@/test';
 import type { TranslatedString } from '@/types/i18next';
 
 import { ActivityStatCard } from './ActivityStatCard';
 
 describe('Component: ActivityStatCard', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ActivityStatCard t_label={i18n.t('1 session')}>Test content</ActivityStatCard>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a label is provided, shows it in the header', () => {
     // ARRANGE
     render(

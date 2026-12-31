@@ -8,18 +8,6 @@ import { createGame, createUserCredits } from '@/test/factories';
 import { AchievementAuthorsDisplay } from './AchievementAuthorsDisplay';
 
 describe('Component: AchievementAuthorsDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AchievementAuthorsDisplay authors={[]} />, {
-      pageProps: {
-        backingGame: createGame({ achievementsPublished: 100 }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given authors with >= 30%, shows them individually with labels', () => {
     // ARRANGE
     const authors = [

@@ -27,22 +27,6 @@ describe('Component: RandomGameButton', () => {
     });
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <RandomGameButton
-        columnFilters={[]}
-        variant="toolbar"
-        apiRouteName="api.game.random"
-        disabled={false}
-      />,
-      { pageProps: { ziggy: createZiggyProps({ device: 'desktop' }) } },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is on desktop, navigates them on click in a new tab', async () => {
     // ARRANGE
     vi.spyOn(axios, 'get').mockResolvedValue({ data: { gameId: 12345 } });

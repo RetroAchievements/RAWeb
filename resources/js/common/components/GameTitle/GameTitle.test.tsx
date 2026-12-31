@@ -5,14 +5,6 @@ import { render, screen } from '@/test';
 import { GameTitle } from './GameTitle';
 
 describe('Component: GameTitle', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameTitle title="Super Mario Bros." />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it("doesn't explode when given tags", () => {
     // ARRANGE
     render(<GameTitle title="~Hack~ Celeste SMC" />);

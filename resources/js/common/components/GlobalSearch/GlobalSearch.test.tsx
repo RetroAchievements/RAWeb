@@ -36,14 +36,6 @@ describe('Component: GlobalSearch', () => {
     vi.clearAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GlobalSearch isOpen={true} onOpenChange={vi.fn()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given isOpen is true, displays the dialog', () => {
     // ARRANGE
     render(<GlobalSearch isOpen={true} onOpenChange={vi.fn()} />);

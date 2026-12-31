@@ -6,21 +6,6 @@ import { createUserCredits } from '@/test/factories';
 import { DesignCreditsDisplay } from './DesignCreditsDisplay';
 
 describe('Component: DesignCreditsDisplay', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <DesignCreditsDisplay
-        designCredits={[]}
-        hashCompatibilityTestingCredits={[]}
-        testingCredits={[]}
-        writingCredits={[]}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given design credits exist, shows them in the tooltip', async () => {
     // ARRANGE
     const designCredits = [

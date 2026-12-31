@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { ManageButton } from './ManageButton';
 
 describe('Component: ManageButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ManageButton href="https://example.com" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an href, renders a link with that target URL', () => {
     // ARRANGE
     const testUrl = 'https://test.com';

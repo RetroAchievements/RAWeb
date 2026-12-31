@@ -3,18 +3,6 @@ import { render, screen } from '@/test';
 import { ResultItem } from './ResultItem';
 
 describe('Component: ResultItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ResultItem href="/test" isInertiaLink={true}>
-        children
-      </ResultItem>,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders children', () => {
     // ARRANGE
     render(

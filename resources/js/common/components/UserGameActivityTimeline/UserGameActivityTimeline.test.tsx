@@ -10,23 +10,6 @@ import {
 import { UserGameActivityTimeline } from './UserGameActivityTimeline';
 
 describe('Component: UserGameActivityTimeline', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <UserGameActivityTimeline
-        activity={{
-          sessions: [],
-          clientBreakdown: [],
-          summarizedActivity: createPlayerGameActivitySummary(),
-        }}
-        isOnlyShowingAchievementSessions={false}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no sessions, renders an empty timeline', () => {
     // ARRANGE
     render(

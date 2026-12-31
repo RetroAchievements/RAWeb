@@ -5,19 +5,6 @@ import { persistedGamesAtom } from '../../../state/shortcode.atoms';
 import { ShortcodeGame } from './ShortcodeGame';
 
 describe('Component: ShortcodeGame', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeGame gameId={1} />, {
-      jotaiAtoms: [
-        [persistedGamesAtom, []],
-        //
-      ],
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game ID is not found in persisted games, renders nothing', () => {
     // ARRANGE
     render(<ShortcodeGame gameId={999999} />, {

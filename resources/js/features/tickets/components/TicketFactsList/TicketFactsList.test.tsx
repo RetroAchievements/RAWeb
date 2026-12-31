@@ -6,20 +6,6 @@ import { createLeaderboardEntry, createTicketListEntry, createUser } from '@/tes
 import { TicketFactsList } from './TicketFactsList';
 
 describe('Component: TicketFactsList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketShowPageProps>(<TicketFactsList />, {
-      pageProps: {
-        can: {},
-        relatedTickets: [],
-        ticket: createTicketListEntry({ state: 'open', ticketableType: 'achievement' }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the game has no other open tickets, does not render the game tickets row', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketFactsList />, {

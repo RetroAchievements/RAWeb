@@ -5,14 +5,6 @@ import { render, screen } from '@/test';
 import { ScopeSelector } from './ScopeSelector';
 
 describe('Component: ScopeSelector', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ScopeSelector scope="all" onScopeChange={vi.fn()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders all scope buttons', () => {
     // ARRANGE
     render(<ScopeSelector scope="all" onScopeChange={vi.fn()} />);

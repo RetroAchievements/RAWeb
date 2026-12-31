@@ -4,18 +4,6 @@ import { createGameSet } from '@/test/factories';
 import { RelatedHubs } from './RelatedHubs';
 
 describe('Component: RelatedHubs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.HubPageProps>(<RelatedHubs />, {
-      pageProps: {
-        relatedHubs: [],
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given related hubs are present, displays them in a table', () => {
     // ARRANGE
     const hubs = [createGameSet(), createGameSet()];

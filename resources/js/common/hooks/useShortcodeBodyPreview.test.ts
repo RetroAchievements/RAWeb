@@ -14,14 +14,6 @@ import {
 import { useShortcodeBodyPreview } from './useShortcodeBodyPreview';
 
 describe('Hook: useShortcodeBodyPreview', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useShortcodeBodyPreview());
-
-    // ASSERT
-    expect(result.current).toBeTruthy();
-  });
-
   it('given content with no dynamic entities, makes an API call with body text', async () => {
     // ARRANGE
     const simpleContent = 'Hello world!';

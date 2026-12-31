@@ -5,14 +5,6 @@ import { createGame, createSystem } from '@/test/factories';
 import { GameAvatar } from './GameAvatar';
 
 describe('Component: GameAvatar', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameAvatar {...createGame()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a game title, shows the game title on the screen', () => {
     // ARRANGE
     const game = createGame();

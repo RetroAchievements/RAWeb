@@ -3,16 +3,6 @@ import { render, screen } from '@/test';
 import { BeatenCreditAlert } from './BeatenCreditAlert';
 
 describe('Component: BeatenCreditAlert', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <BeatenCreditAlert hasProgressionAchievements={true} hasWinConditionAchievements={true} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('always shows the alert title', () => {
     // ARRANGE
     render(

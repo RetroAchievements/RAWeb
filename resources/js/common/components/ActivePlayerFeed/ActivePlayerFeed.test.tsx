@@ -11,16 +11,6 @@ describe('Component: ActivePlayerFeed', () => {
     mockAllIsIntersecting(false);
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ActivePlayerFeed initialActivePlayers={createPaginatedData([])} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no active players, renders the correct label', () => {
     // ARRANGE
     render(

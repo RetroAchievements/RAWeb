@@ -6,26 +6,6 @@ import { createGame, createGameRecentPlayer, createUser } from '@/test/factories
 import { GameRecentPlayersList } from './GameRecentPlayersList';
 
 describe('Component: GameRecentPlayersList', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <GameRecentPlayersList
-        canToggleExpanded={true}
-        isExpanded={false}
-        onToggleExpanded={vi.fn()}
-      />,
-      {
-        pageProps: {
-          backingGame: createGame(),
-          recentPlayers: [],
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are recent players, renders all of them in the list', () => {
     // ARRANGE
     const recentPlayers = [

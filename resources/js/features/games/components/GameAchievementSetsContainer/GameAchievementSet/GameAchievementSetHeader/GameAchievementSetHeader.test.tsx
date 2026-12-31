@@ -8,19 +8,6 @@ import {
 import { GameAchievementSetHeader } from './GameAchievementSetHeader';
 
 describe('Component: GameAchievementSetHeader', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <GameAchievementSetHeader gameAchievementSet={createGameAchievementSet()} />,
-      {
-        pageProps: { isViewingPublishedAchievements: true },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no title is provided, shows "Base Set" as the title', () => {
     // ARRANGE
     const gameAchievementSet = createGameAchievementSet({

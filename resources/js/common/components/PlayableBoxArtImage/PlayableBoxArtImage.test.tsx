@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { PlayableBoxArtImage } from './PlayableBoxArtImage';
 
 describe('Component: PlayableBoxArtImage', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PlayableBoxArtImage src="https://example.com/image.jpg" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there is a valid box art URL, renders the image', () => {
     // ARRANGE
     render(<PlayableBoxArtImage src="https://example.com/image.jpg" />);

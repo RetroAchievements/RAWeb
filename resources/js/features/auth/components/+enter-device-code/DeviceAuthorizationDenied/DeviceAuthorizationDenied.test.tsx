@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { DeviceAuthorizationDenied } from './DeviceAuthorizationDenied';
 
 describe('Component: DeviceAuthorizationDenied', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<DeviceAuthorizationDenied />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the correct copy', () => {
     // ARRANGE
     render(<DeviceAuthorizationDenied />);

@@ -1,18 +1,6 @@
 import { buildSystemGamesMetaDescription } from './buildSystemGamesMetaDescription';
 
 describe('Util: buildSystemGamesMetaDescription', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const systemName = 'SNES';
-    const totalGames = 100;
-
-    // ACT
-    const result = buildSystemGamesMetaDescription(totalGames, systemName);
-
-    // ASSERT
-    expect(result).toBeTruthy();
-  });
-
   it('given exactly 100 games, rounds to 100+ games', () => {
     // ARRANGE
     const systemName = 'NES';

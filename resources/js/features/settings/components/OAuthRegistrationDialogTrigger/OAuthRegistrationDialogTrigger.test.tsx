@@ -14,16 +14,6 @@ describe('Component: OAuthRegistrationDialogTrigger', () => {
     vi.spyOn(router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<OAuthRegistrationDialogTrigger />, {
-      pageProps: { ziggy: createZiggyProps() },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a confidential application was registered, presents copy-first credentials and prevents premature dismissal', async () => {
     // ARRANGE
     const copyToClipboardSpy = vi.fn();

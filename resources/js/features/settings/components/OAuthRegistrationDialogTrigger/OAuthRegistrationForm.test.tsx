@@ -14,16 +14,6 @@ describe('Component: OAuthRegistrationForm', () => {
     vi.spyOn(router, 'reload').mockImplementation(vi.fn());
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<OAuthRegistrationForm onSuccess={vi.fn()} />, {
-      pageProps: { ziggy: createZiggyProps() },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('renders accessible labeled controls', () => {
     // ARRANGE
     render(<OAuthRegistrationForm onSuccess={vi.fn()} />, {

@@ -11,7 +11,6 @@ import {
   createGame,
   createGameAchievementSet,
   createGameScreenshot,
-  createGameSet,
   createSeriesHub,
   createSystem,
   createZiggyProps,
@@ -53,41 +52,6 @@ describe('Component: GameShowMobileRoot', () => {
 
   afterEach(() => {
     (window.location as any) = originalLocation;
-  });
-
-  it('renders without crashing', () => {
-    // ARRANGE
-    const game = createGame({
-      badgeUrl: 'badge.jpg',
-      gameAchievementSets: [createGameAchievementSet({ achievementSet: createAchievementSet() })],
-      imageBoxArtUrl: faker.internet.url(),
-      imageTitleUrl: faker.internet.url(),
-      imageIngameUrl: faker.internet.url(),
-      system: createSystem({
-        iconUrl: 'icon.jpg',
-      }),
-    });
-
-    const { container } = render(<GameShowMobileRoot />, {
-      pageProps: {
-        game,
-        achievementSetClaims: [],
-        aggregateCredits: createAggregateAchievementSetCredits(),
-        backingGame: game,
-        can: {},
-        hubs: [createGameSet()],
-        selectableGameAchievementSets: [],
-        isViewingPublishedAchievements: true,
-        playerAchievementChartBuckets: [],
-        recentPlayers: [],
-        recentVisibleComments: [],
-        topAchievers: [],
-        ziggy: createZiggyProps(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
   });
 
   it('given the game is missing required fields, renders nothing', () => {

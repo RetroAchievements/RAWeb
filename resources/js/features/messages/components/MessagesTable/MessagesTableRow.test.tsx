@@ -8,19 +8,6 @@ import { MessagesTableRow } from './MessagesTableRow';
 console.error = vi.fn();
 
 describe('Component: MessagesTableRow', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const thread = createMessageThread({
-      isUnread: true,
-      participants: [createUser({ displayName: 'Other User' })],
-    });
-
-    const { container } = render(<MessagesTableRow messageThread={thread} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the thread is unread, displays the unread indicator and bold text', () => {
     // ARRANGE
     const thread = createMessageThread({

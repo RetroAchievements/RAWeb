@@ -15,16 +15,6 @@ describe('Component: SearchPagination', () => {
     scrollToSpy.mockRestore();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SearchPagination currentPage={1} lastPage={5} onPageChange={vi.fn()} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given lastPage is 1, does not render pagination', () => {
     // ARRANGE
     render(<SearchPagination currentPage={1} lastPage={1} onPageChange={vi.fn()} />);

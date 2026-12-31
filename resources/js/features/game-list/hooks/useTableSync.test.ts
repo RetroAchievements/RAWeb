@@ -35,27 +35,6 @@ describe('Hook: useTableSync', () => {
     pushStateSpy.mockRestore();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const columnFilters: ColumnFiltersState = [{ id: 'achievementsPublished', value: ['has'] }];
-    const columnVisibility: VisibilityState = {};
-    const pagination: PaginationState = { pageIndex: 0, pageSize: 25 };
-    const sorting: SortingState = [{ id: 'title', desc: true }];
-
-    const { result } = renderHook(() =>
-      useTableSync({
-        columnFilters,
-        columnVisibility,
-        pagination,
-        sorting,
-        defaultColumnFilters,
-      }),
-    );
-
-    // ASSERT
-    expect(result).toBeDefined();
-  });
-
   it('given it is the first render cycle, does not update URL params', () => {
     // ARRANGE
     const columnFilters: ColumnFiltersState = [{ id: 'achievementsPublished', value: ['has'] }];

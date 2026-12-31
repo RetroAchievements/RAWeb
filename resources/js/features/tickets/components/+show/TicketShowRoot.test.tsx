@@ -10,25 +10,6 @@ import {
 import { TicketShowRoot } from './TicketShowRoot';
 
 describe('Component: TicketShowRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketShowPageProps>(<TicketShowRoot />, {
-      pageProps: {
-        allowedTicketActions: [],
-        can: {},
-        comments: [],
-        changelog: [],
-        attachments: [],
-        relatedTickets: [],
-        achievement: createAchievement(),
-        ticket: createTicketListEntry({ state: 'open', ticketableType: 'achievement' }),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an achievement ticket, displays breadcrumbs, the achievement header, the facts list, and the comments', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketShowRoot />, {

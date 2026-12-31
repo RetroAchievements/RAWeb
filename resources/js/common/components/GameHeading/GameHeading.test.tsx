@@ -4,14 +4,6 @@ import { createGame } from '@/test/factories';
 import { GameHeading } from './GameHeading';
 
 describe('Component: GameHeading', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<GameHeading game={createGame()}>Hello, World</GameHeading>);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays a clickable avatar of the given game', () => {
     // ARRANGE
     const game = createGame();

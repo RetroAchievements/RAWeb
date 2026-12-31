@@ -36,16 +36,6 @@ describe('Component: MobileGameTypeFilterSelect', () => {
     window.HTMLElement.prototype.setPointerCapture = vi.fn();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <MobileGameTypeFilterSelect table={createMockTable() as Table<any>} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the component renders, shows all available game type options', async () => {
     // ARRANGE
     render(<MobileGameTypeFilterSelect table={createMockTable() as Table<any>} />);

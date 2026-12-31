@@ -13,21 +13,6 @@ describe('Component: CommentList', () => {
     sessionStorage.clear();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <CommentList
-        canComment={true}
-        commentableId={1}
-        commentableType="game.comment"
-        comments={[]}
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no comments, displays an empty state message', () => {
     // ARRANGE
     render(

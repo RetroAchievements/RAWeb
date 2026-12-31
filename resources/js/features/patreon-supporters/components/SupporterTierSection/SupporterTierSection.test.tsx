@@ -4,16 +4,6 @@ import { createUser } from '@/test/factories';
 import { SupporterTierSection } from './SupporterTierSection';
 
 describe('Component: SupporterTierSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <SupporterTierSection heading="$2 Supporters (0)" initialSupporters={[]} totalCount={0} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the heading', () => {
     // ARRANGE
     render(

@@ -3,14 +3,6 @@ import { renderHook } from '@/test';
 import { useCleanBreadcrumbHubTitles } from './useCleanBreadcrumbHubTitles';
 
 describe('Hook: useCleanBreadcrumbHubTitles', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { result } = renderHook(() => useCleanBreadcrumbHubTitles());
-
-    // ASSERT
-    expect(result.current).toBeDefined();
-  });
-
   describe('cleanBreadcrumbHubTitles', () => {
     it('given the title equals "[Central]" returns "All Hubs"', () => {
       // ARRANGE

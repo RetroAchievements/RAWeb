@@ -10,16 +10,6 @@ const getProgressLine = (text: string) =>
   );
 
 describe('Component: PlayerGameProgressLabel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<PlayerGameProgressLabel achievements={[]} />, {
-      pageProps: { playerGame: createPlayerGame() },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the player has no unlocked achievements, renders nothing', () => {
     // ARRANGE
     const achievements = [createAchievement(), createAchievement()];

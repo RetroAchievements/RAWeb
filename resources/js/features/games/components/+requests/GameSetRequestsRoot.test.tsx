@@ -6,24 +6,6 @@ import { createGame, createUser } from '@/test/factories';
 import { GameSetRequestsRoot } from './GameSetRequestsRoot';
 
 describe('Component: GameSetRequestsRoot', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const fakeGame = createGame();
-
-    // ACT
-    const { container } = render(<GameSetRequestsRoot />, {
-      pageProps: {
-        deferredRequestors: null,
-        initialRequestors: [],
-        game: fakeGame,
-        totalCount: 0,
-      } as App.Community.Data.GameSetRequestsPageProps,
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('shows no one if there are no requestors', () => {
     // ARRANGE
     const fakeGame = createGame();

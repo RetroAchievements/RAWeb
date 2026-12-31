@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { ShortcodeImg } from './ShortcodeImg';
 
 describe('Component: ShortcodeImg', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeImg src="test.jpg" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given a src prop, renders an image with that source', () => {
     // ARRANGE
     const testSrc = 'test-image.jpg';

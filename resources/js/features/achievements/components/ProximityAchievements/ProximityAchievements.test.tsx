@@ -11,28 +11,6 @@ import {
 import { ProximityAchievements } from './ProximityAchievements';
 
 describe('Component: ProximityAchievements', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const achievement = createAchievement({ game: createGame() });
-    const proximityAchievements = [
-      createAchievement({ id: 1 }),
-      createAchievement({ id: 2 }),
-      createAchievement({ id: 3 }),
-      createAchievement({ id: 4 }),
-    ];
-
-    const { container } = render(<ProximityAchievements />, {
-      pageProps: {
-        achievement,
-        proximityAchievements,
-        promotedAchievementCount: 10,
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no proximity achievements, renders nothing', () => {
     // ARRANGE
     const achievement = createAchievement({ game: createGame() });

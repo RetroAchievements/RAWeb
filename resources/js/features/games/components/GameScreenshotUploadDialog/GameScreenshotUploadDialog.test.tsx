@@ -41,26 +41,6 @@ describe('Component: GameScreenshotUploadDialog', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <GameScreenshotUploadDialog isOpen={true} onOpenChange={vi.fn()} />,
-      {
-        pageProps: {
-          config: baseConfig,
-          game: createGame({ system: createSystem({ screenshotResolutions: [] }) }),
-          screenshotUploadConsistency: null,
-          screenshotUploadStatuses: {},
-          screenshotUploadPendingCount: 0,
-          screenshotUploadUserSubmissions: [],
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the dialog is open, shows the title, three screenshot type slots, and the submit button', () => {
     // ARRANGE
     render(<GameScreenshotUploadDialog isOpen={true} onOpenChange={vi.fn()} />, {

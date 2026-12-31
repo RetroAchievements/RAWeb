@@ -5,16 +5,6 @@ import { persistedUsersAtom } from '../../../state/shortcode.atoms';
 import { ShortcodeUser } from './ShortcodeUser';
 
 describe('Component: ShortcodeUser', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeUser displayName="test-user" />, {
-      jotaiAtoms: [[persistedUsersAtom, []]],
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the display name matches a persisted user, renders the user avatar', () => {
     // ARRANGE
     const testUser = createUser({ displayName: 'test-user' });

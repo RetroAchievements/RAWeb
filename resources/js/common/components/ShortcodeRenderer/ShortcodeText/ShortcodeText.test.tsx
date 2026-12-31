@@ -3,14 +3,6 @@ import { render, screen } from '@/test';
 import { ShortcodeText } from './ShortcodeText';
 
 describe('Component: ShortcodeText', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ShortcodeText content="" />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given plain text content without shortcodes, renders it unchanged', () => {
     // ARRANGE
     const text = 'Hello world';

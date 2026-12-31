@@ -4,22 +4,6 @@ import { createAchievement, createGame, createGameTopAchiever } from '@/test/fac
 import { PlayableTopPlayers } from './PlayableTopPlayers';
 
 describe('Component: PlayableTopPlayers', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <PlayableTopPlayers
-        achievements={[]}
-        game={createGame()}
-        numMasters={5}
-        players={[createGameTopAchiever()]}
-        variant="event"
-      />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no players, returns null', () => {
     // ARRANGE
     render(

@@ -14,16 +14,6 @@ import { ClaimMobileBlock } from './ClaimMobileBlock';
 dayjs.extend(utc);
 
 describe('Component: ClaimMobileBlock', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ClaimMobileBlock claim={createAchievementSetClaimGroup()} variant="completed" />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('displays the game title', () => {
     // ARRANGE
     const game = createGame({ title: 'Sonic the Hedgehog' });

@@ -5,20 +5,6 @@ import { createGame, createGameSetRequestData } from '@/test/factories';
 import { AchievementSetEmptyState } from './AchievementSetEmptyState';
 
 describe('Component: AchievementSetEmptyState', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<AchievementSetEmptyState />, {
-      pageProps: {
-        auth: null,
-        backingGame: createGame(),
-        setRequestData: createGameSetRequestData(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given setRequestData is null, renders nothing', () => {
     // ARRANGE
     render(<AchievementSetEmptyState />, {

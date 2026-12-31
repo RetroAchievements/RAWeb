@@ -10,14 +10,6 @@ import {
 import { RecentUnlocksTable } from './RecentUnlocksTable';
 
 describe('Component: RecentUnlocksTable', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<RecentUnlocksTable recentUnlocks={[]} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given there are no recent unlocks, displays an empty state', () => {
     // ARRANGE
     render(<RecentUnlocksTable recentUnlocks={[]} />);

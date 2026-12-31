@@ -9,16 +9,6 @@ import {
 import { ClientLabel } from './ClientLabel';
 
 describe('Component: ClientLabel', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <ClientLabel session={createPlayerGameActivitySession({ type: 'reconstructed' })} />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the session is reconstructed, shows a reconstructed label', () => {
     // ARRANGE
     render(<ClientLabel session={createPlayerGameActivitySession({ type: 'reconstructed' })} />);

@@ -12,19 +12,6 @@ import {
 import { TicketShowBreadcrumbs } from './TicketShowBreadcrumbs';
 
 describe('Component: TicketShowBreadcrumbs', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketShowPageProps>(<TicketShowBreadcrumbs />, {
-      pageProps: {
-        ticket: createTicketListEntry(),
-        achievement: createAchievement(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given an achievement ticket, shows the achievement trail followed by the achievement ticket list', () => {
     // ARRANGE
     render<App.Platform.Data.TicketShowPageProps>(<TicketShowBreadcrumbs />, {

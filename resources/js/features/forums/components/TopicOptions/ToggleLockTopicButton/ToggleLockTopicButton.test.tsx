@@ -9,18 +9,6 @@ import { createForumTopic } from '@/test/factories';
 import { ToggleLockTopicButton } from './ToggleLockTopicButton';
 
 describe('Component: ToggleLockTopicButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ToggleLockTopicButton />, {
-      pageProps: {
-        forumTopic: createForumTopic(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user cancels the confirmation dialog, does not make a toggle lock request', async () => {
     // ARRANGE
     vi.spyOn(window, 'confirm').mockImplementationOnce(() => false);

@@ -9,14 +9,6 @@ import { SystemChip } from './SystemChip';
 console.error = vi.fn();
 
 describe('Component: SystemChip', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<SystemChip {...createSystem()} />);
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no system short name or icon url, throws', () => {
     // ARRANGE
     const system = createSystem({ iconUrl: undefined, nameShort: undefined });

@@ -6,30 +6,6 @@ import { CommentListProvider } from './CommentListContext';
 import { CommentListItem } from './CommentListItem';
 
 describe('Component: CommentListItem', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const comment = createComment();
-
-    const { container } = render(
-      <CommentListProvider
-        canComment={false}
-        commentableId={1}
-        commentableType="user.comment"
-        onDeleteSuccess={vi.fn()}
-      >
-        <CommentListItem {...comment} />
-      </CommentListProvider>,
-      {
-        pageProps: {
-          auth: { user: createAuthenticatedUser() },
-        },
-      },
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given user can report, shows the report button', () => {
     // ARRANGE
     const comment = createComment({

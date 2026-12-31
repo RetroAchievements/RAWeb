@@ -4,16 +4,6 @@ import { createAchievement, createGame, createSystem, createUser } from '@/test/
 import { TicketListHeading } from './TicketListHeading';
 
 describe('Component: TicketListHeading', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render<App.Platform.Data.TicketListPageProps>(<TicketListHeading />, {
-      pageProps: { scope: 'all' },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the scope is "all", does not render a heading value', () => {
     // ARRANGE
     render<App.Platform.Data.TicketListPageProps>(<TicketListHeading />, {

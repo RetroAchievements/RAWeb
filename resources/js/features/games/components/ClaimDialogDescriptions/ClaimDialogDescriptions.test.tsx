@@ -13,21 +13,6 @@ import {
 import { ClaimDialogDescriptions } from './ClaimDialogDescriptions';
 
 describe('Component: ClaimDialogDescriptions', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ClaimDialogDescriptions action="create" />, {
-      pageProps: {
-        auth: { user: createAuthenticatedUser() },
-        game: createGame({ gameAchievementSets: [] }),
-        backingGame: createGame(),
-        claimData: createGamePageClaimData(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the action is create and the claim would be a collaboration, shows collaboration claim text', () => {
     // ARRANGE
     render(<ClaimDialogDescriptions action="create" />, {

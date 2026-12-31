@@ -7,21 +7,6 @@ import { createAchievementSetClaim, createGame, createGamePageClaimData } from '
 import { ClaimActionButton } from './ClaimActionButton';
 
 describe('Component: ClaimActionButton', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ClaimActionButton />, {
-      pageProps: {
-        can: { createAchievementSetClaims: true },
-        auth: { user: createAuthenticatedUser({ roles: ['developer'] }) },
-        backingGame: createGame(),
-        claimData: createGamePageClaimData(),
-      },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user is not authenticated, does not render anything', () => {
     // ARRANGE
     render(<ClaimActionButton />, {

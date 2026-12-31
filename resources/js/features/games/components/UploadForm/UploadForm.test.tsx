@@ -38,16 +38,6 @@ describe('Component: UploadForm', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(
-      <UploadForm gameId={1} screenshotResolutions={[]} selectedType="ingame" />,
-    );
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given no file has been selected, disables the submit button', () => {
     // ARRANGE
     render(<UploadForm gameId={1} screenshotResolutions={[]} selectedType="ingame" />);

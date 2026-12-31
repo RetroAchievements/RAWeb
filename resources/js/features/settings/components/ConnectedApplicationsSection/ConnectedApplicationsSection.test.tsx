@@ -4,16 +4,6 @@ import { createConnectedOAuthApplication, createZiggyProps } from '@/test/factor
 import { ConnectedApplicationsSection } from './ConnectedApplicationsSection';
 
 describe('Component: ConnectedApplicationsSection', () => {
-  it('renders without crashing', () => {
-    // ARRANGE
-    const { container } = render(<ConnectedApplicationsSection />, {
-      pageProps: { connectedOAuthApplications: [], ziggy: createZiggyProps() },
-    });
-
-    // ASSERT
-    expect(container).toBeTruthy();
-  });
-
   it('given the user has no connections, renders nothing', () => {
     // ARRANGE
     render(<ConnectedApplicationsSection />, {
