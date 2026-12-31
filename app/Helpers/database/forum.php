@@ -25,7 +25,8 @@ function getForumList(int $categoryID = 0, array $maskedAuthorIds = []): array
             fc.title AS CategoryName, fc.Description AS CategoryDescription,
             COUNT(DISTINCT ft.id) AS NumTopics, COUNT( ft.id ) AS NumPosts,
             ftc2.id AS LastPostID, ftc2.author_id AS LastPostAuthorID, ua.username AS LastPostAuthor, ftc2.created_at AS LastPostCreated,
-            ft2.title AS LastPostTopicName, ft2.id AS LastPostTopicID
+            ft2.title AS LastPostTopicName, ft2.id AS LastPostTopicID,
+            (ftc2.deleted_at IS NULL AND (ftc2.is_authorized = 1 OR ftc2.authorized_at IS NOT NULL) AND ft2.deleted_at IS NULL) AS IsLastPostVisible
         ')
         ->leftJoin('forum_categories as fc', 'fc.id', '=', 'f.forum_category_id')
         ->leftJoin('forum_topics as ft', 'ft.forum_id', '=', 'f.id')
@@ -50,13 +51,16 @@ function getForumList(int $categoryID = 0, array $maskedAuthorIds = []): array
     // Masked (blocked) most recent users are swapped for the
     // most recent post the current user can see.
     foreach ($forums as $index => $forum) {
-        $lastPostAuthorId = $forum['LastPostAuthorID'];
-        if ($lastPostAuthorId === null || !in_array((int) $lastPostAuthorId, $maskedAuthorIds, true)) {
+        $isLastPostHidden = $forum['LastPostID'] !== null && !$forum['IsLastPostVisible'];
+        $isLastPostMasked = $forum['LastPostAuthorID'] !== null
+            && in_array((int) $forum['LastPostAuthorID'], $maskedAuthorIds, true);
+        if (!$isLastPostHidden && !$isLastPostMasked) {
             continue;
         }
 
         $replacement = ForumTopicComment::query()
             ->with(['user', 'forumTopic'])
+            ->authorized()
             ->whereNotIn('author_id', $maskedAuthorIds)
             ->whereHas('forumTopic', function ($query) use ($forum, $maskedAuthorIds) {
                 $query->where('forum_id', $forum['ID'])
@@ -66,6 +70,7 @@ function getForumList(int $categoryID = 0, array $maskedAuthorIds = []): array
             ->first();
 
         $forums[$index]['LastPostID'] = $replacement?->id;
+        $forums[$index]['LastPostAuthorID'] = $replacement?->author_id;
         $forums[$index]['LastPostAuthor'] = $replacement?->user?->username;
         $forums[$index]['LastPostCreated'] = $replacement?->created_at?->toDateTimeString();
         $forums[$index]['LastPostTopicName'] = $replacement?->forumTopic?->title;
@@ -87,31 +92,38 @@ function getForumTopics(
     array $maskedAuthorIds = [],
 ): array {
     $maxCountOut = DB::table('forum_topics')
-        ->join('forum_topic_comments as ftc', 'ftc.id', '=', 'forum_topics.latest_comment_id')
         ->where('forum_topics.forum_id', $forumID)
-        ->where('ftc.is_authorized', 1)
         ->where('forum_topics.required_permissions', '<=', $permissions)
         ->whereNull('forum_topics.deleted_at')
         ->whereNotIn('forum_topics.author_id', $maskedAuthorIds)
+        ->whereExists(function ($query): void {
+            $query->selectRaw('1')
+                ->from('forum_topic_comments as ftc')
+                ->whereColumn('ftc.forum_topic_id', 'forum_topics.id')
+                ->where(fn ($query) => $query->where('ftc.is_authorized', 1)->orWhereNotNull('ftc.authorized_at'))
+                ->whereNull('ftc.deleted_at');
+        })
         ->count();
 
     $dataOut = DB::table('forum_topics as ft')
         ->selectRaw('
             f.title AS ForumTitle, ft.id AS ForumTopicID, ft.title AS TopicTitle, SUBSTR( ftc2.body, 1, 54 ) AS TopicPreview,
             ft.author_id AS AuthorID, ft.created_at AS ForumTopicPostedDate, ftc.id AS LatestCommentID,
-            ftc.author_id AS LatestCommentAuthorID, ftc.created_at AS LatestCommentPostedDate, (COUNT(ftc2.id)-1) AS NumTopicReplies
+            ftc.author_id AS LatestCommentAuthorID, MAX(ftc2.created_at) AS LatestCommentPostedDate, (COUNT(ftc2.id)-1) AS NumTopicReplies,
+            (ftc.deleted_at IS NULL AND (ftc.is_authorized = 1 OR ftc.authorized_at IS NOT NULL)) AS IsLatestCommentVisible
         ')
         ->leftJoin('forum_topic_comments as ftc', 'ftc.id', '=', 'ft.latest_comment_id')
         ->leftJoin('forums as f', 'f.id', '=', 'ft.forum_id')
         ->leftJoin('forum_topic_comments as ftc2', function ($join): void {
             $join->on('ftc2.forum_topic_id', '=', 'ft.id')
-                ->where('ftc2.is_authorized', '=', 1);
+                ->where(fn ($query) => $query->where('ftc2.is_authorized', 1)->orWhereNotNull('ftc2.authorized_at'))
+                ->whereNull('ftc2.deleted_at');
         })
         ->where('ft.forum_id', $forumID)
         ->where('ft.required_permissions', '<=', $permissions)
         ->whereNull('ft.deleted_at')
         ->whereNotIn('ft.author_id', $maskedAuthorIds)
-        ->groupBy('ft.id', 'LatestCommentPostedDate')
+        ->groupBy('ft.id')
         ->havingRaw('NumTopicReplies >= 0')
         ->orderByDesc('LatestCommentPostedDate')
         ->offset($offset)
@@ -121,11 +133,7 @@ function getForumTopics(
         ->values()
         ->toArray();
 
-    if (!empty($maskedAuthorIds)) {
-        $dataOut = replaceMaskedLatestComments($dataOut, $maskedAuthorIds);
-    }
-
-    return $dataOut;
+    return replaceHiddenLatestComments($dataOut, $maskedAuthorIds);
 }
 
 /**
@@ -133,11 +141,14 @@ function getForumTopics(
  * @param array<int, int> $maskedAuthorIds
  * @return array<int, array<string, mixed>>
  */
-function replaceMaskedLatestComments(array $topicRows, array $maskedAuthorIds): array
+function replaceHiddenLatestComments(array $topicRows, array $maskedAuthorIds): array
 {
+    $isLatestCommentHidden = fn (array $row): bool => !$row['IsLatestCommentVisible']
+        || in_array((int) $row['LatestCommentAuthorID'], $maskedAuthorIds, true);
+
     $affectedTopicIds = [];
     foreach ($topicRows as $row) {
-        if (in_array((int) $row['LatestCommentAuthorID'], $maskedAuthorIds, true)) {
+        if ($isLatestCommentHidden($row)) {
             $affectedTopicIds[] = (int) $row['ForumTopicID'];
         }
     }
@@ -146,36 +157,22 @@ function replaceMaskedLatestComments(array $topicRows, array $maskedAuthorIds): 
         return $topicRows;
     }
 
-    $replacements = DB::table('forum_topic_comments as ftc')
-        ->select(['ftc.forum_topic_id', 'ftc.id', 'ftc.author_id', 'ftc.created_at'])
-        ->whereIn('ftc.forum_topic_id', $affectedTopicIds)
-        ->where('ftc.is_authorized', 1)
-        ->whereNotIn('ftc.author_id', $maskedAuthorIds)
-        ->whereNull('ftc.deleted_at')
-        ->whereNotExists(function ($query) use ($maskedAuthorIds): void {
-            $query->selectRaw('1')
-                ->from('forum_topic_comments as newer_ftc')
-                ->whereColumn('newer_ftc.forum_topic_id', 'ftc.forum_topic_id')
-                ->where('newer_ftc.is_authorized', 1)
-                ->whereNotIn('newer_ftc.author_id', $maskedAuthorIds)
-                ->whereNull('newer_ftc.deleted_at')
-                ->where(function ($query): void {
-                    $query->whereColumn('newer_ftc.created_at', '>', 'ftc.created_at')
-                        ->orWhere(function ($query): void {
-                            $query->whereColumn('newer_ftc.created_at', 'ftc.created_at')
-                                ->whereColumn('newer_ftc.id', '>', 'ftc.id');
-                        });
-                });
-        })
-        ->get();
+    $rankedComments = DB::table('forum_topic_comments')
+        ->select(['forum_topic_id', 'id', 'author_id', 'created_at'])
+        ->selectRaw('ROW_NUMBER() OVER (PARTITION BY forum_topic_id ORDER BY created_at DESC, id DESC) AS row_num')
+        ->whereIn('forum_topic_id', $affectedTopicIds)
+        ->where(fn ($query) => $query->where('is_authorized', 1)->orWhereNotNull('authorized_at'))
+        ->whereNotIn('author_id', $maskedAuthorIds)
+        ->whereNull('deleted_at');
 
-    $newestVisibleByTopic = [];
-    foreach ($replacements as $replacement) {
-        $newestVisibleByTopic[(int) $replacement->forum_topic_id] = $replacement;
-    }
+    $newestVisibleByTopic = DB::query()
+        ->fromSub($rankedComments, 'ranked')
+        ->where('row_num', 1)
+        ->get()
+        ->keyBy(fn ($comment): int => (int) $comment->forum_topic_id);
 
     foreach ($topicRows as $index => $row) {
-        if (!in_array((int) $row['LatestCommentAuthorID'], $maskedAuthorIds, true)) {
+        if (!$isLatestCommentHidden($row)) {
             continue;
         }
 
@@ -303,9 +300,10 @@ function submitTopicComment(
     ]);
     $newComment->save();
 
-    setLatestCommentInForumTopic($topic, $newComment->id);
-
+    // Leave latest_comment_id unchanged for unauthorized posts.
+    // ApproveUserForumPostsAction recalculates latest_comment_id on approval.
     if ($isAuthorized) {
+        setLatestCommentInForumTopic($topic, $newComment->id);
         // if user has any notifications pending for this post, assume they're no longer needed
         $notificationService = new SubscriptionNotificationService();
         $notificationService->resetNotification($user->id, SubscriptionSubjectType::ForumTopic, $topic->id);

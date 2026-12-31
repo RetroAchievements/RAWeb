@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Community\Controllers\Api;
 
+use App\Community\Actions\RecalculateForumLatestCommentsAction;
 use App\Community\Requests\GateForumTopicRequest;
 use App\Community\Requests\StoreForumTopicRequest;
 use App\Community\Requests\UpdateForumTopicRequest;
@@ -68,11 +69,14 @@ class ForumTopicApiController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function destroy(ForumTopic $topic): JsonResponse
-    {
+    public function destroy(
+        ForumTopic $topic,
+        RecalculateForumLatestCommentsAction $recalculateForumLatestComments,
+    ): JsonResponse {
         $this->authorize('delete', $topic);
 
         $topic->delete();
+        $recalculateForumLatestComments->execute([$topic->id]);
 
         // if this was the official forum topic for a game, clear out the association
         // so another forum topic can be created - soft deletes don't cascade update

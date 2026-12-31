@@ -53,6 +53,8 @@ class ApproveUserForumPostsAction
             'authorized_at' => Carbon::now(),
         ]);
 
+        (new RecalculateForumLatestCommentsAction())->execute($userUnauthorizedPosts->pluck('forum_topic_id'));
+
         // Re-index the newly authorized posts so they appear in search results.
         if ($postIds->isNotEmpty()) {
             ForumTopicComment::whereIn('id', $postIds)->get()->searchable();

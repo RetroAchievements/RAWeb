@@ -74,6 +74,49 @@ it('given a post is attributed to a whitelisted team account, succeeds and auto-
     ]);
 });
 
+it('given an unverified user replies, leaves the topic and forum latest comment pointers alone', function () {
+    // ARRANGE
+    $unverifiedUser = User::factory()->create(['email_verified_at' => now(), 'ManuallyVerified' => false]);
+    actingAs($unverifiedUser);
+
+    $topic = ForumTopic::factory()->create();
+    $existingComment = ForumTopicComment::factory()->create(['forum_topic_id' => $topic->id]);
+    $topic->forceFill(['latest_comment_id' => $existingComment->id])->save();
+    $topic->forum->forceFill(['latest_comment_id' => $existingComment->id])->save();
+
+    // ACT
+    $response = postJson(
+        route('api.forum-topic-comment.create', ['topic' => $topic]),
+        ['body' => 'buy cheap stuff here'],
+    );
+
+    // ASSERT
+    $response->assertOk();
+    assertDatabaseHas('forum_topic_comments', ['author_id' => $unverifiedUser->id, 'is_authorized' => 0]);
+    expect($topic->fresh()->latest_comment_id)->toEqual($existingComment->id);
+    expect($topic->forum->fresh()->latest_comment_id)->toEqual($existingComment->id);
+});
+
+it('given a verified user replies, points the topic and forum at the new comment', function () {
+    // ARRANGE
+    $verifiedUser = User::factory()->create(['email_verified_at' => now(), 'ManuallyVerified' => true]);
+    actingAs($verifiedUser);
+
+    $topic = ForumTopic::factory()->create();
+
+    // ACT
+    $response = postJson(
+        route('api.forum-topic-comment.create', ['topic' => $topic]),
+        ['body' => 'hello world'],
+    );
+
+    // ASSERT
+    $response->assertOk();
+    $newComment = ForumTopicComment::where('author_id', $verifiedUser->id)->firstOrFail();
+    expect($topic->fresh()->latest_comment_id)->toEqual($newComment->id);
+    expect($topic->forum->fresh()->latest_comment_id)->toEqual($newComment->id);
+});
+
 it('given an author edits their own post, records edited_at and leaves edited_by_id alone', function () {
     // ARRANGE
     $author = User::factory()->create(['email_verified_at' => now()]);
