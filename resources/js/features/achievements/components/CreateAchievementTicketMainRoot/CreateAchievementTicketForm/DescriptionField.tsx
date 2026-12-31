@@ -27,7 +27,7 @@ export const DescriptionField: FC = () => {
     control: form.control,
   });
 
-  const shouldShowNetworkWarning = /(manual\s+unlock|internet)/i.test(description);
+  const shouldShowNetworkWarning = /(manual(ly)?\s+unlock|internet|network)/i.test(description);
 
   const labelId = useId();
   const questionId = useId();
@@ -54,7 +54,7 @@ export const DescriptionField: FC = () => {
               </p>
 
               {issue === 'DidNotTrigger' ? (
-                <p className="wrap-anywhere text-neutral-400 light:text-neutral-600">
+                <p className="quotedtext wrap-anywhere text-neutral-400 light:text-neutral-600">
                   {achievement.description}
                 </p>
               ) : null}

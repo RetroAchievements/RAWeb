@@ -1411,7 +1411,12 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     expect(screen.queryByText(/reload the game and try again/i)).not.toBeInTheDocument();
   });
 
-  it('given the user starts writing about network issues, displays a warning', async () => {
+  it.each([
+    { scenario: 'asks for a manual unlock', details: 'manual unlock' },
+    { scenario: 'asks to manually unlock', details: 'Please manually unlock this for me.' },
+    { scenario: 'mentions their internet', details: 'My internet dropped.' },
+    { scenario: 'mentions their network', details: 'My network went out.' },
+  ])('given the user $scenario, displays a network warning', async ({ details }) => {
     // ARRANGE
     const achievement = createAchievement();
     const gameHashes = [createGameHash({ name: 'Hash A' }), createGameHash({ name: 'Hash B' })];
@@ -1441,7 +1446,8 @@ describe('Component: CreateAchievementTicketMainRoot', () => {
     );
 
     // ACT
-    await userEvent.type(screen.getByRole('textbox', { name: /details/i }), 'manual unlock');
+    await userEvent.click(screen.getByRole('textbox', { name: /details/i }));
+    await userEvent.paste(details);
 
     // ASSERT
     await waitFor(() => {
