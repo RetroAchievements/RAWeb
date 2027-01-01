@@ -135,6 +135,7 @@ class UpdatePlayerGameMetricsActionTest extends TestCase
         $lastUnlockHardcoreAt = $lastPlayedAt;
 
         $lastPlayedAt = $lastPlayedAt->clone()->addMinutes(1); // new session automatically has duration of 1
+        Carbon::setTestNow($lastPlayedAt);
 
         $this->assertEquals(6, $playerGame->achievements_total);
         $this->assertEquals(5, $playerGame->achievements_unlocked);

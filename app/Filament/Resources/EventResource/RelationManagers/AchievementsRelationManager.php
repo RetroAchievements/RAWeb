@@ -139,9 +139,9 @@ class AchievementsRelationManager extends RelationManager
                                 ->get();
 
                             foreach ($foundUsers as $forUser) {
-                                if (($key = array_search($forUser->display_name, $usernames, true)) !== false) {
+                                if (($key = array_search(strtolower($forUser->display_name), array_map('strtolower', $usernames), true)) !== false) {
                                     unset($usernames[$key]);
-                                } elseif (($key = array_search($forUser->username, $usernames, true)) !== false) {
+                                } elseif (($key = array_search(strtolower($forUser->username), array_map('strtolower', $usernames), true)) !== false) {
                                     unset($usernames[$key]);
                                 }
 
