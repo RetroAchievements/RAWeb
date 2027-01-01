@@ -115,19 +115,38 @@ class UpdateGameClaimAction
         $game = Game::find($claim->game_id);
         $game->achievementSetClaims()->active()->update(['status' => $claim->status, 'finished_at' => $claim->finished_at]);
 
-        if ($claim->set_type === ClaimSetType::Revision) {
-            // Send email to users who had previously mastered the set.
-            $userAwards = PlayerBadge::with('user')
-                ->where('award_key', $game->id)
-                ->where('award_type', AwardType::Mastery)
-                ->get();
+        // create a new AchievementSetVersion
+        $versionAfter = null;
+        $achievementSet = $game->gameAchievementSets()->core()->first()?->achievementSet;
+        if ($achievementSet) {
+            $versionAfter = (new CheckForAchievementSetChangesAction())->execute($achievementSet);
+        }
 
-            foreach ($userAwards as $userAward) {
-                if ($userAward->user && !$userAward->user->banned_at) {
-                    $userAward->user->notify(new SetRevisionNotification(
-                        $game,
-                        $userAward->award_tier === 1
-                    ));
+        if ($claim->set_type === ClaimSetType::Revision) {
+            $newAchievementsAdded = false;
+            if ($versionAfter !== null) {
+                // Always compare to the version prior to making the claim as new achievements published during
+                // the claim may have been captured by the daily CheckForAchievementSetChanges job.
+                $versionBefore = $achievementSet->versions()->where('created_at', '<', $claim->created_at)->orderByDesc('version')->first();
+                if ($versionBefore === null || $versionAfter->achievements_published > $versionBefore->achievements_published) {
+                    $newAchievementsAdded = true;
+                }
+            }
+
+            if ($newAchievementsAdded) {
+                // Send email to users who had previously mastered the set.
+                $userAwards = PlayerBadge::with('user')
+                    ->where('award_key', $game->id)
+                    ->where('award_type', AwardType::Mastery)
+                    ->get();
+
+                foreach ($userAwards as $userAward) {
+                    if ($userAward->user && !$userAward->user->banned_at) {
+                        $userAward->user->notify(new SetRevisionNotification(
+                            $game,
+                            $userAward->award_tier === 1
+                        ));
+                    }
                 }
             }
         } else {
@@ -143,12 +162,6 @@ class UpdateGameClaimAction
             }
 
             (new QueueAchievementSetReleaseNotificationsAction())->execute($game);
-        }
-
-        // create a new AchievementSetVersion
-        $achievementSet = $game->gameAchievementSets()->core()->first()?->achievementSet;
-        if ($achievementSet) {
-            (new CheckForAchievementSetChangesAction())->execute($achievementSet);
         }
 
         (new SetClaimChangeAlert(game: $game, user: $currentUser, claim: $claim, action: SetClaimChangeAction::Update))->send();
