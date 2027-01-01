@@ -16,6 +16,7 @@ use App\Platform\Events\PlayerAchievementUnlocked;
 use App\Platform\Jobs\UnlockPlayerAchievementJob;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class UnlockPlayerAchievementAction
 {
@@ -91,6 +92,14 @@ class UnlockPlayerAchievementAction
 
                 if ($unlock->wasRecentlyCreated) {
                     $unlock->unlocked_at = $unlock->unlocked_hardcore_at;
+                } elseif ($unlock->unlocked_at === null) {
+                    // Unexpected. If the record was recently created, assume another thread is already handling this
+                    $age = $unlock->created_at->diffInSeconds();
+                    if ($age < 5) {
+                        Log::info("Ignoring duplicate unlock of achievement {$achievement->id} for user {$user->display_name} unlocked via {$unlock->id} {$age} seconds ago.");
+
+                        return;
+                    }
                 }
             }
         } else {

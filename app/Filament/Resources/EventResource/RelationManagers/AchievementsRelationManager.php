@@ -129,23 +129,27 @@ class AchievementsRelationManager extends RelationManager
                             $unknown = [];
                             $timestamp = Carbon::now();
                             $lastFoundUser = null;
-                            foreach (explode(',', $data['users']) as $username) {
-                                $username = trim($username);
-                                if (empty($username)) {
-                                    continue;
+
+                            $usernames = array_filter(array_unique(array_map('trim', preg_split('/[\s,]+/', $data['users']))));
+                            $foundUsers = User::query()
+                                ->where(function ($query) use ($usernames) {
+                                    $query->whereIn('username', $usernames)
+                                        ->orWhereIn('display_name', $usernames);
+                                })
+                                ->get();
+
+                            foreach ($foundUsers as $forUser) {
+                                if (($key = array_search($forUser->display_name, $usernames, true)) !== false) {
+                                    unset($usernames[$key]);
+                                } elseif (($key = array_search($forUser->username, $usernames, true)) !== false) {
+                                    unset($usernames[$key]);
                                 }
 
-                                $forUser = User::whereName($username)->first();
+                                $foundCount++;
+                                $lastFoundUser = $forUser->display_name;
 
-                                if ($forUser) {
-                                    $foundCount++;
-                                    $lastFoundUser = $username;
-
-                                    dispatch(new UnlockPlayerAchievementJob($forUser->id, $eventAchievement->achievement_id, true, $timestamp, $unlockedBy->id))
-                                        ->onQueue('player-achievements');
-                                } else {
-                                    $unknown[] = $username;
-                                }
+                                dispatch(new UnlockPlayerAchievementJob($forUser->id, $eventAchievement->achievement_id, true, $timestamp, $unlockedBy->id))
+                                    ->onQueue('player-achievements');
                             }
 
                             if ($foundCount == 1) {
@@ -160,9 +164,9 @@ class AchievementsRelationManager extends RelationManager
                                     ->send();
                             }
 
-                            if (!empty($unknown)) {
+                            if (!empty($usernames)) {
                                 Notification::make()
-                                    ->title("Unknown " . Str::plural('user', count($unknown)) . ": " . implode(', ', $unknown))
+                                    ->title("Unknown " . Str::plural('user', count($usernames)) . ": " . implode(', ', $usernames))
                                     ->danger()
                                     ->send();
                             }

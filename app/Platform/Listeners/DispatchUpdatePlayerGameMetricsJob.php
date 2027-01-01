@@ -4,6 +4,7 @@ namespace App\Platform\Listeners;
 
 use App\Models\Game;
 use App\Models\User;
+use App\Platform\Events\PlayerAchievementLocked;
 use App\Platform\Events\PlayerAchievementUnlocked;
 use App\Platform\Events\PlayerGameAttached;
 use App\Platform\Jobs\UpdatePlayerGameMetricsJob;
@@ -31,6 +32,7 @@ class DispatchUpdatePlayerGameMetricsJob implements ShouldQueue
         $shouldRecalculateAchievementUnlockCounts = true;
 
         switch ($event::class) {
+            case PlayerAchievementLocked::class:
             case PlayerAchievementUnlocked::class:
                 $user = $event->user;
                 $achievement = $event->achievement;
