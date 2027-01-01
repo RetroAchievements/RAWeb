@@ -67,7 +67,7 @@ jobs:
 
       - name: Use Node 24
         if: ${{ needs.changes.outputs.node == 'true' }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -100,7 +100,7 @@ jobs:
 
       - name: Setup PHP
         if: ${{ needs.changes.outputs.php == 'true' }}
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: 8.5
           extensions: mbstring, :psr
@@ -151,7 +151,7 @@ jobs:
 
       - name: Setup PHP
         if: ${{ needs.changes.outputs.openapi == 'true' }}
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: 8.5
           extensions: mbstring, :psr
@@ -199,7 +199,7 @@ jobs:
 
       - name: Setup PHP
         if: ${{ needs.changes.outputs.php == 'true' }}
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: 8.5
           extensions: mbstring, :psr
@@ -240,7 +240,7 @@ jobs:
           fetch-depth: 1
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: 8.5
           extensions: mbstring, :psr, redis
@@ -318,7 +318,7 @@ jobs:
 
       - name: Use Node 24
         if: ${{ needs.changes.outputs.node == 'true' }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -328,7 +328,7 @@ jobs:
 
       - name: Setup PHP
         if: ${{ needs.changes.outputs.node == 'true' }}
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: 8.5
           extensions: mbstring
@@ -376,7 +376,7 @@ jobs:
 
       - name: Use Node 24
         if: ${{ needs.changes.outputs.node == 'true' }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -419,7 +419,7 @@ jobs:
           version: 10.17
 
       - name: Use Node 24
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
