@@ -36,6 +36,7 @@ class PlayerGameActivityServiceTest extends TestCase
 
         /** @var Game $game */
         $game = $this->seedGame(achievements: 5, withHash: false);
+        $gameAchievementSet = $game->achievementSets()->first();
 
         // ==== Start session at time1 ====
         $now = Carbon::now()->startOfSecond();
@@ -226,6 +227,13 @@ class PlayerGameActivityServiceTest extends TestCase
         $this->assertEquals($adjustment, $summary['generatedSessionAdjustment']);
         $this->assertEquals($firstSessionDuration, $summary['totalUnlockTime']);
         $this->assertEquals($firstSessionDuration + $adjustment + 60, $summary['totalPlaytime']);
+
+        // if player-initiated unlocks were found, the manual unlock should not be captured as the lastUnlock.
+        $metrics = $activity->getAchievementSetMetrics($gameAchievementSet);
+        $this->assertEquals($time2, $metrics['firstUnlockTimeCasual']);
+        $this->assertEquals($time2, $metrics['firstUnlockTimeHardcore']);
+        $this->assertEquals($time3, $metrics['lastUnlockTimeCasual']);
+        $this->assertEquals($time3, $metrics['lastUnlockTimeHardcore']);
 
         // ==== Add unlock to second session ====
         $time7 = $time5->clone()->addMinutes(9);

@@ -16,6 +16,7 @@ use App\Platform\Events\PlayerAchievementUnlocked;
 use App\Platform\Jobs\UnlockPlayerAchievementJob;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class UnlockPlayerAchievementAction
 {
@@ -91,6 +92,16 @@ class UnlockPlayerAchievementAction
 
                 if ($unlock->wasRecentlyCreated) {
                     $unlock->unlocked_at = $unlock->unlocked_hardcore_at;
+                } else {
+                    // Unexpected. If the record was recently created, assume another thread is already handling this.
+                    // unlocked_at is the CREATED_AT field for the record.
+                    // This assumes that it's impossible to unlock an achievement in hardcore within three seconds of unlocking it in casual.
+                    $age = $unlock->unlocked_at->diffInSeconds();
+                    if ($age < 3) {
+                        Log::info("Ignoring duplicate unlock of achievement {$achievement->id} for user {$user->display_name} unlocked via {$unlock->id} {$age} seconds ago.");
+
+                        return;
+                    }
                 }
             }
         } else {
